@@ -3,15 +3,20 @@
 Build a local **Conquest of Azeroth** realm with CoA-aware playerbots, Dungeon Finder support,
 profession quality-of-life improvements, and companion client addons.
 
-This project builds on [jealous-sound/azerothcore-wotlk-coa](https://github.com/jealous-sound/azerothcore-wotlk-coa),
+This project builds on [Conquest-of-AzerothCore/azerothcore-wotlk-coa](https://github.com/Conquest-of-AzerothCore/azerothcore-wotlk-coa),
 [AzerothCore](https://www.azerothcore.org/), and the Playerbots community. It publishes a pinned,
 reviewable version of the integration used by AzerothLabWorks. You supply the compatible game client
 and extracted data; this repository does not contain a full client, character database, or game-data download.
 
-**Current source recipe:** [`g1-20261118`](releases/g1-20261118/manifest.json), synchronized with the
-maintained reference realm on upstream `437cf5c65bbb003ae180e9239ed89756e3385579`. It includes the
-experience-potion repair, character-specific centaur reputation, skill-aware gathering alerts, and native
-Worldforged sparkles and collection tracking. See [changes and acceptance](docs/g1-improvements.md#november-18-source-sync).
+**Latest deployed reference:** the [November 28 preservation snapshot](snapshots/g1-20261128/README.md),
+based on upstream `6d8ceba6b026d148fdfa7f6c5fb9b8068fc73daa`. It captures the complete retained local source,
+1,500-bot settings, 20-character selection, spell-name ground-target casting, original Blood Elf/Draenei
+starting zones, three-zone weather, outdoor escort jogging, and skill-aware tree alerts.
+
+**Packaged fresh installer:** [`g1-20261118`](releases/g1-20261118/manifest.json), based on upstream
+`437cf5c65bbb003ae180e9239ed89756e3385579`. It retains its historical defaults and does not install the newer
+snapshot automatically. The latest snapshot reconstructs the deployed source from public pins; a fresh
+installation of that snapshot has not been qualified. See [changes and acceptance](docs/g1-improvements.md).
 
 The recipe freezes source and patches rather than following upstream `main` during installation.
 [Verification](docs/g1-verification.md) distinguishes source/package checks, the deployed realm's tests,
@@ -43,16 +48,22 @@ and gameplay observed on the existing reference realm.
 | Dungeon groups | Tank/healer/DPS recruitment and LFG queues; Classic, Burning Crusade and Wrath enabled with entrance-level checks, completion/reward repairs and an optional objective tracker. |
 | Bot interaction | Non-LLM ambient replies and party status messages, including recovery and resurrection callouts, with pacing limits. |
 | Professions | Four-point crafting/gathering gains; crafting, smelting, mining and skinning capped at two seconds while preserving faster casts. Fishing's channel is unchanged. |
-| Character progression | Native talent persistence, the Defiance/Hellfire Imp correction, improved Book of Artisans profession filtering, and quest-display resynchronization. |
+| Character progression | Native talent persistence, the Defiance/Hellfire Imp correction, improved Book of Artisans profession filtering, quest-display resynchronization, and restored original Blood Elf/Draenei starts. |
 | Character selection | The reference realm's November 22 configuration enables 20 active characters on one account/realm using the existing scrolling client list. This is a separate [post-release configuration recipe](docs/character-slots.md), not a change to the frozen installer defaults. |
-| Gathering alerts | Live nearby herbs/minerals produce private minimap pings when matching tracking is active and the character's learned profession and effective skill meet the node requirement. |
+| Gathering alerts | Private minimap pings for eligible herbs, minerals and trees. Trees require Find Trees, sufficient Woodcutting, a learned gathering ability and a carried compatible axe. The snapshot includes Gathering Alerts 1.1.0. |
+| Ground-target casting | Opt-in `.casttarget` accepts spell names or IDs for eligible learned ground-target spells; ordinary spell buttons and `/cast` retain manual placement. |
+| Outdoor escorts | Opt-in normal jogging for eligible player-bound escort travel, retaining authored pauses and combat behavior. |
+| Weather pilot | Gradual rain in Stranglethorn, snow in Winterspring and sandstorms in Tanaris; other zones keep their normal weather. No new client effects or scripted thunder are added. |
 | Experience potion | The vanity Potion of Experience variant uses a short reuse cooldown; additional potions extend duration while keeping the 25% bonus. |
 | Centaur clan choices | Gelkis and Magram reputation remains character-specific instead of being raised by another character's rival clan choice. |
 | Worldforged pickups | Native in-world sparkles identify uncollected pickups; receiving the item removes the sparkle and prevents another collection by that character. |
-| Client compatibility | Reviewed native talent-loader, shared range-library, and wardrobe/vanity patch recipes; a targeted Blood Elf female Scribe model repair preserves full 3D set previews. Compatible installed WeakAuras can use the repaired range checks. |
+| Client compatibility | Reviewed talent-loader, range-library and wardrobe/vanity recipes; a Blood Elf female Scribe model repair retains full 3D set previews. The separate Venomancer recipe preserves incarnation eligibility in the matching client/server appearance data. |
 | Optional client tools | CoA GM Command Center, LFG Tracker, Gathering Alerts, Resource Monitor, a separately packaged Ascension WeakAuras fork, and a separate fog/water graphics setup. |
 
-The reference realm runs **1,000 bots**. Population is configurable; that observation is not a hardware guarantee.
+The reference realm runs **1,500 bots**, expanded additively with 71–72 online bots per CoA class at qualification.
+Race and level variety is approximate, and existing bots were preserved. This is not a hardware guarantee.
+The table describes the current reference realm; follow each feature's preservation guide when comparing
+it with the older fresh installer.
 Read the [improvements and acceptance record](docs/g1-improvements.md) for what has actually been tested and
 the [roadmap](docs/roadmap.md) for active work and deferred ideas. Not every class, spell or dungeon is certified.
 The [playerbots guide](docs/playerbots.md) explains the compiled integration, party commands, mount matching
@@ -116,6 +127,10 @@ release manifests retain their original ten-active-character setting.
 - [Client compatibility and optional graphics](docs/client-setup.md): version-aware patch preparation, backup and rollback.
 - [Wardrobe model repair](client-patches/coa-wardrobe/README.md): the November 21 client fix, successful player testing,
   and a read-only audit for preserving it through client updates and recovery.
+- [Venomancer incarnation compatibility](client-patches/coa-venomancer/README.md): a guarded recipe for the
+  matching appearance data, using your own compatible client files.
+- [Gathering Alerts 1.1.0](snapshots/g1-20261128/mod-local-profession-tools/client/CoAGatheringAlerts): the three
+  updated addon files for [tree alerts](docs/travel-gathering.md). The older addon release below remains unchanged.
 - [AzerothLabWorks addons](https://github.com/AzerothLabWorks/addons): matching `g1-20261029` CoA addon packages and their installer.
   Ready-made ZIPs and checksums are available on the [addon release page](https://github.com/AzerothLabWorks/addons/releases/tag/g1-20261029).
 - [WeakAuras on CoA](https://github.com/AzerothLabWorks/addons/blob/main/docs/weakauras-coa.md): installation,
@@ -128,8 +143,14 @@ release manifests retain their original ten-active-character setting.
 
 ## Development and contributions
 
-The [source-recipe manifest](releases/g1-20261118/manifest.json) records upstream revisions, patch hashes, module files,
-configuration and data compatibility. [Release maintenance](docs/g1-updates.md) explains how new changes become
+The [three-zone weather pilot](docs/weather-pilot.md) was deployed to G1 on November 28 after passing its
+rebuild, isolated native-server tests and startup checks. Rendered weather and performance acceptance remain
+pending. It stays separate from the historical release recipes and defaults off for fresh installations.
+
+The [latest snapshot manifest](snapshots/g1-20261128/manifest.json) records public source pins, cumulative patches,
+exact source trees, companion files and reviewed reference settings. The
+[installer manifest](releases/g1-20261118/manifest.json) separately freezes its own source and data compatibility.
+[Release maintenance](docs/g1-updates.md) explains how new changes become
 repeatable releases. Keep fixes small, include relevant tests and report the exact release and reproduction steps.
 Do not attach passwords, account dumps, saved variables or a complete client to bug reports.
 

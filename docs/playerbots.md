@@ -7,7 +7,9 @@ integration patches, the required database/profile setup, and the matching runti
 The bot engine comes from **mod-playerbots**, and the CoA class AI and authored specialization profiles build
 on **Zyth's CoA Bots** work. This release reuses that foundation and adds the local integration and reliability
 repairs described below. It does not claim that AzerothLabWorks created every class rotation from scratch.
-See [attribution](../THIRD_PARTY_NOTICES.md) and the [source manifest](../releases/g1-20261118/manifest.json).
+See [attribution](../THIRD_PARTY_NOTICES.md), the current
+[preservation snapshot](../snapshots/g1-20261128/README.md), and the unchanged
+[installer manifest](../releases/g1-20261118/manifest.json).
 
 CoA classes use a shared CoA AI context. Their native specialization selects tank, healer, melee or ranged
 strategies, with a dedicated Brewing healer strategy. Authored specialization rotations sit alongside shared
@@ -24,10 +26,39 @@ area rather than an advertised guarantee.
 - Use contextual non-LLM World and party messages, including recovery and resurrection callouts, with pacing limits.
 - Follow a human group leader's mount choice, including supported flying mounts.
 
-The reference realm runs **1,000 bots**. Full Wailing Caverns and Stockades runs, later expansion dungeon
-combat/recovery, and a later correct objective/completion prompt have been reported by the player. These are
+The reference realm runs **1,500 bots** following an additive expansion on November 24. Full Wailing Caverns
+and Stockades runs, later expansion dungeon combat/recovery, and a later correct objective/completion prompt
+have been reported by the player. These are
 useful acceptance examples, not a guarantee that every specialization or encounter is complete. Population,
 class/role coverage, geography and active gameplay all affect resource use and role availability.
+
+## Population and preservation
+
+The expansion added bots without deleting or reinitializing existing bot characters. The checked online
+population had 71–72 bots per CoA class, approximately balanced races, and a wider spread of levels. These
+are observed counts, not a promise of exact balance as bots progress and the selected online roster changes.
+All 1,500 were confirmed online again after the November 28 deployment.
+
+The reference configuration uses:
+
+```ini
+AiPlayerbot.MinRandomBots = 1500
+AiPlayerbot.MaxRandomBots = 1500
+AiPlayerbot.RandomBotAccountCount = 251
+AiPlayerbot.RandomBotMinLevelChance = 0
+AiPlayerbot.RandomBotMaxLevelChance = 0
+```
+
+Retain `AiPlayerbot.RandomBotCustomClassesOnly = 1`, levels 1–80, `AiPlayerbot.LevelBrackets.Enabled = 0`
+and `AiPlayerbot.DeleteRandomBotAccounts = 0`. The chance settings remove the configured bias toward the
+minimum or maximum level during eligible randomization; they do not redistribute every existing character.
+The [reference settings](../snapshots/g1-20261128/reference-settings.json) capture the other protected values.
+Merge deliberate settings into the current configuration; do not replace live files or reseed existing bots.
+
+The underlying Playerbots source patch remains unchanged from the November 18 package, based on public
+revision `619a06fc795a7220fd5c27d5a5aa4a2fbe383b72`. The later population change is preserved separately from
+that immutable installer, whose original recipe still uses 1,000 bots. Hardware capacity and gameplay latency
+must be measured on each installation before increasing population.
 
 ## Mount matching and flight
 
@@ -76,5 +107,5 @@ are disabled. Existing bot profiles and player progress must be preserved during
 vendor profile pack over a running realm. Upstream refreshes require checking both core and bot changes against
 our patches and repeating relevant qualification.
 
-Next priorities are broader dungeon/class acceptance and measured population testing toward 1,500 bots.
+Next priorities are broader dungeon/class acceptance and continued performance observation with 1,500 bots.
 Improved player feedback should guide targeted fixes. See the [current roadmap](roadmap.md).

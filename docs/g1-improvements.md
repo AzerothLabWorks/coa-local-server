@@ -1,7 +1,70 @@
 # G1 improvements and acceptance
 
-This is the current public-release summary, not a claim that all upstream CoA content is complete.
-The reference realm and community installer have separate verification records.
+This records the maintained reference realm and published preservation recipes, not a claim that all
+upstream CoA content is complete. The reference realm and community installer have separate verification records.
+
+## November 28 cumulative source preservation
+
+The [November 28 snapshot](../snapshots/g1-20261128/README.md) preserves the deployed source over public upstream
+`6d8ceba6b026d148fdfa7f6c5fb9b8068fc73daa`, including retained local patches and the matching gathering addon.
+It records the reference realm's 1,500-bot configuration, twenty-character settings, spell-name ground attacks,
+weather pilot, escort jogging and tree alerts. Its cumulative patch reconstructs the qualified source without
+requiring private intermediate commits. It is a source-preservation snapshot, not a newly qualified fresh-install
+release. The packaged installer remains on the immutable `g1-20261118` recipe.
+
+The deployed [weather pilot](weather-pilot.md) adds configurable weather behavior in Stranglethorn,
+Winterspring and Tanaris. Rebuild, isolated native checks and startup checks passed; rendered weather and
+performance acceptance remain pending. Preserve `CoA.WeatherPilot.Enable = 1` for the opted-in reference realm.
+
+## November 28 escort and gathering improvement
+
+Normal outdoor escort jogging and skill/tool-aware tree minimap alerts are deployed and healthy on G1.
+The player selected normal jogging; scripted pauses and combat behavior are retained.
+Tree alerts use Find Trees, Woodcutting skill and a carried compatible axe. The updated gathering addon is
+installed. The final native checks passed 211 assertions; one optional custom-map control remains unavailable
+because its terrain is missing. Startup, progression preservation and all 1,500 bots online were verified.
+Player acceptance remains pending. See the [deployment and preservation record](travel-gathering.md).
+
+## November 25 upstream and targeting improvements
+
+The upstream refresh advances the reference base to `6d8ceba6b026d148fdfa7f6c5fb9b8068fc73daa` while retaining
+local bot profiles, progression, profession settings, appearance compatibility and other improvements.
+Worldforged compatibility retains existing collection identities and supplies the reviewed Kodo Egg fixes.
+Historical SQL in the source snapshot is evidence of those changes, not a script to replay against a live realm.
+
+The optional `CoA.GroundTargetCast.Enable = 1` command accepts a learned spell's full name or numeric ID and
+casts an eligible hostile ground attack at the selected living enemy's position. It chooses the highest active
+learned rank and uses ordinary mana, cooldown, range, line-of-sight and casting checks. The player confirmed
+Meteor working. Use the spell name on both macro lines for an automatic icon and tooltip:
+
+```text
+#showtooltip Meteor
+/s .casttarget Meteor
+```
+
+Each press requests one cast at a fixed position; the effect does not follow a moving target. Normal `/cast`
+and its manual aiming circle remain unchanged. This does not add client `[@target]` parsing or cover every AoE:
+summons, movement spells, friendly ground effects and spells with item/special-target requirements remain
+excluded. WeakAuras range estimates are independent of the command.
+
+The [Venomancer compatibility recipe](../client-patches/coa-venomancer/README.md) preserves the reviewed
+AppearanceCategories eligibility changes used by the matching server and client. It retains the existing
+catalogue and strings; it does not claim to rename the incarnation labels. Archive identity and byte-preservation
+checks were completed, while rendered Venomancer form acceptance remains a separate follow-up.
+
+## November 24 population expansion
+
+The reference realm increased from 1,000 to **1,500 online bots** through an additive population expansion.
+Existing bots and their progression were retained. The checked online distribution contained 71–72 bots for
+each of the 21 CoA classes, with approximately balanced races and a wider spread of levels; it does not promise
+equal race/level counts at every login. See the [population settings and preservation guidance](playerbots.md#population-and-preservation).
+
+## Restored racial starting zones
+
+Blood Elf and Draenei characters again start in their original racial zones, with their matching intro paths,
+instead of being redirected into the Undead and Night Elf starting areas. The focused server regression passed
+42 assertions, and the player confirmed the Blood Elf Witch Hunter intro working. Draenei visual acceptance
+remains separate. The cumulative snapshot retains this restoration through subsequent upstream refreshes.
 
 ## November 22 twenty-character selection
 
@@ -71,8 +134,9 @@ claim ledger, so tracking begins when the module is enabled. Prestige resets, fu
 persistence and Worldforged group-roll awards have not been qualified by that focused scenario.
 
 After recovery, the player tanked a dungeon with bots and confirmed objective completion and loot.
-It retains **1,000 bots**, four-point crafting/gathering gains and the two-second cap for crafting, smelting,
-mining and skinning. This source publication does not alter those population or profession settings.
+That November 18 recipe retains **1,000 bots**, four-point crafting/gathering gains and the two-second cap for
+crafting, smelting, mining and skinning. The later reference population expansion does not rewrite this
+historical recipe's settings.
 See [verification](g1-verification.md) for the exact separation of local gameplay and public recipe checks.
 
 ## Server and bots
@@ -86,8 +150,9 @@ See [verification](g1-verification.md) for the exact separation of local gamepla
 - Followers attempt the player's selected mount, including eligible flying mounts such as Blossomback Arboon.
   Ground-mounted bots can switch when the leader takes off, subject to safe mount-change conditions. The player
   confirmed sustained flight and landing/dismounting in the tested scenario. See [playerbot mount matching](playerbots.md#mount-matching-and-flight).
-- The reference realm runs 1,000 bots with positive local gameplay and performance reports. The longer-term
-  1,500-bot target is planned testing, not the tested population of this release.
+- The reference realm runs 1,500 bots following the additive November 24 expansion. Later startup checks
+  confirmed all 1,500 online. Resource use and broad class/dungeon acceptance still need ongoing observation;
+  historical gameplay reports from the 1,000-bot configuration are not a new performance guarantee.
 - Non-LLM social behavior adds contextual replies and party recovery/status messages with shared pacing limits.
   It does not use an external AI account or language-model service.
 

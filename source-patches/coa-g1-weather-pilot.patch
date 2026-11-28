@@ -1,0 +1,1576 @@
+diff --git a/apps/coa-gameplay-test/README.md b/apps/coa-gameplay-test/README.md
+index 23b672b032..05c5718505 100644
+--- a/apps/coa-gameplay-test/README.md
++++ b/apps/coa-gameplay-test/README.md
+@@ -996,6 +996,13 @@ packet payload. It returns -1 when no such word was sent. These observe server s
+ byte in `SMSG_FRIEND_STATUS` (104) after a native `CMSG_ADD_FRIEND` (105) request.
+ `server_packet_float` uses the same fields to decode a finite IEEE 754 float. With `from_end: true`,
+ `index: 0` reads the last float and `index: 1` the preceding float, independent of a packed GUID's size.
++`SMSG_WEATHER` (756) is captured: state is word 0, intensity is float word 1, and abrupt is byte 8.
++The isolated `weather_advance` fixture takes `actor`, `advance_ms` (1 through 7,200,000), and optional
++`until_state`. It drives that actor's native zone Weather object in bounded one-second steps, records the
++advanced duration and fails if the requested state is not reached. It does not change production timings or
++advance the rest of the world; ordinary waits must separately cover map scheduling. `weather_override` takes
++`actor`, `grade` (0 through 1) and exactly one of native `type` or map `state` to exercise explicit overrides.
++These fixtures and captured packets cannot verify client rendering, audio or performance.
+ The recorded core packets include damage shield hits (`SMSG_SPELLDAMAGESHIELD`, 591: attacker and shield owner
+ GUIDs, then the spell at word 4 and the damage at word 5), spell visual kits (`SMSG_PLAY_SPELL_VISUAL`, 499: unit
+ GUID, then the SpellVisualKit at word 2), duel request (359), countdown (695) and completion (362), and
+diff --git a/apps/coa-gameplay-test/run.py b/apps/coa-gameplay-test/run.py
+index cd0e5c8fb4..b9cf67d69d 100644
+--- a/apps/coa-gameplay-test/run.py
++++ b/apps/coa-gameplay-test/run.py
+@@ -318,6 +318,8 @@ ACTIONS = {
+     'addon_message': ({'actor', 'prefix', 'text'}, {'actor', 'prefix', 'text'}),
+     'chat_log_cleanup': ({'actor', 'days_ahead'}, {'actor', 'days_ahead', 'background'}),
+     'wait': ({'ms'}, {'ms'}),
++    'weather_advance': ({'actor', 'advance_ms'}, {'actor', 'advance_ms', 'until_state'}),
++    'weather_override': ({'actor', 'grade'}, {'actor', 'grade', 'type', 'state'}),
+     'snapshot': ({'actor', 'metric', 'save_as'}, METRIC_FIELDS | {'save_as'}),
+     'assert': ({'actor', 'metric'}, METRIC_FIELDS | {'equals', 'min', 'max', 'within_ms'}),
+     'learn': ({'actor', 'spell'}, {'actor', 'spell'}),
+@@ -747,6 +749,19 @@ def validate(scenario, clock=REAL_CLOCK):
+         action = step['action']
+         required, allowed = ACTIONS[action]
+         keys(step, required | {'action'}, allowed | {'action', 'label'}, where)
++        if action == 'weather_advance':
++            number(step['advance_ms'], f'{where}.advance_ms', 1, 7200000, True)
++            if 'until_state' in step:
++                require(step['until_state'] in {0, 3, 4, 5, 6, 7, 8, 22, 41, 42, 86, 90},
++                        f'{where}: unsupported weather state')
++        if action == 'weather_override':
++            number(step['grade'], f'{where}.grade', 0, 1)
++            require(('type' in step) != ('state' in step), f'{where}: choose weather type or map state')
++            if 'type' in step:
++                require(step['type'] in {0, 1, 2, 3, 86, 90}, f'{where}: unsupported weather type')
++            if 'state' in step:
++                require(step['state'] in {0, 3, 4, 5, 6, 7, 8, 22, 41, 42, 86, 90},
++                        f'{where}: unsupported weather state')
+         if action in {'console', 'command'}:
+             for field in ('command', 'restore'):
+                 if field in step:
+diff --git a/apps/coa-gameplay-test/scenarios/g1-weather-stranglethorn.json b/apps/coa-gameplay-test/scenarios/g1-weather-stranglethorn.json
+new file mode 100644
+index 0000000000..df5108eedd
+--- /dev/null
++++ b/apps/coa-gameplay-test/scenarios/g1-weather-stranglethorn.json
+@@ -0,0 +1,276 @@
++{
++  "schema": 1,
++  "name": "G1 weather pilot native packets: stranglethorn",
++  "contract": [
++    "Weather uses normal production timings, advanced only through an isolated fixture calling the actual Weather update.",
++    "Check light, medium, heavy, clearing, map pacing, relog and explicit override packets.",
++    "Locations come from the current game_tele records; rendering/audio remain manual checks."
++  ],
++  "timeout_ms": 90000,
++  "location": {
++    "map": 0,
++    "x": -14297.2,
++    "y": 530.993,
++    "z": 8.77916,
++    "o": 3.98863
++  },
++  "players": [
++    {
++      "id": "observer",
++      "race": 1,
++      "class": 24,
++      "level": 80
++    },
++    {
++      "id": "resident",
++      "race": 1,
++      "class": 24,
++      "level": 80
++    }
++  ],
++  "steps": [
++    {
++      "action": "wait",
++      "ms": 1000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 0,
++      "label": "New zone begins clear"
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "until_state": 3,
++      "advance_ms": 7200000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 3
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_float",
++      "opcode": 756,
++      "index": 1,
++      "min": 0.26990000000000003,
++      "max": 0.4
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "until_state": 4,
++      "advance_ms": 7200000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 4
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_float",
++      "opcode": 756,
++      "index": 1,
++      "min": 0.39990000000000003,
++      "max": 0.7
++    },
++    {
++      "action": "snapshot",
++      "actor": "observer",
++      "metric": "server_packets",
++      "opcode": 756,
++      "save_as": "before_wait"
++    },
++    {
++      "action": "wait",
++      "ms": 12000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packets",
++      "opcode": 756,
++      "relative_to": "before_wait",
++      "min": 1,
++      "max": 2,
++      "label": "Ordinary map scheduler limits packet pace"
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "until_state": 5,
++      "advance_ms": 7200000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 5
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_float",
++      "opcode": 756,
++      "index": 1,
++      "min": 0.6999,
++      "max": 0.8601
++    },
++    {
++      "action": "snapshot",
++      "actor": "observer",
++      "metric": "server_packets",
++      "opcode": 756,
++      "save_as": "before_relog_1"
++    },
++    {
++      "action": "relog",
++      "actor": "observer"
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packets",
++      "opcode": 756,
++      "relative_to": "before_relog_1",
++      "min": 1,
++      "within_ms": 5000,
++      "label": "Relog receives a new native weather packet"
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 5,
++      "within_ms": 5000,
++      "label": "Relog receives current storm"
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "until_state": 0,
++      "advance_ms": 7200000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 0,
++      "label": "Storm fades back to native fine weather"
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_float",
++      "opcode": 756,
++      "index": 1,
++      "min": 0,
++      "max": 0.27
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "advance_ms": 360000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_float",
++      "opcode": 756,
++      "index": 1,
++      "equals": 0,
++      "label": "Fade completes to zero intensity"
++    },
++    {
++      "action": "weather_override",
++      "actor": "observer",
++      "type": 90,
++      "grade": 0.9
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "advance_ms": 120000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 90,
++      "label": "Explicit native weather yields to event override"
++    },
++    {
++      "action": "weather_override",
++      "actor": "observer",
++      "state": 86,
++      "grade": 0.8
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "advance_ms": 120000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 86,
++      "label": "Map override does not compete with pilot"
++    },
++    {
++      "action": "snapshot",
++      "actor": "observer",
++      "metric": "server_packets",
++      "opcode": 756,
++      "save_as": "before_relog_2"
++    },
++    {
++      "action": "relog",
++      "actor": "observer"
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packets",
++      "opcode": 756,
++      "relative_to": "before_relog_2",
++      "min": 1,
++      "within_ms": 5000,
++      "label": "Relog receives a new native weather packet"
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 86,
++      "within_ms": 5000,
++      "label": "Map override retained on relog"
++    }
++  ]
++}
+diff --git a/apps/coa-gameplay-test/scenarios/g1-weather-tanaris.json b/apps/coa-gameplay-test/scenarios/g1-weather-tanaris.json
+new file mode 100644
+index 0000000000..72808f9883
+--- /dev/null
++++ b/apps/coa-gameplay-test/scenarios/g1-weather-tanaris.json
+@@ -0,0 +1,276 @@
++{
++  "schema": 1,
++  "name": "G1 weather pilot native packets: tanaris",
++  "contract": [
++    "Weather uses normal production timings, advanced only through an isolated fixture calling the actual Weather update.",
++    "Check light, medium, heavy, clearing, map pacing, relog and explicit override packets.",
++    "Locations come from the current game_tele records; rendering/audio remain manual checks."
++  ],
++  "timeout_ms": 90000,
++  "location": {
++    "map": 1,
++    "x": -7177.15,
++    "y": -3785.34,
++    "z": 8.36981,
++    "o": 6.10237
++  },
++  "players": [
++    {
++      "id": "observer",
++      "race": 1,
++      "class": 24,
++      "level": 80
++    },
++    {
++      "id": "resident",
++      "race": 1,
++      "class": 24,
++      "level": 80
++    }
++  ],
++  "steps": [
++    {
++      "action": "wait",
++      "ms": 1000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 0,
++      "label": "New zone begins clear"
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "until_state": 22,
++      "advance_ms": 7200000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 22
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_float",
++      "opcode": 756,
++      "index": 1,
++      "min": 0.26990000000000003,
++      "max": 0.4
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "until_state": 41,
++      "advance_ms": 7200000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 41
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_float",
++      "opcode": 756,
++      "index": 1,
++      "min": 0.39990000000000003,
++      "max": 0.7
++    },
++    {
++      "action": "snapshot",
++      "actor": "observer",
++      "metric": "server_packets",
++      "opcode": 756,
++      "save_as": "before_wait"
++    },
++    {
++      "action": "wait",
++      "ms": 12000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packets",
++      "opcode": 756,
++      "relative_to": "before_wait",
++      "min": 1,
++      "max": 2,
++      "label": "Ordinary map scheduler limits packet pace"
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "until_state": 42,
++      "advance_ms": 7200000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 42
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_float",
++      "opcode": 756,
++      "index": 1,
++      "min": 0.6999,
++      "max": 0.7601
++    },
++    {
++      "action": "snapshot",
++      "actor": "observer",
++      "metric": "server_packets",
++      "opcode": 756,
++      "save_as": "before_relog_1"
++    },
++    {
++      "action": "relog",
++      "actor": "observer"
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packets",
++      "opcode": 756,
++      "relative_to": "before_relog_1",
++      "min": 1,
++      "within_ms": 5000,
++      "label": "Relog receives a new native weather packet"
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 42,
++      "within_ms": 5000,
++      "label": "Relog receives current storm"
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "until_state": 0,
++      "advance_ms": 7200000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 0,
++      "label": "Storm fades back to native fine weather"
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_float",
++      "opcode": 756,
++      "index": 1,
++      "min": 0,
++      "max": 0.27
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "advance_ms": 360000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_float",
++      "opcode": 756,
++      "index": 1,
++      "equals": 0,
++      "label": "Fade completes to zero intensity"
++    },
++    {
++      "action": "weather_override",
++      "actor": "observer",
++      "type": 90,
++      "grade": 0.9
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "advance_ms": 120000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 90,
++      "label": "Explicit native weather yields to event override"
++    },
++    {
++      "action": "weather_override",
++      "actor": "observer",
++      "state": 86,
++      "grade": 0.8
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "advance_ms": 120000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 86,
++      "label": "Map override does not compete with pilot"
++    },
++    {
++      "action": "snapshot",
++      "actor": "observer",
++      "metric": "server_packets",
++      "opcode": 756,
++      "save_as": "before_relog_2"
++    },
++    {
++      "action": "relog",
++      "actor": "observer"
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packets",
++      "opcode": 756,
++      "relative_to": "before_relog_2",
++      "min": 1,
++      "within_ms": 5000,
++      "label": "Relog receives a new native weather packet"
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 86,
++      "within_ms": 5000,
++      "label": "Map override retained on relog"
++    }
++  ]
++}
+diff --git a/apps/coa-gameplay-test/scenarios/g1-weather-winterspring.json b/apps/coa-gameplay-test/scenarios/g1-weather-winterspring.json
+new file mode 100644
+index 0000000000..1a35cebb74
+--- /dev/null
++++ b/apps/coa-gameplay-test/scenarios/g1-weather-winterspring.json
+@@ -0,0 +1,276 @@
++{
++  "schema": 1,
++  "name": "G1 weather pilot native packets: winterspring",
++  "contract": [
++    "Weather uses normal production timings, advanced only through an isolated fixture calling the actual Weather update.",
++    "Check light, medium, heavy, clearing, map pacing, relog and explicit override packets.",
++    "Locations come from the current game_tele records; rendering/audio remain manual checks."
++  ],
++  "timeout_ms": 90000,
++  "location": {
++    "map": 1,
++    "x": 6725.69,
++    "y": -4619.44,
++    "z": 720.909,
++    "o": 4.66802
++  },
++  "players": [
++    {
++      "id": "observer",
++      "race": 1,
++      "class": 24,
++      "level": 80
++    },
++    {
++      "id": "resident",
++      "race": 1,
++      "class": 24,
++      "level": 80
++    }
++  ],
++  "steps": [
++    {
++      "action": "wait",
++      "ms": 1000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 0,
++      "label": "New zone begins clear"
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "until_state": 6,
++      "advance_ms": 7200000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 6
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_float",
++      "opcode": 756,
++      "index": 1,
++      "min": 0.26990000000000003,
++      "max": 0.4
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "until_state": 7,
++      "advance_ms": 7200000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 7
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_float",
++      "opcode": 756,
++      "index": 1,
++      "min": 0.39990000000000003,
++      "max": 0.7
++    },
++    {
++      "action": "snapshot",
++      "actor": "observer",
++      "metric": "server_packets",
++      "opcode": 756,
++      "save_as": "before_wait"
++    },
++    {
++      "action": "wait",
++      "ms": 12000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packets",
++      "opcode": 756,
++      "relative_to": "before_wait",
++      "min": 1,
++      "max": 2,
++      "label": "Ordinary map scheduler limits packet pace"
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "until_state": 8,
++      "advance_ms": 7200000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 8
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_float",
++      "opcode": 756,
++      "index": 1,
++      "min": 0.6999,
++      "max": 0.8001
++    },
++    {
++      "action": "snapshot",
++      "actor": "observer",
++      "metric": "server_packets",
++      "opcode": 756,
++      "save_as": "before_relog_1"
++    },
++    {
++      "action": "relog",
++      "actor": "observer"
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packets",
++      "opcode": 756,
++      "relative_to": "before_relog_1",
++      "min": 1,
++      "within_ms": 5000,
++      "label": "Relog receives a new native weather packet"
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 8,
++      "within_ms": 5000,
++      "label": "Relog receives current storm"
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "until_state": 0,
++      "advance_ms": 7200000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 0,
++      "label": "Storm fades back to native fine weather"
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_float",
++      "opcode": 756,
++      "index": 1,
++      "min": 0,
++      "max": 0.27
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "advance_ms": 360000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_float",
++      "opcode": 756,
++      "index": 1,
++      "equals": 0,
++      "label": "Fade completes to zero intensity"
++    },
++    {
++      "action": "weather_override",
++      "actor": "observer",
++      "type": 90,
++      "grade": 0.9
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "advance_ms": 120000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 90,
++      "label": "Explicit native weather yields to event override"
++    },
++    {
++      "action": "weather_override",
++      "actor": "observer",
++      "state": 86,
++      "grade": 0.8
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "advance_ms": 120000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 86,
++      "label": "Map override does not compete with pilot"
++    },
++    {
++      "action": "snapshot",
++      "actor": "observer",
++      "metric": "server_packets",
++      "opcode": 756,
++      "save_as": "before_relog_2"
++    },
++    {
++      "action": "relog",
++      "actor": "observer"
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packets",
++      "opcode": 756,
++      "relative_to": "before_relog_2",
++      "min": 1,
++      "within_ms": 5000,
++      "label": "Relog receives a new native weather packet"
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 86,
++      "within_ms": 5000,
++      "label": "Map override retained on relog"
++    }
++  ]
++}
+diff --git a/apps/coa-tests/g1_weather_pilot/cases.cpp b/apps/coa-tests/g1_weather_pilot/cases.cpp
+new file mode 100644
+index 0000000000..3901a34737
+--- /dev/null
++++ b/apps/coa-tests/g1_weather_pilot/cases.cpp
+@@ -0,0 +1,251 @@
++#include <cassert>
++#include <cmath>
++#include <cstdint>
++#include <cstdio>
++#include <ctime>
++#include <map>
++#include <memory>
++#include <optional>
++#include <vector>
++#include "WeatherPilot.h"
++
++using uint32 = std::uint32_t;
++constexpr uint32 MINUTE = 60;
++constexpr uint32 IN_MILLISECONDS = 1000;
++#include "NativeTypes.h"
++#include "WeatherDeclarations.h"
++
++struct Packet
++{
++    WeatherState State;
++    float Grade;
++};
++
++namespace WorldPackets::Misc
++{
++    struct Weather
++    {
++        Packet Data;
++        Weather(WeatherState state, float grade = 0) : Data{state, grade} { }
++        Packet const* Write() const { return &Data; }
++    };
++}
++
++class Player
++{
++public:
++    Packet Last{WEATHER_STATE_FINE, 0};
++    void SendDirectMessage(Packet const* packet) { Last = *packet; }
++};
++
++struct ZoneDynamicInfo
++{
++    std::unique_ptr<Weather> DefaultWeather;
++    WeatherState WeatherId = WEATHER_STATE_FINE;
++    float WeatherGrade = 0;
++};
++
++class Map
++{
++public:
++    uint32 Id = 0;
++    bool Instance = false;
++    bool Occupied = true;
++    std::vector<Packet> Packets;
++    std::map<uint32, ZoneDynamicInfo> _zoneDynamicInfo;
++    uint32 GetId() const { return Id; }
++    bool Instanceable() const { return Instance; }
++    bool SendZoneMessage(uint32, Packet const* packet)
++    {
++        Packets.push_back(*packet);
++        return Occupied;
++    }
++    Weather* GetOrGenerateZoneDefaultWeather(uint32 zoneId);
++    void SetZoneWeather(uint32 zoneId, WeatherState weatherId, float weatherGrade);
++    void SendZoneWeather(ZoneDynamicInfo const& zoneDynamicInfo, Player* player) const;
++};
++
++struct Configuration
++{
++    bool Enabled = false;
++    uint32 Reads = 0;
++    template<class T> T GetOption(char const*, T) { ++Reads; return T(Enabled); }
++} configuration;
++auto sConfigMgr = &configuration;
++constexpr uint32 CONFIG_INTERVAL_CHANGEWEATHER = 1;
++constexpr uint32 CONFIG_WEATHER = 2;
++struct WorldStub
++{
++    bool WeatherEnabled = true;
++    uint32 getIntConfig(uint32) const { return 600000; }
++    bool getBoolConfig(uint32) const { return WeatherEnabled; }
++} world;
++auto sWorld = &world;
++struct ScriptsStub
++{
++    void OnWeatherUpdate(Weather*, uint32) { }
++    void OnWeatherChange(Weather*, WeatherState, float) { }
++} scripts;
++auto sScriptMgr = &scripts;
++uint32 randomCalls = 0;
++uint32 urand(uint32 minimum, uint32) { ++randomCalls; return minimum; }
++float rand_norm() { return 0.5f; }
++namespace Acore::Time
++{
++    uint32 GetDayInYear() { return 1; }
++}
++template<class... Args> void LOG_DEBUG(Args const&...) { }
++WeatherData weatherData{};
++namespace WeatherMgr
++{
++    WeatherData const* GetWeatherData(uint32) { return &weatherData; }
++}
++#include "WeatherProduction.h"
++#include "MapProduction.h"
++
++int checks = 0;
++int failures = 0;
++void Check(bool value, char const* message)
++{
++    ++checks;
++    if (!value)
++    {
++        ++failures;
++        std::printf("FAIL: %s\n", message);
++    }
++}
++
++void Tick(Weather& weather, uint32 seconds)
++{
++    for (uint32 second = 0; second < seconds; ++second)
++        weather.Update(1000);
++}
++
++int main()
++{
++    using namespace CoA::WeatherPilot;
++    auto minimum = [](uint32 low, uint32) { return low; };
++    auto maximum = [](uint32, uint32 high) { return high; };
++    for (auto const& profile : Profiles)
++    {
++        Check(SelectProfile(true, false, profile.Map, profile.Zone, 0) == &profile, "eligible map and zone");
++        Check(!SelectProfile(false, false, profile.Map, profile.Zone, 0), "disabled opt-in");
++        Check(!SelectProfile(true, true, profile.Map, profile.Zone, 0), "instances excluded");
++        Check(!SelectProfile(true, false, profile.Map + 1000, profile.Zone, 0), "wrong map excluded");
++        Check(!SelectProfile(true, false, profile.Map, profile.Zone, 42), "scripted weather excluded");
++        for (bool upper : {false, true})
++        {
++            auto draw = [&](uint32 low, uint32 high) { return upper ? maximum(low, high) : minimum(low, high); };
++            Cycle cycle(profile, draw);
++            uint32 clearMinutes = upper ? profile.ClearMaxMinutes : profile.ClearMinMinutes;
++            Check(cycle.Grade() == 0, "initially clear");
++            for (uint32 minute = 0; minute < clearMinutes; ++minute)
++                cycle.Advance(60000, draw);
++            Check(cycle.CurrentPhase() == Phase::Building && cycle.Grade() == 0, "clear to buildup boundary");
++            float previous = 0;
++            for (uint32 step = 0; step < (upper ? 5u : 3u) * 6; ++step)
++            {
++                cycle.Advance(10000, draw);
++                Check(cycle.Grade() >= previous && cycle.Grade() - previous < 0.08f, "smooth bounded buildup");
++                previous = cycle.Grade();
++            }
++            Check(cycle.CurrentPhase() == Phase::Peak && cycle.Grade() >= 0.70f && cycle.Grade() <= 0.86f,
++                "native heavy threshold reached with bounded peak");
++            for (uint32 minute = 0; minute < (upper ? profile.PeakMaxMinutes : profile.PeakMinMinutes); ++minute)
++                cycle.Advance(60000, draw);
++            Check(cycle.CurrentPhase() == Phase::Fading, "brief peak then fade");
++            previous = cycle.Grade();
++            for (uint32 step = 0; step < (upper ? 6u : 4u) * 6; ++step)
++            {
++                cycle.Advance(10000, draw);
++                Check(cycle.Grade() <= previous && previous - cycle.Grade() < 0.08f, "smooth bounded fade");
++                previous = cycle.Grade();
++            }
++            Check(cycle.CurrentPhase() == Phase::Clear && cycle.Grade() == 0, "returns to genuine clear weather");
++            Cycle stalled(profile, draw);
++            stalled.Advance(UINT32_MAX, draw);
++            Check(stalled.CurrentPhase() == Phase::Clear, "long stall cannot skip through storm cycles");
++        }
++    }
++    Check(!SelectProfile(true, false, 0, 12, 0), "Elwynn untouched");
++
++    for (auto const& profile : Profiles)
++    {
++        configuration.Enabled = true;
++        Map map;
++        map.Id = profile.Map;
++        auto weather = map.GetOrGenerateZoneDefaultWeather(profile.Zone);
++        Check(map.Packets.back().State == WEATHER_STATE_FINE, "initial native packet is clear");
++        auto reads = configuration.Reads;
++        Tick(*weather, profile.ClearMinMinutes * 60 + 180);
++        auto expected = profile.Type == Kind::Rain ? WEATHER_STATE_HEAVY_RAIN
++            : profile.Type == Kind::Snow ? WEATHER_STATE_HEAVY_SNOW : WEATHER_STATE_HEAVY_SANDSTORM;
++        Check(map.Packets.back().State == expected, "correct native heavy precipitation packet");
++        Check(map.Packets.size() <= 19, "no packets during clear and at most one per ten seconds");
++        Check(configuration.Reads == reads, "no per-tick configuration reads");
++        bool light = false;
++        bool medium = false;
++        for (auto packet : map.Packets)
++        {
++            light |= packet.State == WEATHER_STATE_LIGHT_RAIN || packet.State == WEATHER_STATE_LIGHT_SNOW
++                || packet.State == WEATHER_STATE_LIGHT_SANDSTORM;
++            medium |= packet.State == WEATHER_STATE_MEDIUM_RAIN || packet.State == WEATHER_STATE_MEDIUM_SNOW
++                || packet.State == WEATHER_STATE_MEDIUM_SANDSTORM;
++        }
++        Check(light && medium, "native light and medium stages observed before heavy");
++        Player entering;
++        map.SendZoneWeather(map._zoneDynamicInfo.at(profile.Zone), &entering);
++        Check(entering.Last.State == expected && entering.Last.Grade == map.Packets.back().Grade,
++            "entering or relogging player receives current weather");
++        auto count = map.Packets.size();
++        Tick(*weather, profile.PeakMinMinutes * 60 + 240);
++        Check(map.Packets.back().State == WEATHER_STATE_FINE && map.Packets.back().Grade == 0,
++            "production packet clears after fade");
++        Check(map.Packets.size() - count <= 24, "steady peak sends no extra packets");
++        weather->SetWeather(WEATHER_TYPE_BLACKRAIN, 0.9f);
++        count = map.Packets.size();
++        Tick(*weather, 120);
++        Check(map.Packets.size() == count && map.Packets.back().State == WEATHER_STATE_BLACKRAIN,
++            "event or GM override yields to native weather interval");
++    }
++
++    for (uint32 gate = 0; gate < 6; ++gate)
++    {
++        Map map;
++        configuration.Enabled = gate != 0;
++        map.Id = gate == 1 ? 530 : 0;
++        map.Instance = gate == 2;
++        weatherData.ScriptId = gate == 3 ? 42 : 0;
++        world.WeatherEnabled = gate != 5;
++        Weather weather(&map, gate == 4 ? 12 : 33, &weatherData);
++        auto calls = randomCalls;
++        Tick(weather, 600);
++        Check(randomCalls > calls && map.Packets.empty(), "excluded weather retains native generation path");
++    }
++    weatherData.ScriptId = 0;
++    world.WeatherEnabled = true;
++    configuration.Enabled = true;
++    for (bool before : {false, true})
++    {
++        Map map;
++        if (before)
++            map.SetZoneWeather(33, WEATHER_STATE_BLACKRAIN, 0.9f);
++        auto weather = map.GetOrGenerateZoneDefaultWeather(33);
++        if (!before)
++            map.SetZoneWeather(33, WEATHER_STATE_BLACKRAIN, 0.9f);
++        auto count = map.Packets.size();
++        Tick(*weather, 1500);
++        Check(map.Packets.size() == count, "map override prevents pilot broadcasts before and after creation");
++        Player entering;
++        map.SendZoneWeather(map._zoneDynamicInfo.at(33), &entering);
++        Check(entering.Last.State == WEATHER_STATE_BLACKRAIN, "map override wins on entry");
++    }
++    Map empty;
++    Weather weather(&empty, 33, &weatherData);
++    Tick(weather, 1200);
++    empty.Occupied = false;
++    Check(!weather.Update(10000), "empty zone retains native weather cleanup signal");
++    std::printf("Weather pilot: %d checks, %d failures. Production methods with test interfaces; no server started.\n",
++        checks, failures);
++    return failures ? 1 : 0;
++}
+diff --git a/apps/coa-tests/g1_weather_pilot/run.py b/apps/coa-tests/g1_weather_pilot/run.py
+new file mode 100644
+index 0000000000..cd99c518b9
+--- /dev/null
++++ b/apps/coa-tests/g1_weather_pilot/run.py
+@@ -0,0 +1,63 @@
++CLI_DESCRIPTION = "Exercise pilot weather cycles and production Weather/Map integration without a server."
++
++import os
++from pathlib import Path
++import re
++import shlex
++import shutil
++import subprocess
++import tempfile
++
++
++ROOT = Path(__file__).resolve().parents[3]
++HERE = Path(__file__).resolve().parent
++
++
++def definition(source, signature):
++    start = source.index(signature)
++    brace = source.index("{", start)
++    end, depth = brace + 1, 1
++    while depth:
++        depth += (source[end] == "{") - (source[end] == "}")
++        end += 1
++    return source[start:end]
++
++
++def without_includes(source):
++    return "\n".join(line for line in source.splitlines() if not line.startswith("#include"))
++
++
++def main():
++    weather = ROOT / "src/server/game/Weather"
++    config = (ROOT / "src/server/coa/conf/coa.conf.dist").read_text()
++    assert re.search(r"^CoA\.WeatherPilot\.Enable\s*=\s*0\s*$", config, re.M)
++    shared = (ROOT / "src/server/shared/SharedDefines.h").read_text()
++    timer = (ROOT / "src/common/Utilities/Timer.h").read_text()
++    maps = (ROOT / "src/server/game/Maps/Map.cpp").read_text()
++    player = (ROOT / "src/server/game/Entities/Player/PlayerUpdates.cpp").read_text()
++    assert re.search(r"if \(sWorld->getBoolConfig\(CONFIG_WEATHER\)\)\s*"
++                     r"GetMap\(\)->GetOrGenerateZoneDefaultWeather\(newZone\)", player)
++    compiler = os.environ.get("CXX") or shutil.which("c++") or shutil.which("clang++")
++    if not compiler:
++        raise RuntimeError("A C++20 compiler is required for the isolated harness")
++    with tempfile.TemporaryDirectory(prefix="coa-weather-pilot-") as temporary:
++        directory = Path(temporary)
++        (directory / "NativeTypes.h").write_text(
++            definition(shared, "enum WeatherType") + ";\n"
++            + definition(timer, "struct IntervalTimer") + ";\n")
++        (directory / "WeatherDeclarations.h").write_text(without_includes((weather / "Weather.h").read_text()))
++        (directory / "WeatherProduction.h").write_text(without_includes((weather / "Weather.cpp").read_text()))
++        (directory / "MapProduction.h").write_text("\n".join(definition(maps, signature) for signature in (
++            "Weather* Map::GetOrGenerateZoneDefaultWeather",
++            "void Map::SetZoneWeather",
++            "void Map::SendZoneWeather(ZoneDynamicInfo const&")))
++        executable = directory / "weather-pilot"
++        subprocess.run(shlex.split(compiler) + [
++            "-std=c++20", "-Wall", "-Wextra", "-Werror", "-I", str(directory), "-I", str(weather),
++            str(HERE / "cases.cpp"), "-o", str(executable),
++        ], check=True)
++        subprocess.run([str(executable)], check=True)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/src/server/coa/CoAGameplayTest.cpp b/src/server/coa/CoAGameplayTest.cpp
+index 59c77ed09e..5ce17ea997 100644
+--- a/src/server/coa/CoAGameplayTest.cpp
++++ b/src/server/coa/CoAGameplayTest.cpp
+@@ -83,6 +83,7 @@
+ #include "StringFormat.h"
+ #include "TemporarySummon.h"
+ #include "Timer.h"
++#include "Weather.h"
+ #include "TypeContainerVisitor.h"
+ #include "UpdateData.h"
+ #include "UpdateFields.h"
+@@ -1510,7 +1511,7 @@ void ObserveExtensionPacket(Actor& actor, WorldPacket const& packet)
+         packet.GetOpcode() != SMSG_ATTACKSTOP && packet.GetOpcode() != SMSG_GOSSIP_COMPLETE &&
+         packet.GetOpcode() != SMSG_SPELLDAMAGESHIELD && packet.GetOpcode() != SMSG_PLAY_SPELL_VISUAL &&
+         packet.GetOpcode() != SMSG_MOVE_FEATHER_FALL && packet.GetOpcode() != SMSG_MOVE_NORMAL_FALL &&
+-        packet.GetOpcode() != SMSG_INVENTORY_CHANGE_FAILURE)
++        packet.GetOpcode() != SMSG_INVENTORY_CHANGE_FAILURE && packet.GetOpcode() != SMSG_WEATHER)
+         return;
+ 
+     ++actor.extensionPackets[packet.GetOpcode()];
+@@ -7331,6 +7332,51 @@ private:
+             if (GameElapsed(_stepTime) < step.get<uint32>("ms"))
+                 return;
+         }
++        else if (action == "weather_advance" || action == "weather_override")
++        {
++            std::string const actorId = step.get<std::string>("actor");
++            Player* observer = GetPlayer(actorId);
++            Map* map = observer->FindMap();
++            Require(map && observer->IsInWorld(), "Weather fixture requires an in-world actor");
++            Weather* weather = map->GetOrGenerateZoneDefaultWeather(observer->GetZoneId());
++            Require(weather != nullptr, "Weather fixture requires native zone weather data");
++            if (action == "weather_override")
++            {
++                float const grade = step.get<float>("grade");
++                Require(std::isfinite(grade) && grade >= 0.0f && grade <= 1.0f, "Invalid weather fixture grade");
++                if (auto state = step.get_optional<uint32>("state"))
++                    map->SetZoneWeather(observer->GetZoneId(), WeatherState(*state), grade);
++                else
++                    weather->SetWeather(WeatherType(step.get<uint32>("type")), grade);
++            }
++            else
++            {
++                uint32 const budget = step.get<uint32>("advance_ms");
++                Require(budget > 0 && budget <= 7200000, "Weather fixture budget must be at most two hours");
++                auto until = step.get_optional<uint32>("until_state");
++                bool reached = false;
++                uint32 advanced = 0;
++                while (advanced < budget)
++                {
++                    uint32 const tick = std::min(uint32(1000), budget - advanced);
++                    Require(weather->Update(tick), "Weather fixture lost its occupied zone");
++                    advanced += tick;
++                    auto const& payloads = _actors.at(actorId).extensionPayloads[SMSG_WEATHER];
++                    if (until && !payloads.empty() && payloads.back().size() >= sizeof(uint32))
++                    {
++                        uint32 state;
++                        std::memcpy(&state, payloads.back().data(), sizeof(state));
++                        if (state == *until)
++                        {
++                            reached = true;
++                            break;
++                        }
++                    }
++                }
++                record.put("weather_advanced_ms", advanced);
++                Require(!until || reached, "Weather fixture did not reach requested native state");
++            }
++        }
+         else if (action == "client_packet")
+         {
+             Player* player = GetPlayer(step.get<std::string>("actor"));
+diff --git a/src/server/coa/conf/coa.conf.dist b/src/server/coa/conf/coa.conf.dist
+index bb6d546eed..157ea34fa3 100644
+--- a/src/server/coa/conf/coa.conf.dist
++++ b/src/server/coa/conf/coa.conf.dist
+@@ -1218,3 +1218,5 @@ CoA.ChatLog.IgnoreChannels = "BBLC25C KLCE25C questiecomm FSK FSK-EVT xtensionxt
+ CoA.ChatLog.IgnoreChannelMessagesStartingWith = "LC1: LCPOI1: LCR1 LCRD1 LCS3; PFQ6: DCOAS3; DCOAL31; DCOAR2"
+ 
+ CoA.GroundTargetCast.Enable = 0
++
++CoA.WeatherPilot.Enable = 0
+diff --git a/src/server/game/Maps/Map.cpp b/src/server/game/Maps/Map.cpp
+index b8447712c8..1eb42f36d5 100644
+--- a/src/server/game/Maps/Map.cpp
++++ b/src/server/game/Maps/Map.cpp
+@@ -3390,6 +3390,8 @@ Weather* Map::GetOrGenerateZoneDefaultWeather(uint32 zoneId)
+     if (!info.DefaultWeather)
+     {
+         info.DefaultWeather = std::make_unique<Weather>(this, zoneId, weatherData);
++        if (info.WeatherId != WEATHER_STATE_FINE)
++            info.DefaultWeather->DisablePilot();
+         info.DefaultWeather->ReGenerate();
+         info.DefaultWeather->UpdateWeather();
+     }
+@@ -3400,6 +3402,9 @@ Weather* Map::GetOrGenerateZoneDefaultWeather(uint32 zoneId)
+ void Map::SetZoneWeather(uint32 zoneId, WeatherState weatherId, float weatherGrade)
+ {
+     ZoneDynamicInfo& info = _zoneDynamicInfo[zoneId];
++    if (info.DefaultWeather)
++        info.DefaultWeather->DisablePilot();
++
+     info.WeatherId = weatherId;
+     info.WeatherGrade = weatherGrade;
+ 
+diff --git a/src/server/game/Weather/Weather.cpp b/src/server/game/Weather/Weather.cpp
+index ee4fbb85aa..3f27d8dd52 100644
+--- a/src/server/game/Weather/Weather.cpp
++++ b/src/server/game/Weather/Weather.cpp
+@@ -20,6 +20,7 @@
+ */
+ 
+ #include "Weather.h"
++#include "Config.h"
+ #include "Map.h"
+ #include "MiscPackets.h"
+ #include "Player.h"
+@@ -35,12 +36,25 @@ Weather::Weather(Map* map, uint32 zone, WeatherData const* weatherChances)
+     m_type = WEATHER_TYPE_FINE;
+     m_grade = 0;
+ 
++    if (weatherChances)
++        if (auto profile = CoA::WeatherPilot::SelectProfile(
++            sWorld->getBoolConfig(CONFIG_WEATHER) && sConfigMgr->GetOption<bool>("CoA.WeatherPilot.Enable", false),
++            map->Instanceable(),
++            map->GetId(), zone, weatherChances->ScriptId))
++        {
++            m_pilot.emplace(*profile, urand);
++            m_timer.SetInterval(10 * IN_MILLISECONDS);
++        }
++
+     LOG_DEBUG("weather", "WORLD: Starting weather system for zone {} (change every {} minutes).", m_zone, (uint32)(m_timer.GetInterval() / (MINUTE * IN_MILLISECONDS)));
+ }
+ 
+ /// Launch a weather update
+ bool Weather::Update(uint32 diff)
+ {
++    if (m_pilot)
++        m_pilot->Advance(diff, urand);
++
+     if (m_timer.GetCurrent() >= 0)
+         m_timer.Update(diff);
+     else
+@@ -66,6 +80,30 @@ bool Weather::Update(uint32 diff)
+ /// Calculate the new weather
+ bool Weather::ReGenerate()
+ {
++    if (m_pilot)
++    {
++        WeatherType type = WEATHER_TYPE_FINE;
++        float grade = m_pilot->Grade();
++        if (grade > 0.0f)
++            switch (m_pilot->Type())
++            {
++                case CoA::WeatherPilot::Kind::Rain:
++                    type = WEATHER_TYPE_RAIN;
++                    break;
++                case CoA::WeatherPilot::Kind::Snow:
++                    type = WEATHER_TYPE_SNOW;
++                    break;
++                case CoA::WeatherPilot::Kind::Sand:
++                    type = WEATHER_TYPE_STORM;
++                    break;
++            }
++
++        bool changed = type != m_type || grade != m_grade;
++        m_type = type;
++        m_grade = grade;
++        return changed;
++    }
++
+     if (!m_weatherChances)
+     {
+         m_type = WEATHER_TYPE_FINE;
+@@ -267,6 +305,8 @@ bool Weather::UpdateWeather()
+ /// Set the weather
+ void Weather::SetWeather(WeatherType type, float grade)
+ {
++    DisablePilot();
++
+     if (m_type == type && m_grade == grade)
+         return;
+ 
+@@ -275,6 +315,16 @@ void Weather::SetWeather(WeatherType type, float grade)
+     UpdateWeather();
+ }
+ 
++void Weather::DisablePilot()
++{
++    if (!m_pilot)
++        return;
++
++    m_pilot.reset();
++    m_timer.SetInterval(sWorld->getIntConfig(CONFIG_INTERVAL_CHANGEWEATHER));
++    m_timer.Reset();
++}
++
+ /// Get the sound number associated with the current weather
+ WeatherState Weather::GetWeatherState() const
+ {
+diff --git a/src/server/game/Weather/Weather.h b/src/server/game/Weather/Weather.h
+index 8f4b5c866e..26426570cc 100644
+--- a/src/server/game/Weather/Weather.h
++++ b/src/server/game/Weather/Weather.h
+@@ -24,6 +24,8 @@
+ 
+ #include "SharedDefines.h"
+ #include "Timer.h"
++#include "WeatherPilot.h"
++#include <optional>
+ 
+ class Map;
+ class Player;
+@@ -74,6 +76,7 @@ public:
+     void SendWeatherUpdateToPlayer(Player* player);
+     static void SendFineWeatherUpdateToPlayer(Player* player);
+     void SetWeather(WeatherType type, float grade);
++    void DisablePilot();
+ 
+     /// For which zone is this weather?
+     [[nodiscard]] uint32 GetZone() const { return m_zone; };
+@@ -87,5 +90,6 @@ private:
+     float m_grade;
+     IntervalTimer m_timer;
+     WeatherData const* m_weatherChances;
++    std::optional<CoA::WeatherPilot::Cycle> m_pilot;
+ };
+ #endif
+diff --git a/src/server/game/Weather/WeatherPilot.h b/src/server/game/Weather/WeatherPilot.h
+new file mode 100644
+index 0000000000..f108b11bc1
+--- /dev/null
++++ b/src/server/game/Weather/WeatherPilot.h
+@@ -0,0 +1,118 @@
++#ifndef COA_WEATHER_PILOT_H
++#define COA_WEATHER_PILOT_H
++
++#include <algorithm>
++#include <array>
++#include <cstdint>
++
++namespace CoA::WeatherPilot
++{
++    enum class Kind { Rain, Snow, Sand };
++    enum class Phase { Clear, Building, Peak, Fading };
++
++    struct Profile
++    {
++        std::uint32_t Map;
++        std::uint32_t Zone;
++        Kind Type;
++        std::uint32_t ClearMinMinutes;
++        std::uint32_t ClearMaxMinutes;
++        std::uint32_t PeakMinMinutes;
++        std::uint32_t PeakMaxMinutes;
++        std::uint32_t PeakMinPercent;
++        std::uint32_t PeakMaxPercent;
++    };
++
++    inline constexpr std::array<Profile, 3> Profiles = {{
++        {0, 33, Kind::Rain, 20, 35, 2, 4, 74, 86},
++        {1, 618, Kind::Snow, 25, 40, 2, 4, 72, 80},
++        {1, 440, Kind::Sand, 35, 55, 1, 3, 70, 76},
++    }};
++
++    inline Profile const* SelectProfile(bool enabled, bool instance, std::uint32_t map,
++        std::uint32_t zone, std::uint32_t scriptId)
++    {
++        if (!enabled || instance || scriptId)
++            return nullptr;
++
++        for (auto const& profile : Profiles)
++            if (profile.Map == map && profile.Zone == zone)
++                return &profile;
++
++        return nullptr;
++    }
++
++    class Cycle
++    {
++    public:
++        template<class Draw>
++        Cycle(Profile const& profile, Draw&& draw) : _profile(profile)
++        {
++            StartClear(draw);
++        }
++
++        template<class Draw>
++        void Advance(std::uint32_t elapsedMs, Draw&& draw)
++        {
++            // Discard extreme clock stalls instead of simulating missed storms or sending a catch-up burst.
++            auto remaining = std::min(elapsedMs, std::uint32_t{60000});
++            while (remaining >= _durationMs - _elapsedMs)
++            {
++                remaining -= _durationMs - _elapsedMs;
++                _elapsedMs = 0;
++                switch (_phase)
++                {
++                    case Phase::Clear:
++                        _phase = Phase::Building;
++                        _durationMs = draw(3, 5) * 60000;
++                        _peak = float(draw(_profile.PeakMinPercent, _profile.PeakMaxPercent)) / 100.0f;
++                        break;
++                    case Phase::Building:
++                        _phase = Phase::Peak;
++                        _durationMs = draw(_profile.PeakMinMinutes, _profile.PeakMaxMinutes) * 60000;
++                        break;
++                    case Phase::Peak:
++                        _phase = Phase::Fading;
++                        _durationMs = draw(4, 6) * 60000;
++                        break;
++                    case Phase::Fading:
++                        StartClear(draw);
++                        break;
++                }
++            }
++            _elapsedMs += remaining;
++        }
++
++        float Grade() const
++        {
++            if (_phase == Phase::Clear)
++                return 0.0f;
++            if (_phase == Phase::Peak)
++                return _peak;
++
++            float progress = float(_elapsedMs) / float(_durationMs);
++            float smooth = progress * progress * (3.0f - 2.0f * progress);
++            return _peak * (_phase == Phase::Building ? smooth : 1.0f - smooth);
++        }
++
++        Kind Type() const { return _profile.Type; }
++        Phase CurrentPhase() const { return _phase; }
++
++    private:
++        template<class Draw>
++        void StartClear(Draw&& draw)
++        {
++            _phase = Phase::Clear;
++            _elapsedMs = 0;
++            _durationMs = draw(_profile.ClearMinMinutes, _profile.ClearMaxMinutes) * 60000;
++        }
++
++        Profile _profile;
++        Phase _phase = Phase::Clear;
++        std::uint32_t _elapsedMs = 0;
++        std::uint32_t _durationMs = 1;
++        float _peak = 0.0f;
++    };
++}
++
++#endif

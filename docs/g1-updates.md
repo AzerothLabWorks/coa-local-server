@@ -4,6 +4,12 @@ G1 installs a frozen source recipe. Updating a repository checkout or discoverin
 not upgrade an installed realm. The current tooling provides a fresh installer and backups, not an
 automatic live migration tool. `g1-20261118` is a new source recipe; `g1-20261029` remains immutable.
 
+The [November 28 preservation snapshot](../snapshots/g1-20261128/README.md) now captures the complete deployed
+local source delta against public upstream `6d8ceba`, along with the unchanged Playerbots integration,
+current gathering addon and reviewed non-secret settings. Use it to reconstruct the current reference
+source without private intermediate commits. It is not selected by the installer and does not qualify a
+fresh database or authorize replaying its historical SQL. The November 18 installer recipe remains frozen.
+
 ## Check for upstream work
 
 ```bash
@@ -21,6 +27,22 @@ read-only check, but deployment is a separate maintenance decision. There is no 
 in this repository.
 
 ## Prepare the next release
+
+Preserve the current reference profile: 1,500 bots with existing identities and levels retained, twenty active
+character slots, four-point profession gains, the 2,000ms cap, spell-name/ID ground-target casting, original
+Blood Elf/Draenei starts, and all earlier gameplay/client compatibility improvements. The snapshot's
+`reference-settings.json` is a comparison aid, not a complete replacement configuration. Gathering alerts
+also depend on their module's enabled setting; weather requires global weather enabled as well as the pilot flag.
+
+The [escort jogging and tree-alert improvement](travel-gathering.md) was deployed to G1 on November 28.
+Preserve its opted-in `CoA.EscortJog.Enable = 1` setting, core patch, module/addon protocol changes and focused
+tests together. It is separate from the immutable installer recipes; those historical defaults remain unchanged.
+
+The [three-zone weather pilot](weather-pilot.md) was deployed to G1 on November 28 after passing its rebuild,
+isolated native-server qualification and startup checks. Preserve G1's opted-in `CoA.WeatherPilot.Enable = 1`
+setting and implementation together with its standalone and native regression checks. Fresh installations
+still default to `0`, and historical release recipes remain unchanged. Rendered weather and performance
+acceptance are separate from automated qualification; do not silently enable the pilot for other realms.
 
 For each proposed update:
 
@@ -71,6 +93,11 @@ have been created, restoring an old ten-character advertisement can hide access 
 roster and progression while diagnosing; do not restore an old character database or automatically lower limits.
 
 ## Client preservation check
+
+Preserve the separately qualified [Venomancer incarnation appearance data](../client-patches/coa-venomancer/README.md)
+on both server and client. Its prepare-only recipe checks a recognized base and changes only the reviewed
+eligibility/form fields. Unknown newer data must be reviewed; do not overwrite a newer catalogue with this
+older payload. The recipe does not install archives, rename form labels or prove rendered form acceptance.
 
 Server builds and deployments must leave existing client files, addons, appearance catalogues and player
 settings intact. The November 21 [wardrobe model repair](../client-patches/coa-wardrobe/README.md) is a

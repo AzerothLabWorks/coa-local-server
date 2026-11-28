@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Distributed snapshot checks; no network, build, database or service access."""
+import hashlib
+import json
+import re
+import subprocess
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SNAPSHOT = ROOT / "snapshots" / "g1-20261128"
+
+
+class SnapshotPackage(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.manifest = json.loads((SNAPSHOT / "manifest.json").read_text())
+        cls.reference = json.loads((SNAPSHOT / "reference-settings.json").read_text())
+
+    def test_all_payloads_are_listed_and_present(self):
+        actual = {p.relative_to(SNAPSHOT).as_posix() for p in SNAPSHOT.rglob("*") if p.is_file()}
+        self.assertEqual(actual - {"README.md", "manifest.json"}, set(self.manifest["files"]))
+
+    def test_payload_bytes_and_hashes(self):
+        for relative, metadata in self.manifest["files"].items():
+            with self.subTest(file=relative):
+                path = (SNAPSHOT / relative).resolve()
+                self.assertTrue(path.is_relative_to(SNAPSHOT.resolve()))
+                content = path.read_bytes()
+                self.assertEqual(len(content), metadata["bytes"])
+                self.assertEqual(hashlib.sha256(content).hexdigest(), metadata["sha256"])
+
+    def test_patch_syntax_and_no_binary_payloads(self):
+        for name in ("core.patch", "playerbots.patch"):
+            with self.subTest(patch=name):
+                patch = SNAPSHOT / name
+                result = subprocess.run(["git", "apply", "--numstat", str(patch)],
+                                        capture_output=True, text=True, check=True)
+                self.assertTrue(result.stdout.strip())
+                self.assertNotIn("GIT binary patch", patch.read_text())
+                self.assertFalse(any(line.startswith("-\t-\t") for line in result.stdout.splitlines()))
+
+    def test_pins_and_expected_trees(self):
+        for name in ("core", "playerbots"):
+            item = self.manifest[name]
+            self.assertRegex(item["base_revision"], r"^[0-9a-f]{40}$")
+            self.assertRegex(item["expected_tree"], r"^[0-9a-f]{40}$")
+            self.assertTrue(item["repository"].startswith("https://github.com/"))
+        self.assertEqual(self.manifest["core"]["base_revision"],
+                         "6d8ceba6b026d148fdfa7f6c5fb9b8068fc73daa")
+        self.assertEqual(self.manifest["playerbots"]["source_files_verified"], 1559)
+
+    def test_installer_not_silently_promoted(self):
+        self.assertFalse(self.manifest["installer_default"])
+        self.assertEqual(self.manifest["kind"], "source-preservation-snapshot")
+        self.assertIn("not qualified", self.manifest["qualification"]["fresh_install"])
+        installer = (ROOT / "scripts" / "g1.py").read_text()
+        self.assertNotIn('DEFAULT_RELEASE = "g1-20261128"', installer)
+        self.assertIn("g1-20261118", installer)
+
+    def test_population_and_progression_profile(self):
+        settings = self.reference["settings"]
+        bots = settings["modules/playerbots.conf"]
+        for key in ("MinRandomBots", "MaxRandomBots"):
+            self.assertEqual(bots["AiPlayerbot." + key], "1500")
+        self.assertEqual(bots["AiPlayerbot.RandomBotAccountCount"], "251")
+        self.assertEqual(bots["AiPlayerbot.DeleteRandomBotAccounts"], "0")
+        self.assertEqual(settings["worldserver.conf"]["CharactersPerRealm"], "20")
+        self.assertEqual(settings["worldserver.conf"]["CharactersPerAccount"], "128")
+        self.assertEqual(settings["modules/coa.conf"]["CoA.CharacterSelectionMaxActive"], "20")
+        for key in ("SkillGain.Crafting", "SkillGain.Gathering"):
+            self.assertEqual(settings["worldserver.conf"][key], "4")
+        self.assertEqual(settings["modules/coa.conf"]["CoA.ProfessionCastTimeCapMs"], "2000")
+
+    def test_feature_switches_and_database_boundaries(self):
+        settings = self.reference["settings"]
+        for key in ("GroundTargetCast", "WeatherPilot", "EscortJog"):
+            self.assertEqual(settings["modules/coa.conf"]["CoA." + key + ".Enable"], "1")
+        self.assertEqual(settings["worldserver.conf"]["ActivateWeather"], "1")
+        self.assertEqual(self.reference["inherited_defaults"]["Local.GatheringAlerts.Enable"]["value"], "1")
+        self.assertEqual(settings["worldserver.conf"]["Updates.EnableDatabases"], "0")
+        self.assertEqual(settings["modules/playerbots.conf"]["Playerbots.Updates.EnableDatabases"], "0")
+        for entries in settings.values():
+            for key in entries:
+                self.assertIsNone(re.search(r"password|databaseinfo|secret|token", key, re.I))
+
+    def test_addon_and_module_copy_are_complete(self):
+        overlay = self.manifest["profession_overlay"]
+        self.assertTrue(overlay["already_in_core_patch"])
+        addon = SNAPSHOT / overlay["directory"] / "client" / "CoAGatheringAlerts"
+        self.assertEqual({p.name for p in addon.iterdir()},
+                         {"CoAGatheringAlerts.toc", "CoAGatheringAlerts.lua", "Core.lua"})
+        toc = (addon / "CoAGatheringAlerts.toc").read_text()
+        self.assertIn("1.1.0", toc)
+        for name in ("Core.lua", "CoAGatheringAlerts.lua"):
+            self.assertIn(name, toc)
+
+    def test_client_recipe_links_resolve(self):
+        for relative in self.manifest["client_compatibility"]:
+            path = (SNAPSHOT / relative).resolve()
+            self.assertTrue(path.is_relative_to(ROOT))
+            self.assertIsInstance(json.loads(path.read_text()), dict)
+
+    def test_assets_and_dumps_are_not_snapshot_payloads(self):
+        for relative in self.manifest["files"]:
+            self.assertNotIn(Path(relative).suffix.lower(),
+                             {".dbc", ".mpq", ".m2", ".skin", ".exe", ".dll", ".sql", ".gz", ".dmp"})
+
+
+if __name__ == "__main__":
+    unittest.main()

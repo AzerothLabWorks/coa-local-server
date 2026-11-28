@@ -1,0 +1,38 @@
+{
+  "status": "deployed-healthy; player acceptance pending",
+  "source_baseline": "15acbfe2a2f21e48055373c3ce195b75fd51596b",
+  "source_revision": "2b3fd610810a3e87eff32ee76ebcfec7935186ef",
+  "upstream_base": "6d8ceba6b026d148fdfa7f6c5fb9b8068fc73daa",
+  "patch": "coa-g1-travel-gathering.patch",
+  "patch_sha256": "d84ebdfe5100d9793d5f887d93d3e522886d441728759c74e9042db0cdfc45d8",
+  "module_baseline": "releases/g1-20261118/mod-local-profession-tools",
+  "module_before_sha256": {
+    "README.md": "68f30df012aeb4087f3bd1bef2b23d30b4bb7251c255ce6dbffb1e804b36ceb2",
+    "client/CoAGatheringAlerts/CoAGatheringAlerts.lua": "53dc7ccaa959b466fe9723ce59bd134989f01e8bfb24c74bd25852be2be85d60",
+    "client/CoAGatheringAlerts/CoAGatheringAlerts.toc": "e06224368bb058d2f85fdf0841e09eabed7bb5405c77a7331b6bd30d9725a84e",
+    "client/CoAGatheringAlerts/Core.lua": "1a104b423eaee148902af1caed7db919edf3b0313d1a24410ee8c7bdb1f627f4",
+    "conf/LocalGatheringAlerts.conf.dist": "33c7394d4625ad6103d9941c89fe22130671cfbfdd4f1d6e6a00bda28fe32173",
+    "src/GatheringAlerts.cpp": "a120873d70b89286ff15a0fda81e655ea31d22097e4086d0b8de3f6b390139d5",
+    "src/GatheringAlertsPolicy.h": "c89bb264526ada0184d00b2fbfdc211d488782c13c27f165e4034df1e2f27b09",
+    "src/LocalProfessionTools.cpp": "c8f03abcbeb0a505836c416daaee840f5a60477eb0ae9e6dcfb02aac4376d123"
+  },
+  "module_after_sha256": {
+    "README.md": "e71dfd9ea3d86ddb84ae9fed575ee02971e6ceada73fb1d9b4633594933fc63d",
+    "client/CoAGatheringAlerts/CoAGatheringAlerts.lua": "5f739d8d521772ef14dcd49145059748d6e874415f0f511d8ff053d6c1f3cff3",
+    "client/CoAGatheringAlerts/CoAGatheringAlerts.toc": "dd7494c61f899a18116cc8f56768ee536a73260d554abfb116c7e4d165c3c1d9",
+    "client/CoAGatheringAlerts/Core.lua": "189b1c9ec07586dc359a555aa9b733297568472c46dfe781b11b22b54e003d73",
+    "conf/LocalGatheringAlerts.conf.dist": "33c7394d4625ad6103d9941c89fe22130671cfbfdd4f1d6e6a00bda28fe32173",
+    "src/GatheringAlerts.cpp": "38fa1a7ae962e9b7386136a10d61b033ac47890876d36499a67e519d258d7ce4",
+    "src/GatheringAlertsPolicy.h": "77bc4cc25fea7ce8ae20103700295ca88593b04b8fcce81a53073433cabad5f0",
+    "src/LocalProfessionTools.cpp": "c8f03abcbeb0a505836c416daaee840f5a60477eb0ae9e6dcfb02aac4376d123"
+  },
+  "qualification": "docs/travel-gathering.md",
+  "sql_migrations": [],
+  "worldserver_sha256": "779ea925f0d7b938507b4cac3c676201a0d6e3343d809692b55b1576920635e5",
+  "native_scenarios_passed": 10,
+  "native_assertions_passed": 211,
+  "optional_unavailable": [
+    "wisdomball-q10-khadgar-runs: missing custom map4418 terrain"
+  ],
+  "deployed_utc": "2026-11-28T21:41:29.012012+00:00"
+}
