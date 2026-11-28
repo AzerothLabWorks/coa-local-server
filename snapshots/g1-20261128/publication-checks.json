@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "publication_date": "2026-11-28",
+  "scope": "Publication and source reconstruction only; no new build, deployment or live data changes",
+  "core_reconstruction": {
+    "method": "Fetched exact public upstream revision into a new bare repository; applied cumulative patch to its index; compared resulting complete tree",
+    "base": "6d8ceba6b026d148fdfa7f6c5fb9b8068fc73daa",
+    "result_tree": "0eab9fd7716e96825d16969ece39af99a3aaa0a6",
+    "matches_qualified_source": true
+  },
+  "playerbots_reconstruction": {
+    "method": "Fetched exact public Playerbots revision; applied published patch; compared every path, content and executable mode with qualified module",
+    "base": "619a06fc795a7220fd5c27d5a5aa4a2fbe383b72",
+    "result_tree": "7d875da10cbd1be4bb94055764457e8c777fe9e3",
+    "verified_files": 1559,
+    "content_or_mode_mismatches": 0,
+    "extra_files": 0
+  },
+  "repository_checks": {
+    "command": "bash tests/run.sh",
+    "tests": 209,
+    "passed": 207,
+    "skipped": 2,
+    "skip_reason": "Optional external WeakAuras fixture inputs unavailable",
+    "status": "passed"
+  },
+  "venomancer_payload": {
+    "known_private_original_transformed": true,
+    "matches_deployed_payload": true,
+    "sha256": "158b18acde4db2af3b09ca1def43581205ed149c9c68f4b61e1ea988065aea3f",
+    "changed_bytes": 12,
+    "original_unchanged": true,
+    "assets_published": false
+  },
+  "fresh_install": "not qualified",
+  "rendered_gameplay": "not exercised during publication"
+}

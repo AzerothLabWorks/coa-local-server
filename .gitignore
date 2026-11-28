@@ -8,6 +8,8 @@
 client/
 !releases/g1-*/mod-local-profession-tools/client/
 !releases/g1-*/mod-local-profession-tools/client/CoAGatheringAlerts/
+!snapshots/g1-*/mod-local-profession-tools/client/
+!snapshots/g1-*/mod-local-profession-tools/client/CoAGatheringAlerts/
 data/
 repack/
 patches/

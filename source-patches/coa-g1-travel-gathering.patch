@@ -1,0 +1,1833 @@
+diff --git a/apps/coa-gameplay-test/scenarios/g1-escort-jog-gilthares.json b/apps/coa-gameplay-test/scenarios/g1-escort-jog-gilthares.json
+new file mode 100644
+index 0000000000..9116600470
+--- /dev/null
++++ b/apps/coa-gameplay-test/scenarios/g1-escort-jog-gilthares.json
+@@ -0,0 +1,116 @@
++{
++  "schema": 1,
++  "name": "G1 scripted escort jogs and resumes its route after combat",
++  "contract": [
++    "Requires CoA.EscortJog.Enable=1. Gilthares3465 accepts quest898 through the real scripted escort. Effective template run rate1.14286 gives approximately8yd/s. After a controlled fight he must return to his route then advance beyond his precombatY while jogging, not merely run back to the combat-start position."
++  ],
++  "timeout_ms": 240000,
++  "location": {
++    "map": 1,
++    "x": -2095.84,
++    "y": -3650.0,
++    "z": 61.716,
++    "o": 1.5
++  },
++  "players": [
++    {
++      "id": "hero",
++      "race": 2,
++      "class": 12,
++      "level": 20
++    }
++  ],
++  "creatures": [
++    {
++      "id": "gilthares",
++      "owner": "hero",
++      "entry": 3465,
++      "distance": 3,
++      "faction": 35,
++      "level": 17,
++      "reaction": 2
++    }
++  ],
++  "steps": [
++    {
++      "action": "quest_accept",
++      "actor": "hero",
++      "entry": 3465,
++      "quest": 898
++    },
++    {
++      "action": "assert",
++      "actor": "hero",
++      "metric": "quest_status",
++      "quest": 898,
++      "equals": 3
++    },
++    {
++      "action": "assert",
++      "actor": "gilthares",
++      "metric": "spline_speed",
++      "min": 7.8,
++      "max": 8.2,
++      "within_ms": 3000
++    },
++    {
++      "action": "snapshot",
++      "actor": "gilthares",
++      "metric": "position_y",
++      "save_as": "route_y"
++    },
++    {
++      "action": "summon",
++      "actor": "hero",
++      "as": "pull",
++      "entry": 3256,
++      "distance": 8
++    },
++    {
++      "action": "creature_attack",
++      "actor": "pull",
++      "target": "gilthares"
++    },
++    {
++      "action": "assert",
++      "actor": "gilthares",
++      "metric": "combat",
++      "equals": 1,
++      "within_ms": 3000
++    },
++    {
++      "action": "wait",
++      "ms": 1000
++    },
++    {
++      "action": "attack_nearby",
++      "actor": "hero",
++      "entry": 3256,
++      "kill": true
++    },
++    {
++      "action": "assert",
++      "actor": "gilthares",
++      "metric": "combat",
++      "equals": 0,
++      "within_ms": 3000
++    },
++    {
++      "action": "assert",
++      "label": "Route travel advances past the pre-combat waypoint instead of only running home",
++      "actor": "gilthares",
++      "metric": "position_y",
++      "relative_to": "route_y",
++      "min": 8,
++      "within_ms": 12000
++    },
++    {
++      "action": "assert",
++      "label": "Resumed route retains native jogging",
++      "actor": "gilthares",
++      "metric": "spline_speed",
++      "min": 7.8,
++      "max": 8.2
++    }
++  ]
++}
+diff --git a/apps/coa-gameplay-test/scenarios/g1-escort-jog-torek.json b/apps/coa-gameplay-test/scenarios/g1-escort-jog-torek.json
+new file mode 100644
+index 0000000000..a112bd280b
+--- /dev/null
++++ b/apps/coa-gameplay-test/scenarios/g1-escort-jog-torek.json
+@@ -0,0 +1,231 @@
++{
++  "schema": 1,
++  "name": "G1 jogging escorts keep Torek and his raiders together",
++  "contract": [
++    "Requires CoA.EscortJog.Enable=1. This is the requested local opt-in departure from authored walking: outdoor player escort Torek and all three followers use their unchanged native run rate1.14286 (approximately8yd/s), including subsequent path travel. Quest acceptance, follower behavior and combat gates remain native."
++  ],
++  "location": {
++    "map": 1,
++    "x": 1774.18,
++    "y": -2241.09,
++    "z": 107.942,
++    "o": 0.314159
++  },
++  "players": [
++    {
++      "id": "escort",
++      "race": 2,
++      "class": 1,
++      "level": 25
++    }
++  ],
++  "creatures": [
++    {
++      "id": "torek",
++      "entry": 12858,
++      "owner": "escort",
++      "distance": 4.5,
++      "faction": 113,
++      "level": 23,
++      "reaction": 2
++    },
++    {
++      "id": "raider",
++      "entry": 12859,
++      "owner": "escort",
++      "distance": 0.87,
++      "faction": 113,
++      "level": 21,
++      "reaction": 2
++    },
++    {
++      "id": "raider2",
++      "entry": 12859,
++      "owner": "escort",
++      "distance": 2.32,
++      "faction": 113,
++      "level": 21,
++      "reaction": 2
++    },
++    {
++      "id": "raider3",
++      "entry": 12859,
++      "owner": "escort",
++      "distance": 0.93,
++      "faction": 113,
++      "level": 21,
++      "reaction": 2
++    }
++  ],
++  "steps": [
++    {
++      "action": "quest_accept",
++      "actor": "escort",
++      "entry": 12858,
++      "quest": 6544
++    },
++    {
++      "action": "assert",
++      "actor": "escort",
++      "metric": "quest_status",
++      "quest": 6544,
++      "equals": 3
++    },
++    {
++      "action": "wait",
++      "ms": 300
++    },
++    {
++      "action": "assert",
++      "label": "torek is out of combat before the first pull",
++      "actor": "torek",
++      "metric": "combat",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "label": "raider is out of combat before the first pull",
++      "actor": "raider",
++      "metric": "combat",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "label": "raider2 is out of combat before the first pull",
++      "actor": "raider2",
++      "metric": "combat",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "label": "raider3 is out of combat before the first pull",
++      "actor": "raider3",
++      "metric": "combat",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "label": "torek follows at native jogging speed",
++      "actor": "torek",
++      "metric": "spline_speed",
++      "min": 7.8,
++      "max": 8.2
++    },
++    {
++      "action": "assert",
++      "label": "raider follows at native jogging speed",
++      "actor": "raider",
++      "metric": "spline_speed",
++      "min": 7.8,
++      "max": 8.2
++    },
++    {
++      "action": "assert",
++      "label": "raider2 follows at native jogging speed",
++      "actor": "raider2",
++      "metric": "spline_speed",
++      "min": 7.8,
++      "max": 8.2
++    },
++    {
++      "action": "assert",
++      "label": "raider3 follows at native jogging speed",
++      "actor": "raider3",
++      "metric": "spline_speed",
++      "min": 7.8,
++      "max": 8.2
++    },
++    {
++      "action": "wait",
++      "ms": 1000
++    },
++    {
++      "action": "assert",
++      "label": "torek remains out of combat",
++      "actor": "torek",
++      "metric": "combat",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "label": "torek follows at native jogging speed",
++      "actor": "torek",
++      "metric": "spline_speed",
++      "min": 7.8,
++      "max": 8.2
++    },
++    {
++      "action": "assert",
++      "label": "torek advances along the escort",
++      "actor": "torek",
++      "metric": "moving",
++      "equals": 1
++    },
++    {
++      "action": "assert",
++      "label": "raider remains out of combat",
++      "actor": "raider",
++      "metric": "combat",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "label": "raider follows at native jogging speed",
++      "actor": "raider",
++      "metric": "spline_speed",
++      "min": 7.8,
++      "max": 8.2
++    },
++    {
++      "action": "assert",
++      "label": "raider advances along the escort",
++      "actor": "raider",
++      "metric": "moving",
++      "equals": 1
++    },
++    {
++      "action": "assert",
++      "label": "raider2 remains out of combat",
++      "actor": "raider2",
++      "metric": "combat",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "label": "raider2 follows at native jogging speed",
++      "actor": "raider2",
++      "metric": "spline_speed",
++      "min": 7.8,
++      "max": 8.2
++    },
++    {
++      "action": "assert",
++      "label": "raider2 advances along the escort",
++      "actor": "raider2",
++      "metric": "moving",
++      "equals": 1
++    },
++    {
++      "action": "assert",
++      "label": "raider3 remains out of combat",
++      "actor": "raider3",
++      "metric": "combat",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "label": "raider3 follows at native jogging speed",
++      "actor": "raider3",
++      "metric": "spline_speed",
++      "min": 7.8,
++      "max": 8.2
++    },
++    {
++      "action": "assert",
++      "label": "raider3 advances along the escort",
++      "actor": "raider3",
++      "metric": "moving",
++      "equals": 1
++    }
++  ]
++}
+diff --git a/apps/coa-gameplay-test/scenarios/g1-escort-jog-wizzlecrank.json b/apps/coa-gameplay-test/scenarios/g1-escort-jog-wizzlecrank.json
+new file mode 100644
+index 0000000000..57d7601250
+--- /dev/null
++++ b/apps/coa-gameplay-test/scenarios/g1-escort-jog-wizzlecrank.json
+@@ -0,0 +1,131 @@
++{
++  "schema": 1,
++  "name": "G1 jogging escort preserves Wizzlecrank authored waypoint pauses",
++  "contract": [
++    "Requires CoA.EscortJog.Enable=1. Wizzlecrank3439 accepts quest863 through npc_escortAI::Start with a player GUID but no Quest pointer. Effective template run1.14286 gives approximately8yd/s. First script_waypoint1105.09,-3101.25,82.706 has authored1000ms wait; jogging must retain that stop and then resume."
++  ],
++  "timeout_ms": 30000,
++  "location": {
++    "map": 1,
++    "x": 1106.15,
++    "y": -3104.11,
++    "z": 82.4108,
++    "o": 0
++  },
++  "players": [
++    {
++      "id": "hero",
++      "race": 2,
++      "class": 1,
++      "level": 30
++    }
++  ],
++  "creatures": [
++    {
++      "id": "wizzle",
++      "owner": "hero",
++      "entry": 3439,
++      "distance": 3,
++      "faction": 69,
++      "level": 18,
++      "reaction": 2
++    }
++  ],
++  "steps": [
++    {
++      "action": "prepare_quest",
++      "actor": "hero",
++      "quest": 858
++    },
++    {
++      "action": "reward_quest",
++      "actor": "hero",
++      "quest": 858
++    },
++    {
++      "action": "assert",
++      "actor": "hero",
++      "metric": "quest_rewarded",
++      "quest": 858,
++      "equals": 1,
++      "label": "The Samophlange prerequisite is rewarded before native escort acceptance"
++    },
++    {
++      "action": "quest_accept",
++      "actor": "hero",
++      "entry": 3439,
++      "quest": 863
++    },
++    {
++      "action": "assert",
++      "actor": "hero",
++      "metric": "quest_status",
++      "quest": 863,
++      "equals": 3
++    },
++    {
++      "action": "assert",
++      "actor": "wizzle",
++      "metric": "spline_speed",
++      "min": 7.8,
++      "max": 8.2,
++      "within_ms": 3000
++    },
++    {
++      "action": "assert",
++      "label": "The native first waypoint still pauses",
++      "actor": "wizzle",
++      "metric": "spline_speed",
++      "equals": 0,
++      "within_ms": 3000
++    },
++    {
++      "action": "snapshot",
++      "actor": "wizzle",
++      "metric": "position_x",
++      "save_as": "pause_x"
++    },
++    {
++      "action": "snapshot",
++      "actor": "wizzle",
++      "metric": "position_y",
++      "save_as": "pause_y"
++    },
++    {
++      "action": "wait",
++      "ms": 400
++    },
++    {
++      "action": "assert",
++      "label": "The authored stop is not skipped",
++      "actor": "wizzle",
++      "metric": "spline_speed",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "wizzle",
++      "metric": "position_x",
++      "relative_to": "pause_x",
++      "min": -0.01,
++      "max": 0.01
++    },
++    {
++      "action": "assert",
++      "actor": "wizzle",
++      "metric": "position_y",
++      "relative_to": "pause_y",
++      "min": -0.01,
++      "max": 0.01
++    },
++    {
++      "action": "assert",
++      "label": "Jogging resumes after the pause",
++      "actor": "wizzle",
++      "metric": "spline_speed",
++      "min": 7.8,
++      "max": 8.2,
++      "within_ms": 3000
++    }
++  ]
++}
+diff --git a/apps/coa-gameplay-test/scenarios/g1-gathering-live-nodes.json b/apps/coa-gameplay-test/scenarios/g1-gathering-live-nodes.json
+index fba7e217d7..b087856fb5 100644
+--- a/apps/coa-gameplay-test/scenarios/g1-gathering-live-nodes.json
++++ b/apps/coa-gameplay-test/scenarios/g1-gathering-live-nodes.json
+@@ -211,7 +211,7 @@
+       "actor": "hero",
+       "to": "Gatherhero",
+       "language": 4294967295,
+-      "text": "COAGATHER\tQ|2|wrong_version|100"
++      "text": "COAGATHER\tQ|3|wrong_version|100"
+     },
+     {
+       "action": "wait",
+diff --git a/apps/coa-gameplay-test/scenarios/g1-gathering-tree-filter.json b/apps/coa-gameplay-test/scenarios/g1-gathering-tree-filter.json
+new file mode 100644
+index 0000000000..3ce65dd70d
+--- /dev/null
++++ b/apps/coa-gameplay-test/scenarios/g1-gathering-tree-filter.json
+@@ -0,0 +1,832 @@
++{
++  "schema": 1,
++  "name": "G1 tree alerts follow Find Trees, Woodcutting, carried tools and protocol capability",
++  "contract": [
++    "Local requested alert policy. Effective gameobject_template and Lock.dbc: Elwynn244614/lock1876 requires Woodcutting0; Westfall244617/lock1877 requires50. Both still require a learned gathering skill and one known gather spell.",
++    "Spell.dbc Find Trees109498 tracks resource24. Woodcutting is skill732, distinct from Woodworking757. Gather ranks13977859/13977882/13977883/13977884 use OPEN_LOCK24 and TotemCategory194; Lumber Axe6954 matches that category.",
++    "Effective spell304054 supplies +5 skill732. The base45 value remains45 while its native aura meets Westfall50. Removing the aura or axe must affect the next request without relogging. The fixture supplies a compatible axe explicitly; no optional woodworking module is required.",
++    "Protocol1 remains a complete M/H-only snapshot with all three trackers active; protocol2 includes trees. Native skill and tool refusals are independently checked against SpellCastResult49 and130. Real casting, server-side packets and fixture actions are tested; rendered minimap effects remain manual."
++  ],
++  "timeout_ms": 120000,
++  "location": {
++    "map": 0,
++    "x": -8950,
++    "y": -132,
++    "z": 83.5,
++    "o": 0
++  },
++  "players": [
++    {
++      "id": "woodcutter",
++      "name": "Treecheck",
++      "race": 1,
++      "class": 1,
++      "level": 60,
++      "bot": false
++    }
++  ],
++  "steps": [
++    {
++      "action": "wait",
++      "ms": 3000
++    },
++    {
++      "action": "summon_gameobject",
++      "actor": "woodcutter",
++      "entry": 244614,
++      "distance": 2,
++      "duration_s": 0
++    },
++    {
++      "action": "summon_gameobject",
++      "actor": "woodcutter",
++      "entry": 244617,
++      "distance": 3,
++      "duration_s": 0
++    },
++    {
++      "action": "summon_gameobject",
++      "actor": "woodcutter",
++      "entry": 1731,
++      "distance": 4,
++      "duration_s": 0
++    },
++    {
++      "action": "summon_gameobject",
++      "actor": "woodcutter",
++      "entry": 1617,
++      "distance": 5,
++      "duration_s": 0
++    },
++    {
++      "action": "wait",
++      "ms": 1500
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "nearby_gameobject_at_client",
++      "label": "Trees are ordinarily visible independently of alerts",
++      "entry": 244614,
++      "equals": 1
++    },
++    {
++      "action": "set_aura",
++      "actor": "woodcutter",
++      "spell": 109498,
++      "stacks": 1
++    },
++    {
++      "action": "wait",
++      "ms": 1000
++    },
++    {
++      "action": "whisper",
++      "actor": "woodcutter",
++      "to": "Treecheck",
++      "language": 4294967295,
++      "text": "COAGATHER\tQ|2|untrained|100"
++    },
++    {
++      "action": "wait",
++      "ms": 50
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "addon_messages",
++      "label": "untrained eligible node count",
++      "text": "COAGATHER\tN|2|untrained|",
++      "from": "woodcutter",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "addon_messages",
++      "label": "untrained complete private response",
++      "text": "COAGATHER\tE|2|untrained",
++      "from": "woodcutter",
++      "equals": 1
++    },
++    {
++      "action": "set_skill",
++      "actor": "woodcutter",
++      "skill": 757,
++      "value": 100,
++      "maximum": 300
++    },
++    {
++      "action": "wait",
++      "ms": 1000
++    },
++    {
++      "action": "whisper",
++      "actor": "woodcutter",
++      "to": "Treecheck",
++      "language": 4294967295,
++      "text": "COAGATHER\tQ|2|woodworking_only|100"
++    },
++    {
++      "action": "wait",
++      "ms": 50
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "addon_messages",
++      "label": "woodworking_only eligible node count",
++      "text": "COAGATHER\tN|2|woodworking_only|",
++      "from": "woodcutter",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "addon_messages",
++      "label": "woodworking_only complete private response",
++      "text": "COAGATHER\tE|2|woodworking_only",
++      "from": "woodcutter",
++      "equals": 1
++    },
++    {
++      "action": "set_skill",
++      "actor": "woodcutter",
++      "skill": 732,
++      "value": 50,
++      "maximum": 300
++    },
++    {
++      "action": "wait",
++      "ms": 1000
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "knows_spell",
++      "spell": 13977859,
++      "equals": 0,
++      "label": "Skill setup does not grant the trainer-taught gathering spell"
++    },
++    {
++      "action": "whisper",
++      "actor": "woodcutter",
++      "to": "Treecheck",
++      "language": 4294967295,
++      "text": "COAGATHER\tQ|2|skill_without_spell|100"
++    },
++    {
++      "action": "wait",
++      "ms": 50
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "addon_messages",
++      "text": "COAGATHER\tN|2|skill_without_spell|",
++      "from": "woodcutter",
++      "equals": 0,
++      "label": "A fixture skill alone is not a learned gathering ability"
++    },
++    {
++      "action": "learn",
++      "actor": "woodcutter",
++      "spell": 13977859
++    },
++    {
++      "action": "set_skill",
++      "actor": "woodcutter",
++      "skill": 732,
++      "value": 1,
++      "maximum": 300
++    },
++    {
++      "action": "add_item",
++      "actor": "woodcutter",
++      "item": 6954,
++      "count": 1
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "item_count",
++      "label": "The fixture carries a compatible lumber axe",
++      "item": 6954,
++      "min": 1
++    },
++    {
++      "action": "wait",
++      "ms": 1000
++    },
++    {
++      "action": "whisper",
++      "actor": "woodcutter",
++      "to": "Treecheck",
++      "language": 4294967295,
++      "text": "COAGATHER\tQ|2|beginner|100"
++    },
++    {
++      "action": "wait",
++      "ms": 50
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "addon_messages",
++      "label": "beginner eligible node count",
++      "text": "COAGATHER\tN|2|beginner|",
++      "from": "woodcutter",
++      "equals": 1
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "addon_messages",
++      "label": "beginner complete private response",
++      "text": "COAGATHER\tE|2|beginner",
++      "from": "woodcutter",
++      "equals": 1
++    },
++    {
++      "action": "set_aura",
++      "actor": "woodcutter",
++      "spell": 109498,
++      "stacks": 0
++    },
++    {
++      "action": "wait",
++      "ms": 1000
++    },
++    {
++      "action": "whisper",
++      "actor": "woodcutter",
++      "to": "Treecheck",
++      "language": 4294967295,
++      "text": "COAGATHER\tQ|2|tracking_off|100"
++    },
++    {
++      "action": "wait",
++      "ms": 50
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "addon_messages",
++      "label": "tracking_off eligible node count",
++      "text": "COAGATHER\tN|2|tracking_off|",
++      "from": "woodcutter",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "addon_messages",
++      "label": "tracking_off complete private response",
++      "text": "COAGATHER\tE|2|tracking_off",
++      "from": "woodcutter",
++      "equals": 1
++    },
++    {
++      "action": "set_aura",
++      "actor": "woodcutter",
++      "spell": 109498,
++      "stacks": 1
++    },
++    {
++      "action": "set_skill",
++      "actor": "woodcutter",
++      "skill": 732,
++      "value": 49,
++      "maximum": 300
++    },
++    {
++      "action": "wait",
++      "ms": 1000
++    },
++    {
++      "action": "whisper",
++      "actor": "woodcutter",
++      "to": "Treecheck",
++      "language": 4294967295,
++      "text": "COAGATHER\tQ|2|below_westfall|100"
++    },
++    {
++      "action": "wait",
++      "ms": 50
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "addon_messages",
++      "label": "below_westfall eligible node count",
++      "text": "COAGATHER\tN|2|below_westfall|",
++      "from": "woodcutter",
++      "equals": 1
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "addon_messages",
++      "label": "below_westfall complete private response",
++      "text": "COAGATHER\tE|2|below_westfall",
++      "from": "woodcutter",
++      "equals": 1
++    },
++    {
++      "action": "cast",
++      "actor": "woodcutter",
++      "spell": 13977859,
++      "target_gameobject": 244617
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "cast_failure",
++      "label": "Native woodcutting rejects skill49 at Westfall lock50",
++      "spell": 13977859,
++      "equals": 49
++    },
++    {
++      "action": "set_skill",
++      "actor": "woodcutter",
++      "skill": 732,
++      "value": 50,
++      "maximum": 300
++    },
++    {
++      "action": "wait",
++      "ms": 1000
++    },
++    {
++      "action": "whisper",
++      "actor": "woodcutter",
++      "to": "Treecheck",
++      "language": 4294967295,
++      "text": "COAGATHER\tQ|2|at_westfall|100"
++    },
++    {
++      "action": "wait",
++      "ms": 50
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "addon_messages",
++      "label": "at_westfall eligible node count",
++      "text": "COAGATHER\tN|2|at_westfall|",
++      "from": "woodcutter",
++      "equals": 2
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "addon_messages",
++      "label": "at_westfall complete private response",
++      "text": "COAGATHER\tE|2|at_westfall",
++      "from": "woodcutter",
++      "equals": 1
++    },
++    {
++      "action": "set_skill",
++      "actor": "woodcutter",
++      "skill": 732,
++      "value": 45,
++      "maximum": 300
++    },
++    {
++      "action": "wait",
++      "ms": 1000
++    },
++    {
++      "action": "whisper",
++      "actor": "woodcutter",
++      "to": "Treecheck",
++      "language": 4294967295,
++      "text": "COAGATHER\tQ|2|without_bonus|100"
++    },
++    {
++      "action": "wait",
++      "ms": 50
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "addon_messages",
++      "label": "without_bonus eligible node count",
++      "text": "COAGATHER\tN|2|without_bonus|",
++      "from": "woodcutter",
++      "equals": 1
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "addon_messages",
++      "label": "without_bonus complete private response",
++      "text": "COAGATHER\tE|2|without_bonus",
++      "from": "woodcutter",
++      "equals": 1
++    },
++    {
++      "action": "set_aura",
++      "actor": "woodcutter",
++      "spell": 304054,
++      "stacks": 1
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "aura_amount",
++      "label": "Verified Woodcutting aura supplies five effective skill points",
++      "spell": 304054,
++      "equals": 5
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "skill_value",
++      "label": "Bonus does not rewrite the base Woodcutting rank",
++      "skill": 732,
++      "equals": 45
++    },
++    {
++      "action": "wait",
++      "ms": 1000
++    },
++    {
++      "action": "whisper",
++      "actor": "woodcutter",
++      "to": "Treecheck",
++      "language": 4294967295,
++      "text": "COAGATHER\tQ|2|with_bonus|100"
++    },
++    {
++      "action": "wait",
++      "ms": 50
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "addon_messages",
++      "label": "with_bonus eligible node count",
++      "text": "COAGATHER\tN|2|with_bonus|",
++      "from": "woodcutter",
++      "equals": 2
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "addon_messages",
++      "label": "with_bonus complete private response",
++      "text": "COAGATHER\tE|2|with_bonus",
++      "from": "woodcutter",
++      "equals": 1
++    },
++    {
++      "action": "set_aura",
++      "actor": "woodcutter",
++      "spell": 304054,
++      "stacks": 0
++    },
++    {
++      "action": "wait",
++      "ms": 1000
++    },
++    {
++      "action": "whisper",
++      "actor": "woodcutter",
++      "to": "Treecheck",
++      "language": 4294967295,
++      "text": "COAGATHER\tQ|2|bonus_removed|100"
++    },
++    {
++      "action": "wait",
++      "ms": 50
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "addon_messages",
++      "label": "bonus_removed eligible node count",
++      "text": "COAGATHER\tN|2|bonus_removed|",
++      "from": "woodcutter",
++      "equals": 1
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "addon_messages",
++      "label": "bonus_removed complete private response",
++      "text": "COAGATHER\tE|2|bonus_removed",
++      "from": "woodcutter",
++      "equals": 1
++    },
++    {
++      "action": "set_skill",
++      "actor": "woodcutter",
++      "skill": 732,
++      "value": 50,
++      "maximum": 300
++    },
++    {
++      "action": "destroy_item",
++      "actor": "woodcutter",
++      "item": 6954
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "item_count",
++      "label": "Remove the training axe after skill hooks run",
++      "item": 6954,
++      "equals": 0
++    },
++    {
++      "action": "wait",
++      "ms": 1000
++    },
++    {
++      "action": "whisper",
++      "actor": "woodcutter",
++      "to": "Treecheck",
++      "language": 4294967295,
++      "text": "COAGATHER\tQ|2|missing_axe|100"
++    },
++    {
++      "action": "wait",
++      "ms": 50
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "addon_messages",
++      "label": "missing_axe eligible node count",
++      "text": "COAGATHER\tN|2|missing_axe|",
++      "from": "woodcutter",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "addon_messages",
++      "label": "missing_axe complete private response",
++      "text": "COAGATHER\tE|2|missing_axe",
++      "from": "woodcutter",
++      "equals": 1
++    },
++    {
++      "action": "cast",
++      "actor": "woodcutter",
++      "spell": 13977859,
++      "target_gameobject": 244617
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "cast_failure",
++      "label": "Native woodcutting rejects a missing compatible tool",
++      "spell": 13977859,
++      "equals": 130
++    },
++    {
++      "action": "add_item",
++      "actor": "woodcutter",
++      "item": 6954,
++      "count": 1
++    },
++    {
++      "action": "wait",
++      "ms": 1000
++    },
++    {
++      "action": "whisper",
++      "actor": "woodcutter",
++      "to": "Treecheck",
++      "language": 4294967295,
++      "text": "COAGATHER\tQ|2|axe_returned|100"
++    },
++    {
++      "action": "wait",
++      "ms": 50
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "addon_messages",
++      "label": "axe_returned eligible node count",
++      "text": "COAGATHER\tN|2|axe_returned|",
++      "from": "woodcutter",
++      "equals": 2
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "addon_messages",
++      "label": "axe_returned complete private response",
++      "text": "COAGATHER\tE|2|axe_returned",
++      "from": "woodcutter",
++      "equals": 1
++    },
++    {
++      "action": "learn",
++      "actor": "woodcutter",
++      "spell": 2575
++    },
++    {
++      "action": "learn",
++      "actor": "woodcutter",
++      "spell": 2366
++    },
++    {
++      "action": "set_skill",
++      "actor": "woodcutter",
++      "skill": 186,
++      "value": 1,
++      "maximum": 75
++    },
++    {
++      "action": "set_skill",
++      "actor": "woodcutter",
++      "skill": 182,
++      "value": 1,
++      "maximum": 75
++    },
++    {
++      "action": "set_aura",
++      "actor": "woodcutter",
++      "spell": 2580,
++      "stacks": 1
++    },
++    {
++      "action": "set_aura",
++      "actor": "woodcutter",
++      "spell": 2383,
++      "stacks": 1
++    },
++    {
++      "action": "wait",
++      "ms": 1000
++    },
++    {
++      "action": "snapshot",
++      "actor": "woodcutter",
++      "metric": "addon_messages",
++      "text": "|T|",
++      "from": "woodcutter",
++      "save_as": "trees_before_legacy"
++    },
++    {
++      "action": "whisper",
++      "actor": "woodcutter",
++      "to": "Treecheck",
++      "language": 4294967295,
++      "text": "COAGATHER\tQ|1|legacy_mixed|100"
++    },
++    {
++      "action": "wait",
++      "ms": 50
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "addon_messages",
++      "label": "legacy_mixed eligible node count",
++      "text": "COAGATHER\tN|1|legacy_mixed|",
++      "from": "woodcutter",
++      "equals": 2
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "addon_messages",
++      "label": "legacy_mixed complete private response",
++      "text": "COAGATHER\tE|1|legacy_mixed",
++      "from": "woodcutter",
++      "equals": 1
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "addon_messages",
++      "label": "Legacy clients never receive tree records",
++      "text": "|T|",
++      "from": "woodcutter",
++      "relative_to": "trees_before_legacy",
++      "equals": 0
++    },
++    {
++      "action": "wait",
++      "ms": 1000
++    },
++    {
++      "action": "whisper",
++      "actor": "woodcutter",
++      "to": "Treecheck",
++      "language": 4294967295,
++      "text": "COAGATHER\tQ|2|tree_mixed|100"
++    },
++    {
++      "action": "wait",
++      "ms": 50
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "addon_messages",
++      "label": "tree_mixed eligible node count",
++      "text": "COAGATHER\tN|2|tree_mixed|",
++      "from": "woodcutter",
++      "equals": 4
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "addon_messages",
++      "label": "tree_mixed complete private response",
++      "text": "COAGATHER\tE|2|tree_mixed",
++      "from": "woodcutter",
++      "equals": 1
++    },
++    {
++      "action": "set_aura",
++      "actor": "woodcutter",
++      "spell": 2580,
++      "stacks": 0
++    },
++    {
++      "action": "set_aura",
++      "actor": "woodcutter",
++      "spell": 2383,
++      "stacks": 0
++    },
++    {
++      "action": "cast",
++      "actor": "woodcutter",
++      "spell": 13977859,
++      "target_gameobject": 244617
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "cast_remaining_ms",
++      "label": "A skilled woodcutter with the axe starts the native gather cast",
++      "spell": 13977859,
++      "min": 1
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "spell_cast_count",
++      "label": "Native gathering completes rather than merely exposing an alert",
++      "spell": 13977859,
++      "min": 1,
++      "within_ms": 10000
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "cast_failure",
++      "spell": 13977859,
++      "equals": 0,
++      "label": "The native gather finishes without a late open-lock error"
++    },
++    {
++      "action": "unlearn",
++      "actor": "woodcutter",
++      "spell": 13977859,
++      "all_specs": true
++    },
++    {
++      "action": "wait",
++      "ms": 1000
++    },
++    {
++      "action": "whisper",
++      "actor": "woodcutter",
++      "to": "Treecheck",
++      "language": 4294967295,
++      "text": "COAGATHER\tQ|2|unlearned|100"
++    },
++    {
++      "action": "wait",
++      "ms": 50
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "addon_messages",
++      "label": "unlearned eligible node count",
++      "text": "COAGATHER\tN|2|unlearned|",
++      "from": "woodcutter",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "woodcutter",
++      "metric": "addon_messages",
++      "label": "unlearned complete private response",
++      "text": "COAGATHER\tE|2|unlearned",
++      "from": "woodcutter",
++      "equals": 1
++    }
++  ]
++}
+diff --git a/apps/coa-tests/g1_gathering_addon/cases.lua b/apps/coa-tests/g1_gathering_addon/cases.lua
+index d4bbc0cded..f77680f29e 100644
+--- a/apps/coa-tests/g1_gathering_addon/cases.lua
++++ b/apps/coa-tests/g1_gathering_addon/cases.lua
+@@ -39,6 +39,20 @@ local zero = pending()
+ Core.Receive(zero, "S|1|token|0|0|0", 1, 0)
+ check(#Core.Receive(zero, "E|1|token", 1, 0).nodes == 0, "empty snapshot accepted")
+ 
++local treePending = {nonce = "tree", expires = 10, version = 2}
++Core.Receive(treePending, "S|1|tree|0|0|1", 1, 0)
++check(not treePending.started, "legacy response cannot satisfy a tree-aware request")
++Core.Receive(treePending, "S|2|tree|0|0|3", 1, 0)
++for index, kind in ipairs({"M", "H", "T"}) do
++    Core.Receive(treePending, "N|2|tree|f11000010000000" .. index .. "|" .. kind .. "|5|6|7", 1, 0)
++end
++local mixed = Core.Receive(treePending, "E|2|tree", 1, 0)
++check(mixed and #mixed.nodes == 3 and mixed.nodes[3].kind == "T", "mixed tree mineral herb snapshot is atomic")
++local legacy = pending()
++Core.Receive(legacy, "S|1|token|0|0|1", 1, 0)
++Core.Receive(legacy, "N|1|token|f110000100000001|T|5|6|7", 1, 0)
++check(#legacy.nodes == 0 and not Core.Receive(legacy, "E|1|token", 1, 0), "trees never leak into legacy parsing")
++
+ local x, y = Core.Project({x = 110, y = 200}, 100, 200, 100, 200, 200)
+ near(x, 0, "north aligned x")
+ near(y, 10, "north aligned y")
+@@ -75,7 +89,7 @@ check(next(memory) == nil, "old observations expire")
+ local now, map, dead = 0, 0, false
+ local playerX, playerY = 1000, 1000
+ local radius, facing, rotation = 100, 0, "0"
+-local minerals, herbs = true, false
++local minerals, herbs, trees = true, false, false
+ local sends, sounds, frames = {}, {}, {}
+ local methods = {}
+ function methods:SetScript(kind, callback) self[kind] = callback end
+@@ -109,10 +123,11 @@ function GetCurrentPlayerPosition() return playerX, playerY end
+ function GetActiveMapID() return map end
+ function GetPlayerFacing() return facing end
+ function GetCVar() return rotation end
+-function GetSpellInfo(id) return id == 2580 and "Find Minerals" or "Find Herbs" end
+-function GetNumTrackingTypes() return 2 end
++function GetSpellInfo(id) return ({[2580] = "Find Minerals", [2383] = "Find Herbs", [109498] = "Find Trees"})[id] end
++function GetNumTrackingTypes() return 3 end
+ function GetTrackingInfo(index)
+-    return index == 1 and "Find Minerals" or "Find Herbs", "icon", (index == 1 and minerals) or (index == 2 and herbs)
++    return ({"Find Minerals", "Find Herbs", "Find Trees"})[index], "icon",
++        (index == 1 and minerals) or (index == 2 and herbs) or (index == 3 and trees)
+ end
+ function UnitName() return "Tester" end
+ function GetRealmName() return "G1 Candidate" end
+@@ -130,20 +145,21 @@ local events = frames[1]
+ local function event(name, ...) events.OnEvent(events, name, ...) end
+ local function tick(time) now = time; events.OnUpdate(events, 0.05) end
+ local function deliver(nodes, sender, channel, packetMap)
+-    local token = Core.Fields(sends[#sends])[3]
++    local fields = Core.Fields(sends[#sends])
++    local version, token = fields[2], fields[3]
+     local function receive(text)
+         event("CHAT_MSG_ADDON", "COAGATHER", text, channel or "WHISPER", sender or "Tester")
+     end
+-    receive("S|1|" .. token .. "|" .. (packetMap or map) .. "|0|" .. #nodes)
+-    for _, node in ipairs(nodes) do receive("N|1|" .. token .. "|" .. node) end
+-    receive("E|1|" .. token)
++    receive("S|" .. version .. "|" .. token .. "|" .. (packetMap or map) .. "|0|" .. #nodes)
++    for _, node in ipairs(nodes) do receive("N|" .. version .. "|" .. token .. "|" .. node) end
++    receive("E|" .. version .. "|" .. token)
+ end
+ local mine = "f110000100000001|M|1000.00|980.00|50.00"
+ local herb = "f110000100000002|H|1010.00|1000.00|50.00"
+ event("ADDON_LOADED", "CoAGatheringAlerts")
+ event("PLAYER_ENTERING_WORLD")
+ tick(0)
+-check(#sends == 1 and sends[1]:match("|100$"), "poll includes actual minimap radius")
++check(#sends == 1 and sends[1]:match("^Q|2|") and sends[1]:match("|100$"), "tree-aware poll includes actual minimap radius")
+ deliver({mine}, "OtherPlayer")
+ tick(0.1)
+ check(#sounds == 0, "other player cannot inject nodes")
+@@ -220,4 +236,41 @@ before = #sends
+ tick(20)
+ check(#sends == before, "no scanning during world transfer")
+ check(CoAGatheringAlertsDB.enabled and not CoAGatheringAlertsDB.sound, "preferences persist per character")
++
++minerals, herbs, trees = false, false, true
++event("PLAYER_ENTERING_WORLD")
++tick(21)
++check(sends[#sends]:match("^Q|2|"), "Find Trees alone scans using tree protocol")
++deliver({"f110000100000004|T|1010.00|990.00|50.00"})
++tick(25)
++deliver({"f110000100000004|T|1010.00|990.00|50.00"})
++tick(25.1)
++check(frames[2].shown and #sounds == 2, "tree-only tracking gets visual pulse and preserves sound preference")
++trees = false
++event("MINIMAP_UPDATE_TRACKING")
++before = #sends
++tick(26.2)
++check(#sends == before and not frames[2].shown, "disabling Find Trees clears and stops tree scans")
++minerals = true
++event("PLAYER_ENTERING_WORLD")
++tick(27.3)
++check(sends[#sends]:match("^Q|2|"), "world entry retries tree-aware protocol")
++tick(30.4)
++check(sends[#sends]:match("^Q|1|"), "unanswered v2 request falls back to legacy server")
++deliver({"f110000100000005|M|1010.00|990.00|50.00"})
++tick(33.5)
++deliver({"f110000100000005|M|1010.00|990.00|50.00"})
++tick(33.6)
++check(frames[2].shown, "legacy fallback continues mineral pulses")
++check(sends[#sends]:match("^Q|1|"), "fallback does not repeatedly probe or flood legacy server")
++minerals, trees = false, true
++event("PLAYER_ENTERING_WORLD")
++tick(34.7)
++deliver({})
++tick(35.8)
++tick(43)
++check(sends[#sends]:match("^Q|2|"), "confirmed tree-capable server survives a later response timeout")
++deliver({"f110000100000006|T|1010.00|990.00|50.00"})
++tick(43.1)
++check(frames[2].shown, "tree pulses recover after a transient timeout without relogging")
+ print("Gathering addon Lua 5.1 checks passed: " .. checks)
+diff --git a/apps/coa-tests/g1_gathering_server/fixture.cpp b/apps/coa-tests/g1_gathering_server/fixture.cpp
+index 084c4ceccb..1c9ec3ea42 100644
+--- a/apps/coa-tests/g1_gathering_server/fixture.cpp
++++ b/apps/coa-tests/g1_gathering_server/fixture.cpp
+@@ -22,10 +22,14 @@ int main()
+         auto const parsed = ParseRequest(text);
+         Check(parsed && parsed->Radius == expectedRadius, "Valid radius parsing: " + text);
+         Check(parsed->Nonce == text.substr(4, text.find('|', 4) - 4), "Nonce roundtrip: " + text);
++        Check(parsed->Version == 1, "Legacy request retains version one");
++        auto const treeRequest = ParseRequest("Q|2|" + text.substr(4));
++        Check(treeRequest && treeRequest->Version == 2 && treeRequest->Radius == expectedRadius &&
++            treeRequest->Nonce == parsed->Nonce, "Tree-aware requests retain the same bounds");
+     }
+ 
+     for (std::string const& text : std::vector<std::string>{
+-        "", "Q|1|", "Q|2|scan|100", "Q|1||100", "Q|1|scan|", "Q|1|scan|0", "Q|1|scan|-1",
++        "", "Q|1|", "Q|3|scan|100", "Q|0|scan|100", "Q|21|scan|100", "Q|1||100", "Q|1|scan|", "Q|1|scan|0", "Q|1|scan|-1",
+         "Q|1|scan|+100", "Q|1|scan|1.5", "Q|1|scan|NaN", "Q|1|scan|inf", "Q|1|scan|4294967296",
+         "Q|1|scan|100|extra", "Q|1|scan|100 ", "Q|1|scan| 100", "Q|1|scan\n|100", "Q|1|scan\t|100",
+         "Q|1|scan/../|100", "Q|1|scan|", "Q|1|" + std::string(33, 'a') + "|100",
+diff --git a/src/server/coa/conf/coa.conf.dist b/src/server/coa/conf/coa.conf.dist
+index 157ea34fa3..25d5e0a53d 100644
+--- a/src/server/coa/conf/coa.conf.dist
++++ b/src/server/coa/conf/coa.conf.dist
+@@ -1220,3 +1220,5 @@ CoA.ChatLog.IgnoreChannelMessagesStartingWith = "LC1: LCPOI1: LCR1 LCRD1 LCS3; P
+ CoA.GroundTargetCast.Enable = 0
+ 
+ CoA.WeatherPilot.Enable = 0
++
++CoA.EscortJog.Enable = 0
+diff --git a/src/server/game/AI/ScriptedAI/ScriptedEscortAI.cpp b/src/server/game/AI/ScriptedAI/ScriptedEscortAI.cpp
+index 6cef5815ca..133f983699 100644
+--- a/src/server/game/AI/ScriptedAI/ScriptedEscortAI.cpp
++++ b/src/server/game/AI/ScriptedAI/ScriptedEscortAI.cpp
+@@ -17,8 +17,10 @@
+ 
+ #include "ScriptedEscortAI.h"
+ #include "Group.h"
++#include "Map.h"
+ #include "Player.h"
+ #include "ScriptedCreature.h"
++#include "World.h"
+ 
+ enum ePoints
+ {
+@@ -287,7 +289,11 @@ void npc_escortAI::UpdateAI(uint32 diff)
+                 {
+                     Movement::PointsArray pathPoints;
+                     GenerateWaypointArray(&pathPoints);
+-                    me->GetMotionMaster()->MoveSplinePath(&pathPoints);
++                    bool const jog = sWorld->getBoolConfig(CONFIG_ESCORT_JOG_ENABLED) &&
++                        m_uiPlayerGUID.IsPlayer() && !m_bCanReturnToStart && !me->GetMap()->IsDungeon() &&
++                        !me->CanFly() && !me->GetVehicleKit();
++                    me->GetMotionMaster()->MoveSplinePath(&pathPoints,
++                        jog ? FORCED_MOVEMENT_RUN : FORCED_MOVEMENT_NONE);
+                 }
+ 
+                 WaypointStart(CurrentWP->id);
+diff --git a/src/server/game/AI/SmartScripts/SmartAI.cpp b/src/server/game/AI/SmartScripts/SmartAI.cpp
+index a125b8fe76..67094a2aee 100644
+--- a/src/server/game/AI/SmartScripts/SmartAI.cpp
++++ b/src/server/game/AI/SmartScripts/SmartAI.cpp
+@@ -21,12 +21,14 @@
+ #include "GridDefines.h"
+ #include "GridNotifiers.h"
+ #include "Group.h"
++#include "Map.h"
+ #include "ObjectDefines.h"
+ #include "ObjectMgr.h"
+ #include "ScriptedCreature.h"
+ #include "ScriptMgr.h"
+ #include "SpellMgr.h"
+ #include "Vehicle.h"
++#include "World.h"
+ 
+ SmartAI::SmartAI(Creature* c) : CreatureAI(c)
+ {
+@@ -251,6 +253,10 @@ void SmartAI::StartPath(ForcedMovement forcedMovement, uint32 path, bool repeat,
+         AddEscortState(SMART_ESCORT_ESCORTING);
+         mCanRepeatPath = repeat;
+         mForcedMovement = forcedMovement;
++        WorldObject const* escortInvoker = invoker ? invoker : GetScript()->GetLastInvoker();
++        if (sWorld->getBoolConfig(CONFIG_ESCORT_JOG_ENABLED) && escortInvoker && escortInvoker->IsPlayer() &&
++            !repeat && !me->GetMap()->IsDungeon() && !me->CanFly() && !me->GetVehicleKit())
++            mForcedMovement = FORCED_MOVEMENT_RUN;
+ 
+         if (invoker && invoker->IsPlayer())
+         {
+diff --git a/src/server/game/World/WorldConfig.cpp b/src/server/game/World/WorldConfig.cpp
+index 26cbafc682..8821dfe5ae 100644
+--- a/src/server/game/World/WorldConfig.cpp
++++ b/src/server/game/World/WorldConfig.cpp
+@@ -646,6 +646,7 @@ void WorldConfig::BuildConfigCache()
+     SetConfigValue<float>(CONFIG_RESPAWN_DYNAMICRATE_GAMEOBJECT, "Respawn.DynamicRateGameObject", 1.0f);
+     SetConfigValue<uint32>(CONFIG_RESPAWN_DYNAMICMINIMUM_GAMEOBJECT, "Respawn.DynamicMinimumGameObject", 10);
+     SetConfigValue<bool>(CONFIG_RESPAWN_DYNAMIC_ESCORTNPC, "Respawn.DynamicEscortNPC", false);
++    SetConfigValue<bool>(CONFIG_ESCORT_JOG_ENABLED, "CoA.EscortJog.Enable", false);
+     SetConfigValue<bool>(CONFIG_RESPAWN_FORCE_COMPATIBILITY_MODE, "Respawn.ForceCompatibilityMode", false);
+ 
+     SetConfigValue<bool>(CONFIG_VMAP_INDOOR_CHECK, "vmap.enableIndoorCheck", true);
+diff --git a/src/server/game/World/WorldConfig.h b/src/server/game/World/WorldConfig.h
+index 96e8e6f0c0..431594f656 100644
+--- a/src/server/game/World/WorldConfig.h
++++ b/src/server/game/World/WorldConfig.h
+@@ -573,6 +573,8 @@ enum ServerConfigs
+ 
+     CONFIG_CAIS_ENABLED,
+ 
++    CONFIG_ESCORT_JOG_ENABLED,
++
+     MAX_NUM_SERVER_CONFIGS
+ };
+ 
+diff --git a/modules/mod-local-profession-tools/README.md b/modules/mod-local-profession-tools/README.md
+--- a/modules/mod-local-profession-tools/README.md
++++ b/modules/mod-local-profession-tools/README.md
+@@ -31,11 +31,18 @@
+ 
+ ## Gathering alerts
+ 
+-The optional CoAGatheringAlerts companion addon requests nearby, active herbs and minerals while the matching
++The optional CoAGatheringAlerts companion addon requests nearby, active herbs, minerals and harvestable trees while the matching
+ tracking is enabled. The server returns visible nodes only when the character has the profession and meets the
+ node's gathering skill requirement. Current skill bonuses from gear and buffs count; gaining skill or changing
+ a bonus updates eligibility on the next scan. Skill filtering happens before the nearest-node limit.
+ 
++Trees require Find Trees tracking, the Woodcutting gathering skill (732), a learned Woodcutting gathering
++spell, and a compatible axe carried in equipment or bags. Woodworking alone and a banked axe do not qualify.
++Tree requirements come from the object's native lock data, not a list of tree names. Protocol version 2
++adds tree records; version 1 remains herb/mineral-only for older addons. The updated addon tries version 2
++and falls back to version 1 when an older server does not answer, retrying negotiation after login or
++`/gatherping on`. Once version 2 is confirmed, a lost response does not downgrade it for that session.
++
+ The addon keeps its normal minimap pulse, sound and repeat-alert suppression. Ordinary minimap tracking is
+ unchanged. Meeting the skill requirement does not guarantee reachability, free bag space or an uncontested node.
+ The gathering alert service is controlled by `Local.GatheringAlerts.Enable` and needs no SQL migration.
+diff --git a/modules/mod-local-profession-tools/client/CoAGatheringAlerts/CoAGatheringAlerts.lua b/modules/mod-local-profession-tools/client/CoAGatheringAlerts/CoAGatheringAlerts.lua
+--- a/modules/mod-local-profession-tools/client/CoAGatheringAlerts/CoAGatheringAlerts.lua
++++ b/modules/mod-local-profession-tools/client/CoAGatheringAlerts/CoAGatheringAlerts.lua
+@@ -18,6 +18,8 @@
+ local pulses = {}
+ local settings
+ local tracking = {}
++local protocolVersion = 2
++local protocolConfirmed = false
+ 
+ local function Print(message)
+     DEFAULT_CHAT_FRAME:AddMessage("|cff80d890Gathering alerts:|r " .. message)
+@@ -29,13 +31,14 @@
+ end
+ 
+ local function RefreshTracking()
+-    local minerals, herbs = GetSpellInfo(2580), GetSpellInfo(2383)
++    local minerals, herbs, trees = GetSpellInfo(2580), GetSpellInfo(2383), GetSpellInfo(109498)
+     tracking = {}
+     for index = 1, GetNumTrackingTypes() do
+         local name, _, active = GetTrackingInfo(index)
+         if active then
+             if name == minerals then tracking.M = true end
+             if name == herbs then tracking.H = true end
++            if name == trees then tracking.T = true end
+         end
+     end
+ end
+@@ -57,7 +60,7 @@
+     if not online or not settings or not settings.enabled or not Supported() or UnitIsDeadOrGhost("player") then
+         return false
+     end
+-    return tracking.M or tracking.H
++    return tracking.M or tracking.H or tracking.T
+ end
+ 
+ local function Request(now)
+@@ -66,14 +69,17 @@
+     if not CanScan() or not Minimap:IsVisible() then Clear(); return end
+     if now - lastPoll < pollSeconds then nextPoll = lastPoll + pollSeconds; return end
+     if pending and now < pending.expires then return end
++    if pending and pending.version == 2 and not protocolConfirmed and now >= pending.expires then
++        protocolVersion = 1
++    end
+     local radius = Minimap:GetViewRadius()
+     if type(radius) ~= "number" or radius <= 0 or radius ~= radius then Clear(); return end
+     sequence = sequence + 1
+     local nonce = session .. "_" .. string.format("%x", sequence)
+     if #nonce > 32 then return end
+-    pending = {nonce = nonce, expires = now + timeoutSeconds}
++    pending = {nonce = nonce, expires = now + timeoutSeconds, version = protocolVersion}
+     lastPoll = now
+-    SendAddonMessage(prefix, "Q|1|" .. nonce .. "|" .. math.floor(math.max(10, math.min(radius, 250))),
++    SendAddonMessage(prefix, "Q|" .. protocolVersion .. "|" .. nonce .. "|" .. math.floor(math.max(10, math.min(radius, 250))),
+         "WHISPER", UnitName("player"))
+ end
+ 
+@@ -82,6 +88,7 @@
+     local now = GetTime()
+     local result = Core.Receive(pending, message, now, GetActiveMapID())
+     if not result then return end
++    if pending.version == 2 then protocolConfirmed = true end
+     snapshot = result
+     pending = nil
+     Core.Observe(memory, snapshot, now)
+@@ -171,7 +178,8 @@
+     else
+         RefreshTracking()
+         Print("on; sound " .. (settings.sound and "on" or "off") .. "; "
+-            .. ((tracking.M or tracking.H) and "tracking active." or "enable Find Minerals or Find Herbs."))
++            .. ((tracking.M or tracking.H or tracking.T) and "tracking active." or "enable Find Minerals, Find Herbs or Find Trees."))
++        if protocolVersion == 1 then Print("legacy server mode; tree alerts need the updated server.") end
+     end
+ end
+ 
+@@ -181,6 +189,7 @@
+     if not settings then return end
+     if command == "on" or command == "off" then
+         settings.enabled = command == "on"
++        if settings.enabled then protocolVersion = 2; protocolConfirmed = false end
+         Clear()
+         nextPoll = 0
+         Status()
+@@ -206,7 +215,11 @@
+     elseif event == "CHAT_MSG_ADDON" then
+         Receive(...)
+     else
+-        if event == "PLAYER_ENTERING_WORLD" or event == "PLAYER_LOGIN" then online = true end
++        if event == "PLAYER_ENTERING_WORLD" or event == "PLAYER_LOGIN" then
++            online = true
++            protocolVersion = 2
++            protocolConfirmed = false
++        end
+         if event == "PLAYER_LEAVING_WORLD" then online = false end
+         RefreshTracking()
+         Clear()
+diff --git a/modules/mod-local-profession-tools/client/CoAGatheringAlerts/CoAGatheringAlerts.toc b/modules/mod-local-profession-tools/client/CoAGatheringAlerts/CoAGatheringAlerts.toc
+--- a/modules/mod-local-profession-tools/client/CoAGatheringAlerts/CoAGatheringAlerts.toc
++++ b/modules/mod-local-profession-tools/client/CoAGatheringAlerts/CoAGatheringAlerts.toc
+@@ -1,8 +1,8 @@
+ ## Interface: 30300
+ ## Title: CoA Gathering Alerts
+-## Notes: Local minimap pings for nearby active herbs and minerals while tracking.
++## Notes: Local minimap pings for harvestable herbs, minerals and trees while tracking.
+ ## Author: AzerothLabWorks
+-## Version: 1.0.0
++## Version: 1.1.0
+ ## SavedVariablesPerCharacter: CoAGatheringAlertsDB
+ Core.lua
+ CoAGatheringAlerts.lua
+diff --git a/modules/mod-local-profession-tools/client/CoAGatheringAlerts/Core.lua b/modules/mod-local-profession-tools/client/CoAGatheringAlerts/Core.lua
+--- a/modules/mod-local-profession-tools/client/CoAGatheringAlerts/Core.lua
++++ b/modules/mod-local-profession-tools/client/CoAGatheringAlerts/Core.lua
+@@ -22,7 +22,8 @@
+ function Core.Receive(pending, message, now, map)
+     if not pending or now > pending.expires or type(message) ~= "string" or #message > 240 then return end
+     local fields = Core.Fields(message)
+-    if fields[2] ~= "1" or fields[3] ~= pending.nonce then return end
++    local version = tostring(pending.version or 1)
++    if (version ~= "1" and version ~= "2") or fields[2] ~= version or fields[3] ~= pending.nonce then return end
+     if fields[1] == "S" then
+         if #fields ~= 6 or pending.started then return end
+         local packetMap = Core.UInt(fields[4])
+@@ -39,7 +40,7 @@
+         if #fields ~= 8 or not pending.started or #pending.nodes >= pending.count then return end
+         local guid = fields[4]
+         if #guid ~= 16 or not guid:match("^[0-9a-f]+$") or guid == "0000000000000000" then return end
+-        if fields[5] ~= "M" and fields[5] ~= "H" then return end
++        if fields[5] ~= "M" and fields[5] ~= "H" and not (version == "2" and fields[5] == "T") then return end
+         local x, y, z = Core.Coordinate(fields[6]), Core.Coordinate(fields[7]), Core.Coordinate(fields[8])
+         if not x or not y or not z or pending.keys[guid] then return end
+         pending.keys[guid] = true
+diff --git a/modules/mod-local-profession-tools/src/GatheringAlerts.cpp b/modules/mod-local-profession-tools/src/GatheringAlerts.cpp
+--- a/modules/mod-local-profession-tools/src/GatheringAlerts.cpp
++++ b/modules/mod-local-profession-tools/src/GatheringAlerts.cpp
+@@ -17,6 +17,7 @@
+ #include "WorldSession.h"
+ 
+ #include <atomic>
++#include <array>
+ #include <vector>
+ 
+ namespace
+@@ -26,6 +27,9 @@
+ constexpr char RequestStateKey[] = "LocalGatheringAlertsRequest";
+ constexpr uint32 HerbTrackingMask = uint32(1) << (LOCKTYPE_HERBALISM - 1);
+ constexpr uint32 MineralTrackingMask = uint32(1) << (LOCKTYPE_MINING - 1);
++constexpr uint32 TreeTrackingMask = uint32(1) << (LOCKTYPE_WOODCUTTING - 1);
++constexpr uint32 WoodcuttingToolCategory = 194;
++constexpr std::array<uint32, 4> WoodcuttingSpells = {13977859, 13977882, 13977883, 13977884};
+ std::atomic<bool> Enabled{true};
+ 
+ struct RequestState final : DataMap::Base
+@@ -65,18 +69,29 @@
+             if (player->HasSkill(SKILL_HERBALISM) && player->GetSkillValue(SKILL_HERBALISM) >= lock->Skill[index])
+                 return 'H';
+         }
++        if (lock->Index[index] == LOCKTYPE_WOODCUTTING && (tracking & TreeTrackingMask))
++        {
++            tracking &= ~TreeTrackingMask;
++            if (player->HasSkill(SKILL_WOODCUTTING) && player->GetSkillValue(SKILL_WOODCUTTING) >= lock->Skill[index])
++                return 'T';
++        }
+     }
+     return 0;
+ }
+ 
+-std::vector<Node> CollectNodes(Player* player, uint32 radius)
++std::vector<Node> CollectNodes(Player* player, uint32 radius, uint32 version)
+ {
+     std::vector<Node> result;
+     if (!Enabled.load(std::memory_order_relaxed) || !player->IsInWorld() || !player->FindMap() ||
+         player->GetSession()->PlayerLoading() || player->IsBeingTeleported() || !player->IsAlive())
+         return result;
+ 
+-    uint32 const tracking = player->GetUInt32Value(PLAYER_TRACK_RESOURCES) & (HerbTrackingMask | MineralTrackingMask);
++    uint32 const supportedTracking = HerbTrackingMask | MineralTrackingMask | (version == 2 ? TreeTrackingMask : 0);
++    uint32 tracking = player->GetUInt32Value(PLAYER_TRACK_RESOURCES) & supportedTracking;
++    if ((tracking & TreeTrackingMask) && (!player->HasItemTotemCategory(WoodcuttingToolCategory) ||
++        !std::any_of(WoodcuttingSpells.begin(), WoodcuttingSpells.end(),
++            [player](uint32 spell) { return player->HasSpell(spell); })))
++        tracking &= ~TreeTrackingMask;
+     if (!tracking)
+         return result;
+ 
+@@ -121,13 +136,13 @@
+ 
+ void SendSnapshot(Player* player, Request const& request)
+ {
+-    std::vector<Node> const nodes = CollectNodes(player, request.Radius);
+-    SendAddon(player, Acore::StringFormat("S|1|{}|{}|{}|{}", request.Nonce, player->GetMapId(),
++    std::vector<Node> const nodes = CollectNodes(player, request.Radius, request.Version);
++    SendAddon(player, Acore::StringFormat("S|{}|{}|{}|{}|{}", request.Version, request.Nonce, player->GetMapId(),
+         player->GetInstanceId(), nodes.size()));
+     for (Node const& node : nodes)
+-        SendAddon(player, Acore::StringFormat("N|1|{}|{:016x}|{}|{:.2f}|{:.2f}|{:.2f}", request.Nonce,
++        SendAddon(player, Acore::StringFormat("N|{}|{}|{:016x}|{}|{:.2f}|{:.2f}|{:.2f}", request.Version, request.Nonce,
+             node.Guid.GetRawValue(), node.Kind, node.X, node.Y, node.Z));
+-    SendAddon(player, "E|1|" + request.Nonce);
++    SendAddon(player, Acore::StringFormat("E|{}|{}", request.Version, request.Nonce));
+ }
+ 
+ class GatheringAlertsWorld final : public WorldScript
+diff --git a/modules/mod-local-profession-tools/src/GatheringAlertsPolicy.h b/modules/mod-local-profession-tools/src/GatheringAlertsPolicy.h
+--- a/modules/mod-local-profession-tools/src/GatheringAlertsPolicy.h
++++ b/modules/mod-local-profession-tools/src/GatheringAlertsPolicy.h
+@@ -20,13 +20,15 @@
+ {
+     std::string Nonce;
+     std::uint32_t Radius;
++    std::uint32_t Version;
+ };
+ 
+ inline std::optional<Request> ParseRequest(std::string_view message)
+ {
+-    if (message.size() > 64 || message.substr(0, 4) != "Q|1|")
++    if (message.size() > 64 || (message.substr(0, 4) != "Q|1|" && message.substr(0, 4) != "Q|2|"))
+         return std::nullopt;
+ 
++    std::uint32_t const version = message[2] - '0';
+     message.remove_prefix(4);
+     std::size_t const separator = message.find('|');
+     if (separator == std::string_view::npos || separator == 0 || separator > 32)
+@@ -44,7 +46,7 @@
+     if (error != std::errc() || end != radiusText.data() + radiusText.size() || radius == 0)
+         return std::nullopt;
+ 
+-    return Request{std::string(nonce), std::clamp(radius, MinimumRadius, MaximumRadius)};
++    return Request{std::string(nonce), std::clamp(radius, MinimumRadius, MaximumRadius), version};
+ }
+ }
+ 

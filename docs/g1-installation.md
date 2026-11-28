@@ -71,8 +71,9 @@ Repeat the command with `install` in place of `check` when ready. The installer:
 5. Initializes a proven-empty database, records migration identities and checksums, and writes local configuration.
 6. Starts the realm and checks that its login and world listeners become available.
 
-Compilation and initial bot creation take time. The default population is **1,000**, matching the reference G1
-configuration; this is not a promise that every machine can support that population. `--bots 0` is useful for
+Compilation and initial bot creation take time. The default population is **1,000**, matching the historical
+November 18 reference configuration; the current reference realm uses 1,500. Neither is a promise that every
+machine can support that population. `--bots 0` is useful for
 an isolated installation qualification without automatic bot login. The retained reference account-pool settings
 can still create bot accounts and characters with `--bots 0`; that option disables automatic login, not pool creation.
 Choose the desired count during installation; the current tooling does not provide an automatic population-change

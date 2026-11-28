@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "g1-venomancer-incarnation-eligibility-20261125",
+  "member": "DBFilesClient/AppearanceCategories.dbc",
+  "before_sha256": "f2252b0fcdf33d196a2e8b2b906f8a964af2f84e2b9011baea6dbb906defa80c",
+  "after_sha256": "158b18acde4db2af3b09ca1def43581205ed149c9c68f4b61e1ea988065aea3f",
+  "header": {
+    "magic": "WDBC",
+    "records": 68,
+    "declared_fields": 25,
+    "record_size": 104,
+    "string_bytes": 2723
+  },
+  "fields": {
+    "category_id": 0,
+    "appearance_type": 19,
+    "primary_form": 20,
+    "secondary_form": 21,
+    "class_mask": 23,
+    "reserved": 24
+  },
+  "expected_appearance_type": 1,
+  "expected_class_mask": 1536,
+  "add_class_mask": 268435456,
+  "categories": [
+    {"id": 17, "primary_form": 5, "secondary_form": 53},
+    {"id": 18, "primary_form": 1, "secondary_form": 52},
+    {"id": 19, "primary_form": 3, "secondary_form": 47},
+    {"id": 20, "primary_form": 4, "secondary_form": null},
+    {"id": 21, "primary_form": 29, "secondary_form": null},
+    {"id": 22, "primary_form": 31, "secondary_form": 54},
+    {"id": 23, "primary_form": 2, "secondary_form": 62}
+  ],
+  "changed_fields": 12,
+  "changed_bytes": 12,
+  "reference_deployment": {
+    "date": "2026-11-25",
+    "upstream_revision": "6d8ceba6b026d148fdfa7f6c5fb9b8068fc73daa",
+    "additive_archive": "Data/patch-ZZ.MPQ",
+    "archive_sha256": "b562bb11e67e87575585d8f12be5240d6dfb8e5967a6bf4244b93afae61fa5b6",
+    "archive_hash_is_historical_not_a_portable_packaging_requirement": true,
+    "original_archives_preserved": 77,
+    "numeric_locale": 0,
+    "numeric_platform": 0,
+    "numeric_reserved": 0,
+    "native_scenarios": [
+      "venomancer-druid-incarnations-forms",
+      "venomancer-sea-serpent-aquatic-incarnation",
+      "venomancer-spider-lord-bear-incarnation"
+    ],
+    "rendered_client_acceptance": "not recorded"
+  }
+}

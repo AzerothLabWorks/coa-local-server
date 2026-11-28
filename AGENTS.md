@@ -3,6 +3,17 @@
 Follow the user's authorized scope and the update process in `docs/g1-updates.md`.
 Repository documentation/tooling work does not require changing a running realm or client.
 
+## Preserve the current G1 snapshot
+
+Read `snapshots/g1-20261128/README.md` and `reference-settings.json` when preparing an update or recovery.
+The reference realm now uses 1,500 bots, additive bot population preservation, twenty active character slots,
+spell-name/ID ground-target casting, original Blood Elf/Draenei starts, the opted-in three-zone weather pilot,
+outdoor escort jogging and skill/tool-aware tree alerts. Retain the earlier profession, dungeon and client work.
+Compare the actual active runtime and deployment records; a newer qualified snapshot may supersede this one.
+Keep the gathering module and its version 2 tree protocol/addon together. Preserve the Venomancer client/server
+appearance compatibility recipe alongside the wardrobe repair. Never replay historical SQL blindly or reset
+bot/character data. The snapshot is a source-preservation bundle, not a qualified fresh installer release.
+
 ## Preserve twenty active character slots
 
 Read `docs/character-slots.md` when preparing a server update, release, recovery, or character-selection change.

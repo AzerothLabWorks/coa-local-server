@@ -4,7 +4,7 @@ Use your own compatible Ascension/CoA 3.3.5a (build 12340) client. This reposito
 client, executable, MPQ archive, terrain package, or saved character settings. Server and client compatibility
 must be checked together: a generic WotLK client is not a substitute for the matching CoA client/data.
 
-The current repository has four client repair families, ordinary addons, and an optional graphics extension.
+The current repository has client repair recipes, ordinary addons, and an optional graphics extension.
 The number of modified files is not a count of independent features.
 
 | Component | What it does | Installation path |
@@ -13,8 +13,9 @@ The number of modified files is not a count of independent features.
 | Shared range library | Discovers usable learned CoA spells for range checks, including checks used by compatible installed WeakAuras; removes the old single-spell wrapper when that exact wrapper is present. | Reviewed archive/loose-file repair below; not a complete WeakAuras package. |
 | Wardrobe and vanity | Uses the native appearance Apply and vanity delivery calls, including the required Apply argument. | Reviewed archive repair below. |
 | Blood Elf wardrobe set models | Repairs the two incomplete Scribe lower-arm models for Blood Elf females while retaining full 3D set previews. | Separate [wardrobe model repair](#wardrobe-set-model-repair). |
+| Venomancer incarnation eligibility | Preserves the reviewed AppearanceCategories eligibility changes for the matching server/client without replacing the catalogue or strings. | Separate [prepare-only recipe](../client-patches/coa-venomancer/README.md); client and server data must be reviewed together. |
 | CoALfgTracker | Displays the supported dungeon's authoritative final objective and completion state. | Ordinary addon; matching server bridge required. |
-| CoAGatheringAlerts | Pings nearby active tracked herbs/minerals that meet the character's effective gathering skill, privately, with repeat suppression. | Ordinary addon; matching server bridge required. |
+| CoAGatheringAlerts | Pings nearby active tracked herbs/minerals and, with version 1.1.0, eligible trees that meet Woodcutting ability, skill and carried-axe requirements. | Ordinary addon; matching server bridge required. |
 | GMCommandCenter_CoA | CoA GM command interface, with commands disabled until configured for the intended realm. | Ordinary addon. |
 | COAResourceMonitor | Shows the custom classes' simultaneous resources. | Ordinary addon. |
 | WeakAuras for CoA | Ascension-adapted display/trigger addon with the reviewed icon cooldown guard. | Separate six-folder [5.21.2-alw.1 package](https://github.com/AzerothLabWorks/addons/releases/tag/weakauras-coa-5.21.2-alw.1); manual installation below. |
@@ -46,11 +47,18 @@ individual addons with `-Addons` and receipt-based rollback. Keep its backup/rec
 our account settings, personal aura definitions, action bars, or SavedVariables into your client. This
 four-addon installer does not install the separate WeakAuras package.
 
-The gathering protocol is `COAGATHER` version 1; the dungeon tracker uses `COA_LFG_STATUS` version 1.
-The corresponding server components are included in both the `g1-20261029` and `g1-20261118` source recipes.
-The November 18 gathering skill filter is server-side and keeps the same addon protocol, so existing G1
-Gathering Alerts packages remain compatible. Installing only the client addon on an unrelated server does
-not add the server's node detection or dungeon status support.
+The published `g1-20261029` addon package uses `COAGATHER` version 1 for herbs/minerals; the dungeon tracker
+uses `COA_LFG_STATUS` version 1. Those server components are included in both the `g1-20261029` and
+`g1-20261118` recipes. The November 18 skill filter remains compatible with the original gathering addon.
+
+The maintained reference now uses **CoAGatheringAlerts 1.1.0**, which negotiates version 2 for trees and falls
+back to version 1 on older servers. Its three source files are included in the
+[November 28 snapshot](../snapshots/g1-20261128/mod-local-profession-tools/client/CoAGatheringAlerts).
+The separate addons repository's older release was not updated by this publication. To use trees, pair the
+new addon with the matching server component, fully close the game, back up the existing addon folder, and
+replace only its three files. Preserve SavedVariables and other addons. Follow the
+[tree-alert guide](travel-gathering.md#tree-alerts) for Find Trees and harvesting requirements.
+Installing only an addon on an unrelated server does not add server node detection or dungeon status support.
 
 Native Worldforged sparkles and collection tracking need the November 18 server recipe and compatible world
 data; they do not need an additional addon or client patch. The separate optional client tools below retain

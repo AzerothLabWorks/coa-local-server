@@ -3,7 +3,20 @@
 Verification describes a particular source release and test scope. A passing source check, a successful
 build, and a completed in-game dungeon are different evidence. None certifies every class or dungeon.
 
-## Current source recipe: g1-20261118
+## Latest deployed source preservation: g1-20261128
+
+The [November 28 snapshot](../snapshots/g1-20261128/README.md) records the current reference source and
+settings separately from the packaged installer. Publication reconstructed the exact core tree from public
+upstream `6d8ceba` plus its cumulative patch, and verified the separate public Playerbots pin and patch against
+all 1,559 retained module files and their executable modes. The snapshot includes payload hashes and package
+checks. This establishes source preservation, not a new server build or a fresh installation.
+
+The [escort/tree record](travel-gathering.md#qualification) records the latest qualified build and 211 native
+assertions; the [weather record](weather-pilot.md#build-and-native-qualification--november-28) records its
+earlier selected native scenarios and standalone checks. The optional custom-map escort control remains
+unavailable, and rendered gameplay acceptance is separate. Public fresh-install promotion remains unqualified.
+
+## Packaged installer source recipe: g1-20261118
 
 This recipe synchronizes the published source with the maintained reference realm's upstream base
 `437cf5c65bbb003ae180e9239ed89756e3385579` and local overlays. Its public reconstruction and repository-check
@@ -11,7 +24,7 @@ results are recorded in the [recipe qualification summary](../releases/g1-202611
 The October 29 clean public build and empty-database startup evidence below belongs to that earlier recipe;
 it does not establish an uninterrupted fresh installation of the November source recipe.
 
-The current repository suite ran **141 checks: 139 passed and two optional external WeakAuras fixture checks
+At the November 18 publication, the repository suite ran **141 checks: 139 passed and two optional external WeakAuras fixture checks
 were skipped**. This includes 59 installer checks; command-line help also passed. These tests use fixtures and
 do not establish server startup.
 The first new empty-database trial exposed a missing canonical challenge character table used unconditionally
