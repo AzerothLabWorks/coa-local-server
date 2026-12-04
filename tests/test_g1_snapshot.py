@@ -8,24 +8,28 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SNAPSHOT = ROOT / "snapshots" / "g1-20261128"
+SNAPSHOTS = {
+    "g1-20261128": "6d8ceba6b026d148fdfa7f6c5fb9b8068fc73daa",
+    "g1-20261203": "168e64e0baa718f3aa03faa748746f4fb62d1599",
+}
 
 
-class SnapshotPackage(unittest.TestCase):
+class SnapshotPackage:
     @classmethod
     def setUpClass(cls):
-        cls.manifest = json.loads((SNAPSHOT / "manifest.json").read_text())
-        cls.reference = json.loads((SNAPSHOT / "reference-settings.json").read_text())
+        cls.snapshot = ROOT / "snapshots" / cls.snapshot_id
+        cls.manifest = json.loads((cls.snapshot / "manifest.json").read_text())
+        cls.reference = json.loads((cls.snapshot / "reference-settings.json").read_text())
 
     def test_all_payloads_are_listed_and_present(self):
-        actual = {p.relative_to(SNAPSHOT).as_posix() for p in SNAPSHOT.rglob("*") if p.is_file()}
+        actual = {p.relative_to(self.snapshot).as_posix() for p in self.snapshot.rglob("*") if p.is_file()}
         self.assertEqual(actual - {"README.md", "manifest.json"}, set(self.manifest["files"]))
 
     def test_payload_bytes_and_hashes(self):
         for relative, metadata in self.manifest["files"].items():
             with self.subTest(file=relative):
-                path = (SNAPSHOT / relative).resolve()
-                self.assertTrue(path.is_relative_to(SNAPSHOT.resolve()))
+                path = (self.snapshot / relative).resolve()
+                self.assertTrue(path.is_relative_to(self.snapshot.resolve()))
                 content = path.read_bytes()
                 self.assertEqual(len(content), metadata["bytes"])
                 self.assertEqual(hashlib.sha256(content).hexdigest(), metadata["sha256"])
@@ -33,7 +37,7 @@ class SnapshotPackage(unittest.TestCase):
     def test_patch_syntax_and_no_binary_payloads(self):
         for name in ("core.patch", "playerbots.patch"):
             with self.subTest(patch=name):
-                patch = SNAPSHOT / name
+                patch = self.snapshot / name
                 result = subprocess.run(["git", "apply", "--numstat", str(patch)],
                                         capture_output=True, text=True, check=True)
                 self.assertTrue(result.stdout.strip())
@@ -47,7 +51,7 @@ class SnapshotPackage(unittest.TestCase):
             self.assertRegex(item["expected_tree"], r"^[0-9a-f]{40}$")
             self.assertTrue(item["repository"].startswith("https://github.com/"))
         self.assertEqual(self.manifest["core"]["base_revision"],
-                         "6d8ceba6b026d148fdfa7f6c5fb9b8068fc73daa")
+                         SNAPSHOTS[self.snapshot_id])
         self.assertEqual(self.manifest["playerbots"]["source_files_verified"], 1559)
 
     def test_installer_not_silently_promoted(self):
@@ -55,7 +59,7 @@ class SnapshotPackage(unittest.TestCase):
         self.assertEqual(self.manifest["kind"], "source-preservation-snapshot")
         self.assertIn("not qualified", self.manifest["qualification"]["fresh_install"])
         installer = (ROOT / "scripts" / "g1.py").read_text()
-        self.assertNotIn('DEFAULT_RELEASE = "g1-20261128"', installer)
+        self.assertNotIn('DEFAULT_RELEASE = "' + self.snapshot_id + '"', installer)
         self.assertIn("g1-20261118", installer)
 
     def test_population_and_progression_profile(self):
@@ -87,7 +91,7 @@ class SnapshotPackage(unittest.TestCase):
     def test_addon_and_module_copy_are_complete(self):
         overlay = self.manifest["profession_overlay"]
         self.assertTrue(overlay["already_in_core_patch"])
-        addon = SNAPSHOT / overlay["directory"] / "client" / "CoAGatheringAlerts"
+        addon = self.snapshot / overlay["directory"] / "client" / "CoAGatheringAlerts"
         self.assertEqual({p.name for p in addon.iterdir()},
                          {"CoAGatheringAlerts.toc", "CoAGatheringAlerts.lua", "Core.lua"})
         toc = (addon / "CoAGatheringAlerts.toc").read_text()
@@ -97,7 +101,7 @@ class SnapshotPackage(unittest.TestCase):
 
     def test_client_recipe_links_resolve(self):
         for relative in self.manifest["client_compatibility"]:
-            path = (SNAPSHOT / relative).resolve()
+            path = (self.snapshot / relative).resolve()
             self.assertTrue(path.is_relative_to(ROOT))
             self.assertIsInstance(json.loads(path.read_text()), dict)
 
@@ -105,6 +109,11 @@ class SnapshotPackage(unittest.TestCase):
         for relative in self.manifest["files"]:
             self.assertNotIn(Path(relative).suffix.lower(),
                              {".dbc", ".mpq", ".m2", ".skin", ".exe", ".dll", ".sql", ".gz", ".dmp"})
+
+
+for snapshot_id in SNAPSHOTS:
+    name = "Snapshot_" + snapshot_id.replace("-", "_")
+    globals()[name] = type(name, (SnapshotPackage, unittest.TestCase), {"snapshot_id": snapshot_id})
 
 
 if __name__ == "__main__":

@@ -8,10 +8,11 @@ This project builds on [Conquest-of-AzerothCore/azerothcore-wotlk-coa](https://g
 reviewable version of the integration used by AzerothLabWorks. You supply the compatible game client
 and extracted data; this repository does not contain a full client, character database, or game-data download.
 
-**Latest deployed reference:** the [November 28 preservation snapshot](snapshots/g1-20261128/README.md),
-based on upstream `6d8ceba6b026d148fdfa7f6c5fb9b8068fc73daa`. It captures the complete retained local source,
-1,500-bot settings, 20-character selection, spell-name ground-target casting, original Blood Elf/Draenei
-starting zones, three-zone weather, outdoor escort jogging, and skill-aware tree alerts.
+**Latest deployed reference:** the [December 3 preservation snapshot](snapshots/g1-20261203/README.md),
+based on upstream `168e64e0baa718f3aa03faa748746f4fb62d1599`. It includes 146 upstream commits since the
+previous refresh, retained local source and test-tool repairs, 1,500-bot settings, 20-character selection,
+named ground attacks including eligible creature-summoning attacks such as Falcon's Call, original Blood
+Elf/Draenei starts, three-zone weather, outdoor escort jogging, and skill-aware tree alerts.
 
 **Packaged fresh installer:** [`g1-20261118`](releases/g1-20261118/manifest.json), based on upstream
 `437cf5c65bbb003ae180e9239ed89756e3385579`. It retains its historical defaults and does not install the newer
@@ -51,7 +52,7 @@ and gameplay observed on the existing reference realm.
 | Character progression | Native talent persistence, the Defiance/Hellfire Imp correction, improved Book of Artisans profession filtering, quest-display resynchronization, and restored original Blood Elf/Draenei starts. |
 | Character selection | The reference realm's November 22 configuration enables 20 active characters on one account/realm using the existing scrolling client list. This is a separate [post-release configuration recipe](docs/character-slots.md), not a change to the frozen installer defaults. |
 | Gathering alerts | Private minimap pings for eligible herbs, minerals and trees. Trees require Find Trees, sufficient Woodcutting, a learned gathering ability and a carried compatible axe. The snapshot includes Gathering Alerts 1.1.0. |
-| Ground-target casting | Opt-in `.casttarget` accepts spell names or IDs for eligible learned ground-target spells; ordinary spell buttons and `/cast` retain manual placement. |
+| Ground-target casting | Opt-in `.casttarget` accepts spell names or IDs for eligible learned ground-target attacks, including Falcon's Call and qualifying temporary attack summons. Movement and utility summons retain manual aiming; ordinary spell buttons and `/cast` are unchanged. |
 | Outdoor escorts | Opt-in normal jogging for eligible player-bound escort travel, retaining authored pauses and combat behavior. |
 | Weather pilot | Gradual rain in Stranglethorn, snow in Winterspring and sandstorms in Tanaris; other zones keep their normal weather. No new client effects or scripted thunder are added. |
 | Experience potion | The vanity Potion of Experience variant uses a short reuse cooldown; additional potions extend duration while keeping the 25% bonus. |
@@ -129,7 +130,7 @@ release manifests retain their original ten-active-character setting.
   and a read-only audit for preserving it through client updates and recovery.
 - [Venomancer incarnation compatibility](client-patches/coa-venomancer/README.md): a guarded recipe for the
   matching appearance data, using your own compatible client files.
-- [Gathering Alerts 1.1.0](snapshots/g1-20261128/mod-local-profession-tools/client/CoAGatheringAlerts): the three
+- [Gathering Alerts 1.1.0](snapshots/g1-20261203/mod-local-profession-tools/client/CoAGatheringAlerts): the three
   updated addon files for [tree alerts](docs/travel-gathering.md). The older addon release below remains unchanged.
 - [AzerothLabWorks addons](https://github.com/AzerothLabWorks/addons): matching `g1-20261029` CoA addon packages and their installer.
   Ready-made ZIPs and checksums are available on the [addon release page](https://github.com/AzerothLabWorks/addons/releases/tag/g1-20261029).
@@ -144,10 +145,11 @@ release manifests retain their original ten-active-character setting.
 ## Development and contributions
 
 The [three-zone weather pilot](docs/weather-pilot.md) was deployed to G1 on November 28 after passing its
-rebuild, isolated native-server tests and startup checks. Rendered weather and performance acceptance remain
-pending. It stays separate from the historical release recipes and defaults off for fresh installations.
+rebuild, isolated native-server tests and startup checks. On December 4 the player observed a Tanaris
+sandstorm and confirmed its immersive appearance. Stranglethorn rain, Winterspring snow, audio and measured
+performance remain separate checks. It stays separate from historical recipes and defaults off for fresh installations.
 
-The [latest snapshot manifest](snapshots/g1-20261128/manifest.json) records public source pins, cumulative patches,
+The [latest snapshot manifest](snapshots/g1-20261203/manifest.json) records public source pins, cumulative patches,
 exact source trees, companion files and reviewed reference settings. The
 [installer manifest](releases/g1-20261118/manifest.json) separately freezes its own source and data compatibility.
 [Release maintenance](docs/g1-updates.md) explains how new changes become
@@ -156,6 +158,8 @@ Do not attach passwords, account dumps, saved variables or a complete client to 
 
 Read [verification](docs/g1-verification.md) before claiming a change is tested. Native server checks use
 the upstream `tools/verify_all.py` entry point. Installer and addon checks have separate scopes.
+The December update passed its reviewed deployment gate; unavailable profiles, test-fixture corrections,
+remaining gameplay checks and the unresolved older shutdown assertion are documented separately.
 
 Original release tooling is provided under GPL-2.0-or-later. Existing components retain their own notices and
 terms; see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

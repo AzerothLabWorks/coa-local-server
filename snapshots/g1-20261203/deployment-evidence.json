@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "release_id": "g1-20261203",
+  "deployment_completed_utc": "2026-12-04T09:47:01.379401+00:00",
+  "scope": "Sanitized summary of retained deployment evidence; publication did not rebuild or deploy",
+  "upstream_revision": "168e64e0baa718f3aa03faa748746f4fb62d1599",
+  "compiled_source_revision": "c00cd8fcec2e3d9317115fc4fb8acd65b68a3871",
+  "binary_sha256": {
+    "worldserver": "84d8979bcdb4aa31bfc6cf9f920eee5d256f4e6e504bdd3e151221a682fe2bfe",
+    "authserver": "6f27e1dd0b2014ac1da717971f2b1a0f142b16dd67fdebfe9ebdd97a773643ec",
+    "dbimport": "64cfe4bca0bbff4492b6027adad32888dfbc4deda619e095639c6ffbbd673955"
+  },
+  "source": {
+    "passed": 87,
+    "failed": 0,
+    "build": "completed"
+  },
+  "focused_native": {
+    "cases": 554,
+    "disposition": "reviewed with documented resolutions",
+    "unavailable_profiles": 13,
+    "old_new_comparisons": 21,
+    "authentic_reference_certification": false
+  },
+  "long_native": {
+    "original_cases": 37044,
+    "original_passes": 37038,
+    "original_failures": 6,
+    "invalid_rage_fixture_cases": 5,
+    "fixture_values_corrected": 6,
+    "corrected_cases_passed": 5,
+    "rerun_assertions": 124,
+    "expectations_changed": false,
+    "optional_wargames_unavailable": 1,
+    "unavailable_counted_as_pass": false,
+    "raw_failures_retained": true
+  },
+  "migrations": {
+    "upstream": 391,
+    "local_supplements": 4,
+    "restored_isolated_database_qualified": true,
+    "native_first_apply": true,
+    "historical_ledgers_preserved": true,
+    "late_failure_rollback_proven": true,
+    "final_noop_verified": true,
+    "live_updates_applied": 395,
+    "progression_preserved": true,
+    "worldforged_claims_preserved": true,
+    "playerbot_tables_preserved_through_migration": true,
+    "reusable_live_upgrade_tool": false
+  },
+  "startup": {
+    "running_binary_identity_verified": true,
+    "database_connectivity_verified": true,
+    "online_bots": 1500,
+    "configured_realm_characters": 20,
+    "standard_build12340_login_protocol_verified": true,
+    "actual_ascension_client_login_tested": false,
+    "process_epochs_stable_through_windows_idle": true
+  },
+  "preservation": {
+    "reference_settings": 117,
+    "playerbots_source_files": 1559,
+    "client_archives_or_addons_changed": false,
+    "separate_client_compatibility_audited": true
+  },
+  "backup": {
+    "fresh_final_save_backup": true,
+    "archives_and_external_copy_verified": true,
+    "final_backup_separately_restore_tested": false,
+    "prior_isolated_restoration_qualified_migrations": true,
+    "recovery_requires_schema_and_subsequent_writes_review": true
+  },
+  "remaining_limits": [
+    "Fresh installation not qualified",
+    "New upstream gameplay not yet accepted",
+    "13 focused profiles unavailable",
+    "Optional WarGames native case unavailable",
+    "Statistical sampling gaps, authentic-reference gaps and model/fixture timing limitations remain unqualified",
+    "Old-world aura-cleanup shutdown assertion unresolved",
+    "Stranglethorn heavy-storm cadence and rendered weather/performance remain unverified",
+    "Tree-alert gameplay and rendered Venomancer forms remain follow-ups"
+  ],
+  "private_evidence_receipt_sha256": {
+    "deployment": "dcfed5596a03482f93455b5512f2101ee9e750e53c04e6e641d5b506c38ba038",
+    "source_verification": "8430cf0b86eabb5b77a1fe5f8dba309ed982d48f0630e314f0de3dd1b7abad24",
+    "build": "fb8851fc28327e4d50c2a3a67864ed80588202ab6ff6fbb12540bf3785c1de17",
+    "global_long_acceptance": "bc556efb7ddd667f8dea40945ccd43e481c1e054a19b3f87fa486aad0111d6bb"
+  },
+  "private_evidence_note": "Original raw reports and recovery material retained privately; only sanitized source/provenance summaries are published",
+  "later_player_feedback": [
+    {
+      "date": "2026-12-04",
+      "zone": "Tanaris",
+      "observation": "Sandstorm occurred during ordinary play and its appearance was accepted as immersive",
+      "scope": "Player visual acceptance; no measured performance or audio qualification",
+      "other_zones": "Stranglethorn rain and Winterspring snow not yet observed by the player"
+    }
+  ]
+}

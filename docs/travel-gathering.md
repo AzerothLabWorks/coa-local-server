@@ -3,6 +3,9 @@
 November 28, 2026: deployed and healthy on G1 after the player exited. The server and
 CoAGatheringAlerts 1.1.0 addon are installed. Client/gameplay acceptance remains separate from automated checks.
 
+Subsequent player feedback confirmed an escort quest's NPC jogged as intended. This accepts the observed
+escort behavior; tree-alert rendering, sound and harvesting eligibility remain separate gameplay follow-ups.
+
 ## Escort travel
 
 `CoA.EscortJog.Enable = 1` selects the NPC's normal run gait during eligible outdoor escort travel.
@@ -41,7 +44,7 @@ Existing saved preferences, pulse styling, repeat suppression and sound cooldown
 
 ## Source recipe and update preservation
 
-The [November 28 cumulative snapshot](../snapshots/g1-20261128/README.md) now provides the complete source
+The [December 3 cumulative snapshot](../snapshots/g1-20261203/README.md) now provides the complete source
 and current addon from public upstream pins, removing the private-baseline dependency for recovery. The
 incremental patch below records the feature's original integration; do not apply it over the cumulative snapshot.
 
@@ -91,8 +94,8 @@ The local repository's fast checks passed; two optional external WeakAuras integ
 and skipped. The wardrobe audit recognizes the existing repaired state. Active and candidate character-slot
 audits pass. Candidate configuration retains 1,500 bots, four-point crafting/gathering gains, the 2,000ms
 profession cast cap, twenty active character slots, ground-target casting and the weather pilot. No client
-file or live realm state was changed by qualification. Native client rendering/sound and gameplay acceptance
-remain pending.
+file or live realm state was changed by qualification. These November 28 automated checks did not establish
+native client rendering/sound or player acceptance. The later escort observation is recorded separately above.
 
 Deployment completed at `2026-11-28T21:41:29.012012+00:00`. G1 stopped cleanly after the real-player check,
 and final character saves were verified before the fresh four-database backup. The previous binaries,

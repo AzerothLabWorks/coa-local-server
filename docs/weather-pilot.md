@@ -1,8 +1,14 @@
 # Three-zone weather pilot
 
 Status on November 28, 2026: deployed and healthy on G1 after source, build, standalone and isolated
-native-server qualification. Rendered weather, sound and performance still require player acceptance.
+native-server qualification. Rendered weather, sound and performance were not established by those tests.
 G1 has opted in; the source remains default-off, and historical release recipes are unchanged.
+
+Player follow-up on December 4: a sandstorm occurred while playing in Tanaris, and the player confirmed
+its immersive appearance. This accepts the observed Tanaris visuals only; no audio or performance
+measurements, complete cycle inspection or other-zone acceptance were reported. Stranglethorn rain and
+Winterspring snow have not yet been observed. The earlier report of roughly forty minutes in Stranglethorn
+without a heavy storm remains open; the December refresh did not diagnose or change its cadence.
 
 ## Intended experience
 
@@ -26,13 +32,14 @@ not wall-clock catch-up. Delayed updates do not emit a burst of missed packets. 
 most once per ten seconds; steady clear and peak phases do not repeatedly broadcast identical values.
 
 This version does not add lightning, thunder scripting, new audio, extra fog layers, wind-driven water,
-new particles or client assets. The rendered weather, native sound and interaction with CoAVolFog still
-require in-game acceptance. It is a weather-cycle pilot, not a reproduction of the Forever renderer.
+new particles or client assets. Beyond the observed Tanaris appearance, other-zone rendering, native sound,
+performance and interaction with CoAVolFog still require focused in-game checks. It is a weather-cycle
+pilot, not a reproduction of the Forever renderer.
 
 ## Source and activation boundary
 
-For complete source recovery, use the [November 28 cumulative snapshot](../snapshots/g1-20261128/README.md).
-It includes this pilot and subsequent escort/tree work, reconstructible from public upstream pins. The
+For complete source recovery, use the [December 3 cumulative snapshot](../snapshots/g1-20261203/README.md).
+It preserves this pilot and subsequent local work through the upstream refresh, reconstructible from public pins. The
 incremental patch below remains a historical feature delta and must not be applied again over that snapshot.
 
 The [source patch](../source-patches/coa-g1-weather-pilot.patch) includes the implementation and isolated tests.
@@ -110,7 +117,8 @@ database services remain the existing services. The isolated qualification datab
 The previous runtime and fresh backups remain available; no database restoration was performed.
 
 No client file was changed. The read-only wardrobe repair audit passed, and the accepted fog/water settings
-were preserved. Rendered weather, native audio, visibility, frame rate and memory remain in-game checks.
+were preserved. These November 28 checks did not establish rendered weather, native audio, visibility,
+frame rate or memory behavior. Later player observations are recorded separately above.
 
 ## Earlier development verification — November 27
 
