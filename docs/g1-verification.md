@@ -3,18 +3,60 @@
 Verification describes a particular source release and test scope. A passing source check, a successful
 build, and a completed in-game dungeon are different evidence. None certifies every class or dungeon.
 
-## Latest deployed source preservation: g1-20261128
+## Latest deployed source preservation: g1-20261203
 
-The [November 28 snapshot](../snapshots/g1-20261128/README.md) records the current reference source and
-settings separately from the packaged installer. Publication reconstructed the exact core tree from public
-upstream `6d8ceba` plus its cumulative patch, and verified the separate public Playerbots pin and patch against
-all 1,559 retained module files and their executable modes. The snapshot includes payload hashes and package
-checks. This establishes source preservation, not a new server build or a fresh installation.
+The [December 3 snapshot](../snapshots/g1-20261203/README.md) records the deployed reference source and
+settings separately from the packaged installer. Its frozen upstream is
+`168e64e0baa718f3aa03faa748746f4fb62d1599`; the compiled local source is
+`c00cd8fcec2e3d9317115fc4fb8acd65b68a3871`. The deployed worldserver SHA-256 is
+`84d8979bcdb4aa31bfc6cf9f920eee5d256f4e6e504bdd3e151221a682fe2bfe`.
+Public source reconstruction and package checks are recorded with the snapshot. Publishing source does
+not repeat the server build or qualify a fresh installation.
 
-The [escort/tree record](travel-gathering.md#qualification) records the latest qualified build and 211 native
-assertions; the [weather record](weather-pilot.md#build-and-native-qualification--november-28) records its
-earlier selected native scenarios and standalone checks. The optional custom-map escort control remains
-unavailable, and rendered gameplay acceptance is separate. Public fresh-install promotion remains unqualified.
+| Scope | December deployment evidence |
+| --- | --- |
+| Source and build | The build completed and 87 source-stage checks passed. |
+| Focused native checks | 554 cases with documented resolutions; 13 unavailable focused profiles remain unavailable. |
+| Old/new comparisons | 21 comparisons; this is not certification against an authentic reference captured with the same runner. |
+| Long native run | 37,038 original passes and six original failures across 37,044 cases. Five invalid rage fixtures were corrected narrowly and all five reruns passed, with their expectations unchanged (124 rerun assertions). One optional WarGames case remains unavailable and receives no qualification credit. |
+| Migration qualification | 391 upstream updates plus four local supplements were qualified against an isolated restored copy, including first apply, ledger preservation, a late-failure transaction rollback and a final no-op. |
+| Live migration | All 395 reviewed updates applied; historical migration records, progression, Worldforged claims and Playerbots tables were preserved through migration. |
+| Startup and configuration | Actual executable identities, startup revision, database connectivity, listeners, 1,500 online bots and retained settings were verified. |
+| Login protocol | Standard build-12340 authentication/realm-list checks passed; this does not establish an actual Ascension client login or post-update gameplay. |
+| Idle service health | Process start times remained unchanged through a Windows-only idle interval after the temporary maintenance anchor was released. |
+| Backup | Fresh final-save archives and the external copy passed completeness and checksum checks. An earlier isolated restoration qualified migrations; the final backup itself has not had a separate restore rehearsal. |
+
+The reviewed global release gate accepted the documented resolutions. Original failed, incomplete and
+exploratory reports remain retained. Statistical sampling gaps, missing authentic reference recordings and
+model/fixture timing limitations remain unqualified; they are not silently counted as passes. This evidence
+does not qualify the snapshot as a fresh community installer. New upstream gameplay acceptance remains pending.
+
+During maintenance, the old world process hit an aura-cleanup assertion on shutdown before the new binary
+or migrations ran. A controlled restart of the old binary then saved and stopped cleanly; no old character
+snapshot was restored. **The underlying shutdown assertion remains unresolved.** This update does not
+claim to fix it. Recovery must account for current schema compatibility and any later player writes.
+
+Operational checks also required narrow repairs for quoted MySQL option values, Docker's observed
+`OomKillDisable` transition from `false` before startup to `null` afterward, and legitimate new Worldforged
+claims by existing bots after startup. These were separately qualified without relaxing the offline
+migration requirement to preserve every original row or replaying completed migrations. They are private
+deployment evidence, not a claim that the public installer now supports arbitrary live upgrades.
+
+The [escort/tree record](travel-gathering.md#qualification) and [weather record](weather-pilot.md#build-and-native-qualification--november-28)
+retain their earlier focused qualification. The player subsequently confirmed escort jogging and Falcon's
+Call casting through the named macro. On December 4 the player observed a Tanaris sandstorm and accepted
+its appearance. No audio or performance measurements were reported, and this does not certify a complete
+weather cycle. Tree alerts, Stranglethorn rain, Winterspring snow and rendered Venomancer forms remain
+separate follow-ups. The report of forty minutes in Stranglethorn without a heavy storm is unresolved;
+the December refresh did not change or certify the cadence.
+
+## Historical source preservation: g1-20261128
+
+Publication of the [November 28 snapshot](../snapshots/g1-20261128/README.md) reconstructed the exact core
+tree from public upstream `6d8ceba` plus its cumulative patch, and verified the separate Playerbots pin and
+patch against all 1,559 retained module files and their executable modes. Its build qualified 211 native
+escort/tree assertions. The optional custom-map control remained unavailable. Those retained results belong
+to that snapshot and do not substitute for the December evidence above.
 
 ## Packaged installer source recipe: g1-20261118
 

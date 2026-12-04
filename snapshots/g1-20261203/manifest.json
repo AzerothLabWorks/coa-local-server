@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "kind": "source-preservation-snapshot",
+  "snapshot_id": "g1-20261203",
+  "installer_default": false,
+  "core": {
+    "repository": "https://github.com/Conquest-of-AzerothCore/azerothcore-wotlk-coa.git",
+    "base_revision": "168e64e0baa718f3aa03faa748746f4fb62d1599",
+    "patch": "core.patch",
+    "expected_tree": "a238aa350c366549b2e6fd50afcc10d3d670c78f",
+    "qualified_local_revision": "c00cd8fcec2e3d9317115fc4fb8acd65b68a3871"
+  },
+  "playerbots": {
+    "repository": "https://github.com/mod-playerbots/mod-playerbots.git",
+    "base_revision": "619a06fc795a7220fd5c27d5a5aa4a2fbe383b72",
+    "patch": "playerbots.patch",
+    "expected_tree": "7d875da10cbd1be4bb94055764457e8c777fe9e3",
+    "source_files_verified": 1559
+  },
+  "profession_overlay": {
+    "directory": "mod-local-profession-tools",
+    "already_in_core_patch": true,
+    "purpose": "Readable module source and CoAGatheringAlerts 1.1.0 companion files"
+  },
+  "compiled_modules": [
+    "mod-destiny-weaver",
+    "mod-local-profession-tools",
+    "mod-playerbots",
+    "mod-worldforged-pickups"
+  ],
+  "reference_binary_sha256": "84d8979bcdb4aa31bfc6cf9f920eee5d256f4e6e504bdd3e151221a682fe2bfe",
+  "settings": "reference-settings.json",
+  "files": {
+    "core.patch": {
+      "sha256": "1976594d70ccc3bc424385432250f87f91139994fb993de9c674e827d6cae2e2",
+      "bytes": 2338671
+    },
+    "deployment-evidence.json": {
+      "sha256": "944f6c1fbdec5ecb9687fd24a3d3be144a6f4a563bba7641570bbac27870ec78",
+      "bytes": 4121
+    },
+    "management/README.md": {
+      "sha256": "35dd86272048b9b6af6fc5df9843e7fface2f4172d638e2b762e4004be86499f",
+      "bytes": 5451
+    },
+    "management/coa-g1-wsl-keepalive.py.in": {
+      "sha256": "dc7579cbea79f2945dd5ad59df493b637e23f02c517d4d87801ba381565bdbb1",
+      "bytes": 7004
+    },
+    "management/prepare-keeper.py": {
+      "sha256": "e13f50c1ffe87d2b02fcedaac5cfb717043eeff2274fa1b6a1a3020337cba87d",
+      "bytes": 1981
+    },
+    "management/provenance.json": {
+      "sha256": "a0cfe1badd7a96e2c62cfe68fa659838042017a5f3fc80f494dd2f01d888e276",
+      "bytes": 978
+    },
+    "management/server": {
+      "sha256": "7cc44a3fe8a49acebf0e162ef12ce710be87522740f4f953afe304952d5b0559",
+      "bytes": 28159
+    },
+    "mod-local-profession-tools/README.md": {
+      "sha256": "e71dfd9ea3d86ddb84ae9fed575ee02971e6ceada73fb1d9b4633594933fc63d",
+      "bytes": 3221
+    },
+    "mod-local-profession-tools/client/CoAGatheringAlerts/CoAGatheringAlerts.lua": {
+      "sha256": "5f739d8d521772ef14dcd49145059748d6e874415f0f511d8ff053d6c1f3cff3",
+      "bytes": 9143
+    },
+    "mod-local-profession-tools/client/CoAGatheringAlerts/CoAGatheringAlerts.toc": {
+      "sha256": "dd7494c61f899a18116cc8f56768ee536a73260d554abfb116c7e4d165c3c1d9",
+      "bytes": 268
+    },
+    "mod-local-profession-tools/client/CoAGatheringAlerts/Core.lua": {
+      "sha256": "189b1c9ec07586dc359a555aa9b733297568472c46dfe781b11b22b54e003d73",
+      "bytes": 4126
+    },
+    "mod-local-profession-tools/conf/LocalGatheringAlerts.conf.dist": {
+      "sha256": "33c7394d4625ad6103d9941c89fe22130671cfbfdd4f1d6e6a00bda28fe32173",
+      "bytes": 33
+    },
+    "mod-local-profession-tools/src/GatheringAlerts.cpp": {
+      "sha256": "38fa1a7ae962e9b7386136a10d61b033ac47890876d36499a67e519d258d7ce4",
+      "bytes": 7458
+    },
+    "mod-local-profession-tools/src/GatheringAlertsPolicy.h": {
+      "sha256": "77bc4cc25fea7ce8ae20103700295ca88593b04b8fcce81a53073433cabad5f0",
+      "bytes": 1788
+    },
+    "mod-local-profession-tools/src/LocalProfessionTools.cpp": {
+      "sha256": "c8f03abcbeb0a505836c416daaee840f5a60477eb0ae9e6dcfb02aac4376d123",
+      "bytes": 4772
+    },
+    "playerbots.patch": {
+      "sha256": "b27c7742ef8d6de5f2daf128ed7117aef1bd8882713ba3a7a355d3efa00eaed0",
+      "bytes": 1956896
+    },
+    "publication-checks.json": {
+      "sha256": "3833c2e876d4aeaf086b8e14ee033aa9906d7e450538248efcf775877604ba59",
+      "bytes": 1606
+    },
+    "reference-settings.json": {
+      "sha256": "d25b8f3ad7251294bd1ecb647db9897f048b907b6fdf19bffb3bf6d106fa6628",
+      "bytes": 5696
+    }
+  },
+  "qualification": {
+    "source_reconstruction": "Exact core and Playerbots trees reconstructed from fetched public pins; all 1559 retained module files and modes match",
+    "live_runtime": "Deployed healthy with 1500 bots and preserved progression/configuration; see deployment-evidence.json for scope and limitations",
+    "source_stage_checks_passed": 87,
+    "focused_native_cases": 554,
+    "focused_unavailable_profiles": 13,
+    "fresh_install": "not qualified; g1-20261118 remains the packaged installer",
+    "gameplay": "Player accepted escort jogging, Falcon's Call and Tanaris sandstorm appearance; new upstream gameplay, Stranglethorn rain and Winterspring snow remain follow-ups"
+  },
+  "client_compatibility": [
+    "../../client-patches/coa-wardrobe/manifest.json",
+    "../../client-patches/coa-venomancer/manifest.json"
+  ],
+  "database_boundary": "Includes historical SQL source differences; not authorization to replay migrations on an existing database; no player/account data included",
+  "publication_checks": "publication-checks.json",
+  "management_preservation": {
+    "directory": "management",
+    "included_in_core_tree": false,
+    "automatic_install": false,
+    "scope": "Recovery sources/templates; review mappings and companion manager requirements separately"
+  },
+  "deployment_evidence": "deployment-evidence.json"
+}

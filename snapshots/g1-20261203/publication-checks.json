@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "publication_date": "2026-12-04",
+  "scope": "Source reconstruction and repository checks only; no live service, database or client modifications",
+  "core_reconstruction": {
+    "method": "Fetched exact public upstream pin into a new bare repository, applied cumulative patch to index and compared complete Git tree to deployed source",
+    "base": "168e64e0baa718f3aa03faa748746f4fb62d1599",
+    "result_tree": "a238aa350c366549b2e6fd50afcc10d3d670c78f",
+    "matches_qualified_source": true
+  },
+  "playerbots_reconstruction": {
+    "method": "Fetched exact public pin into a new bare repository, applied retained patch; independently hashed all retained files and executable modes to the same Git tree",
+    "base": "619a06fc795a7220fd5c27d5a5aa4a2fbe383b72",
+    "result_tree": "7d875da10cbd1be4bb94055764457e8c777fe9e3",
+    "verified_files": 1559,
+    "content_or_mode_mismatches": 0,
+    "extra_files": 0
+  },
+  "reference_settings": {
+    "assignments_compared": 117,
+    "differences": 0
+  },
+  "public_payload_review": {
+    "binary_game_assets_or_databases_in_core_delta": false,
+    "actual_credentials_or_live_player_data_found": false,
+    "fixture_credentials": "Synthetic test data only",
+    "private_operational_records_published": false
+  },
+  "repository_checks": {
+    "command": "bash tests/run.sh",
+    "tests": 228,
+    "passed": 226,
+    "skipped": 2,
+    "skip_reason": "Optional external WeakAuras fixture inputs unavailable",
+    "status": "passed"
+  },
+  "fresh_install": "not qualified",
+  "rendered_gameplay": "not exercised during publication"
+}

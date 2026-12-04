@@ -3,18 +3,60 @@
 This records the maintained reference realm and published preservation recipes, not a claim that all
 upstream CoA content is complete. The reference realm and community installer have separate verification records.
 
-## November 28 cumulative source preservation
+## December 3 cumulative source preservation and upstream refresh
 
-The [November 28 snapshot](../snapshots/g1-20261128/README.md) preserves the deployed source over public upstream
-`6d8ceba6b026d148fdfa7f6c5fb9b8068fc73daa`, including retained local patches and the matching gathering addon.
-It records the reference realm's 1,500-bot configuration, twenty-character settings, spell-name ground attacks,
-weather pilot, escort jogging and tree alerts. Its cumulative patch reconstructs the qualified source without
-requiring private intermediate commits. It is a source-preservation snapshot, not a newly qualified fresh-install
-release. The packaged installer remains on the immutable `g1-20261118` recipe.
+The [December 3 snapshot](../snapshots/g1-20261203/README.md) preserves the deployed source over public upstream
+`168e64e0baa718f3aa03faa748746f4fb62d1599`, including retained local patches and the matching gathering addon.
+The refresh incorporates 146 upstream commits since the November 25 base and retains the 1,500-bot profile,
+twenty-character settings, spell-name ground attacks and eligible attack summons, weather pilot, escort jogging
+and tree alerts. Its cumulative patch reconstructs the source without requiring private intermediate commits.
+It is a source-preservation snapshot, not a newly qualified fresh-install release. The packaged installer
+remains on the immutable `g1-20261118` recipe, and the November 28 snapshot remains a historical checkpoint.
+
+Upstream changes include dungeon loot and lingering-combat handling, Wailing Caverns/Naralex and Zul'Farrak
+event corrections, Worldforged fixes, and safer bank saving. Focused class changes include Ranger Neurotoxin
+Advantage silence, Starcaller Moonlit Slumber breaking, Cultist N'Zoth tentacle melee and Necromancer Bone
+Deconstruct handling. Upstream intentionally changes Totemic Smash to a five-target cap and Seismic Wave to
+a 25-yard radius. These are upstream changes, not claims that this project authored them.
+
+Local integration retains the Felsworn Inner Demon dummy-effect carrier and starts newly spawned Corla
+Nether Beams immediately when she is already in combat. Test-tool repairs cover portable fixtures,
+trainer SQL replay, passive/readiness contracts and
+owned-data boundaries. The reviewed database supplements preserve Worldforged content, UBRS normal health,
+the known Alenna prerequisite and the owned-data gear floor. They require a qualified migration plan;
+their presence in the source is not an instruction to run them on another database.
+
+The update is deployed and passed its reviewed automated gate, with 1,500 bots online and progression,
+configuration and client compatibility preserved. No client/addon update was needed. See
+[verification](g1-verification.md#latest-deployed-source-preservation-g1-20261203) for exact counts,
+fixture corrections, unavailable checks and remaining gameplay acceptance.
 
 The deployed [weather pilot](weather-pilot.md) adds configurable weather behavior in Stranglethorn,
-Winterspring and Tanaris. Rebuild, isolated native checks and startup checks passed; rendered weather and
-performance acceptance remain pending. Preserve `CoA.WeatherPilot.Enable = 1` for the opted-in reference realm.
+Winterspring and Tanaris. Rebuild, isolated native checks and startup checks passed. On December 4 the
+player observed a Tanaris sandstorm and confirmed that it looked immersive. This is visual acceptance
+for that observed sandstorm, not measured performance, audio or full weather-cycle certification.
+Stranglethorn rain and Winterspring snow have not yet been observed by the player. Preserve
+`CoA.WeatherPilot.Enable = 1` for the opted-in reference realm.
+The report of roughly forty minutes in Stranglethorn without a heavy storm remains open. This refresh
+preserved the pilot but did not diagnose or change its cadence.
+
+## November 29 ground-target attack summons
+
+`.casttarget` now accepts qualifying hostile ground-area attacks that create temporary attack summons.
+Falcon's Call (`804715`) was the reported case, and the player confirmed its named macro working after
+deployment. The command requires a learned eligible attack and retains the normal range, line-of-sight,
+resource and cooldown checks. An attack's triggered effects are inspected; a summon name alone does not
+make it eligible. Movement, utility summons, persistent pets, slotted summons and friendly ground effects
+remain outside this extension.
+
+```text
+#showtooltip Falcon's Call
+/startattack
+/s .casttarget Falcon's Call
+```
+
+This uses the same opt-in setting and spell-name/ID command as Meteor. Ordinary `/cast` and action-bar spell
+buttons still use their normal aiming behavior. It is not a universal conversion of every CoA area spell.
 
 ## November 28 escort and gathering improvement
 
@@ -23,7 +65,8 @@ The player selected normal jogging; scripted pauses and combat behavior are reta
 Tree alerts use Find Trees, Woodcutting skill and a carried compatible axe. The updated gathering addon is
 installed. The final native checks passed 211 assertions; one optional custom-map control remains unavailable
 because its terrain is missing. Startup, progression preservation and all 1,500 bots online were verified.
-Player acceptance remains pending. See the [deployment and preservation record](travel-gathering.md).
+The player subsequently completed an escort quest and confirmed the NPC jogged. Tree-alert acceptance
+remains a separate follow-up. See the [deployment and preservation record](travel-gathering.md).
 
 ## November 25 upstream and targeting improvements
 
@@ -43,9 +86,10 @@ Meteor working. Use the spell name on both macro lines for an automatic icon and
 ```
 
 Each press requests one cast at a fixed position; the effect does not follow a moving target. Normal `/cast`
-and its manual aiming circle remain unchanged. This does not add client `[@target]` parsing or cover every AoE:
-summons, movement spells, friendly ground effects and spells with item/special-target requirements remain
-excluded. WeakAuras range estimates are independent of the command.
+and its manual aiming circle remain unchanged. This does not add client `[@target]` parsing or cover every AoE.
+The original version excluded summons; the November 29 extension above admits qualifying temporary attack
+summons. Movement spells, utility summons, friendly ground effects and spells with item/special-target
+requirements remain excluded. WeakAuras range estimates are independent of the command.
 
 The [Venomancer compatibility recipe](../client-patches/coa-venomancer/README.md) preserves the reviewed
 AppearanceCategories eligibility changes used by the matching server and client. It retains the existing

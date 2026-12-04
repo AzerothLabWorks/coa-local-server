@@ -19,6 +19,7 @@ python3 -B "$ROOT/tests/test-wardrobe-repair.py"
 python3 -B "$ROOT/tests/test-character-slots.py"
 python3 -B "$ROOT/tests/test_g1_installer.py"
 python3 -B "$ROOT/tests/test_g1_snapshot.py"
+python3 -B "$ROOT/tests/test-management-preservation.py"
 python3 -B "$ROOT/tests/test_venomancer_recipe.py"
 
 for patch in "$ROOT"/source-patches/*.patch; do

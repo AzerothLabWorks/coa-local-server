@@ -4,9 +4,9 @@ G1 installs a frozen source recipe. Updating a repository checkout or discoverin
 not upgrade an installed realm. The current tooling provides a fresh installer and backups, not an
 automatic live migration tool. `g1-20261118` is a new source recipe; `g1-20261029` remains immutable.
 
-The [November 28 preservation snapshot](../snapshots/g1-20261128/README.md) now captures the complete deployed
-local source delta against public upstream `6d8ceba`, along with the unchanged Playerbots integration,
-current gathering addon and reviewed non-secret settings. Use it to reconstruct the current reference
+The [December 3 preservation snapshot](../snapshots/g1-20261203/README.md) now captures the complete deployed
+local source delta against public upstream `168e64e`, along with the retained Playerbots integration,
+current gathering addon, ground-attack summon support, test-tool repairs and reviewed non-secret settings. Use it to reconstruct the current reference
 source without private intermediate commits. It is not selected by the installer and does not qualify a
 fresh database or authorize replaying its historical SQL. The November 18 installer recipe remains frozen.
 
@@ -43,6 +43,17 @@ isolated native-server qualification and startup checks. Preserve G1's opted-in 
 setting and implementation together with its standalone and native regression checks. Fresh installations
 still default to `0`, and historical release recipes remain unchanged. Rendered weather and performance
 acceptance are separate from automated qualification; do not silently enable the pilot for other realms.
+
+The November 29 ground-target extension permits qualifying temporary attack summons, including the
+player-tested Falcon's Call macro. Preserve its classification and negative controls: this is not permission
+to turn movement abilities, utility summons, pets, totems or friendly effects into hostile target casts.
+
+The December update retained all historical migration records while qualifying and applying 391 upstream
+updates and four local supplements. That record describes one reviewed database state, not a script for
+another realm. The supplement files preserve Worldforged content, UBRS normal health, the known Alenna
+quest prerequisite and the owned-data gear floor. Review the current database and ordered migration plan
+before using them; do not replay them merely because their files are present in a reconstructed source tree.
+Keep repaired test tooling, scenario contracts and original failure evidence alongside any later comparison.
 
 For each proposed update:
 
