@@ -1,0 +1,878 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+VERSION="0.4.0"
+APP_NAME="server-management"
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/$APP_NAME"
+CONFIG_FILE="$CONFIG_DIR/config"
+ACTIVE_MARKER="$HOME/.wow-server-active"
+
+AUTH_SERVICE="ac-authserver"
+WORLD_SERVICE="ac-worldserver"
+DATABASE_SERVICE="ac-database"
+SERVER_TYPE="azerothcore"
+AUTH_PORT="3724"
+WORLD_PORT="8085"
+SOAP_PORT="7878"
+START_SERVICES=("$AUTH_SERVICE" "$WORLD_SERVICE")
+RETAINED_PROFILE=""
+DATABASE_NAME=""
+AUTH_NAME=""
+WORLD_NAME=""
+REALM_ADDRESS=""
+
+FORCE=0
+
+usage() {
+    cat <<'USAGE'
+Usage: server [--force] <command> [target]
+
+Manage AzerothCore WoTLK, COA, LegionCore, and retained Docker test servers.
+
+Commands:
+  start [NAME] Start database, authserver, and worldserver
+  stop [NAME]  Stop the selected or active server stack
+  restart [NAME] Stop, then start the selected or active server stack
+  switch NAME  Stop the active stack and start a configured server
+  list         List configured server names and directories
+  status [NAME] Show active marker, containers, ports, and detected IP
+  logs [NAME]  Follow authserver and worldserver logs
+  diagnose [NAME] Run troubleshooting checks and print suggested fixes
+  diagnostics  Alias for diagnose
+  ip           Print likely server IP addresses for realmlist.wtf
+  config       Show configuration paths and optional allowlist details
+  version      Print version
+  help         Show this help
+
+Options:
+  --force      Allow stop/restart even when the active marker points elsewhere
+
+Environment:
+  SERVER_ALLOWED_DIRS  Colon-separated absolute server directories to allow
+  SERVER_INSTALL_DIR   Installer target directory, default: ~/.local/bin
+
+Optional config file:
+  ~/.config/server-management/config
+
+  allowed_dir=/home/OWNER/wow-server-playerbots-hybrid
+  allowed_dir=/home/OWNER/wow-server-playerbots-hybrid-dev
+  server=wotlk|/home/OWNER/wow-server-playerbots-hybrid
+  server=coa|/home/OWNER/wow-server-coa-dev
+  server=legion|/mnt/c/Users/OWNER/OneDrive/Documents/legion-server-lab
+
+Named targets work from any directory. Without a target, use the current
+server directory, or the active marker when outside a server directory.
+Retained profiles use existing container IDs only; never recreate containers.
+USAGE
+}
+
+info() {
+    printf '%s\n' "$*"
+}
+
+warn() {
+    printf 'WARN: %s\n' "$*" >&2
+}
+
+die() {
+    printf 'ERROR: %s\n' "$*" >&2
+    exit 1
+}
+
+have() {
+    command -v "$1" >/dev/null 2>&1
+}
+
+is_abs_path() {
+    case "$1" in
+        /*) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
+canonical_path() {
+    local path="$1"
+
+    if have realpath; then
+        realpath "$path"
+    else
+        (cd "$path" && pwd -P)
+    fi
+}
+
+find_server_dir() {
+    local dir="$PWD"
+
+    while [[ "$dir" != "/" ]]; do
+        if [[ -f "$dir/.server-management-profile" ]] || \
+           [[ -f "$dir/docker-compose.yml" && -f "$dir/acore.sh" ]] || \
+           [[ -f "$dir/compose.yaml" && -f "$dir/scripts/compose.sh" ]] || \
+           [[ -f "$dir/compose.yaml" && -f "$dir/.env" && -f "$dir/state/upstream-commit" ]]; then
+            canonical_path "$dir"
+            return 0
+        fi
+
+        dir="$(dirname "$dir")"
+    done
+
+    return 1
+}
+
+detect_server_type() {
+    local server_dir="$1"
+
+    if [[ -f "$server_dir/.server-management-profile" ]]; then
+        printf 'retained\n'
+    elif [[ -f "$server_dir/compose.yaml" && -f "$server_dir/.env" && -f "$server_dir/state/upstream-commit" ]]; then
+        printf 'coa\n'
+    elif [[ -f "$server_dir/docker-compose.yml" && -f "$server_dir/acore.sh" ]]; then
+        printf 'azerothcore\n'
+    elif [[ -f "$server_dir/compose.yaml" && -f "$server_dir/scripts/compose.sh" ]]; then
+        printf 'legioncore\n'
+    else
+        return 1
+    fi
+}
+
+env_file_value() {
+    local file="$1" key="$2" fallback="$3" value=""
+    value="$(sed -n "s/^${key}=//p" "$file" | tail -n 1)"
+    printf '%s\n' "${value:-$fallback}"
+}
+
+load_retained_profile() {
+    local server_dir="$1" line key value
+    local -A values=()
+    RETAINED_PROFILE="$server_dir/.server-management-profile"
+    [[ ! -L "$RETAINED_PROFILE" ]] || die "Retained profile must not be a symlink."
+    while IFS= read -r line || [[ -n "$line" ]]; do
+        line="${line%$'\r'}"
+        [[ -z "$line" || "$line" == \#* ]] && continue
+        [[ "$line" == *=* ]] || die "Malformed retained profile."
+        key="${line%%=*}"
+        value="${line#*=}"
+        case "$key" in
+            profile_version|database_id|database_name|auth_id|auth_name|world_id|world_name|realm_address|auth_port|world_port) ;;
+            *) die "Unknown retained profile key: $key" ;;
+        esac
+        [[ -z "${values[$key]+present}" && -n "$value" ]] || die "Duplicate or empty retained profile key: $key"
+        values[$key]="$value"
+    done < "$RETAINED_PROFILE"
+    [[ "${#values[@]}" -eq 10 && "${values[profile_version]:-}" == 1 ]] || die "Incomplete retained profile or unsupported version."
+    for key in database_id auth_id world_id; do
+        [[ "${values[$key]:-}" =~ ^[0-9a-f]{64}$ ]] || die "Retained container IDs must be full 64-character IDs."
+    done
+    [[ "${values[database_id]}" != "${values[auth_id]}" && "${values[database_id]}" != "${values[world_id]}" &&
+       "${values[auth_id]}" != "${values[world_id]}" ]] || die "Retained services must use three distinct containers."
+    for key in database_name auth_name world_name; do
+        [[ "${values[$key]:-}" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ ]] || die "Invalid retained container name."
+    done
+    for key in auth_port world_port; do
+        [[ "${values[$key]:-}" =~ ^[1-9][0-9]{0,4}$ ]] && ((10#${values[$key]} <= 65535)) || die "Invalid retained port."
+    done
+    [[ "${values[realm_address]:-}" =~ ^[A-Za-z0-9][A-Za-z0-9.-]*$ ]] || die "Invalid retained realm address."
+    DATABASE_SERVICE="${values[database_id]}"
+    AUTH_SERVICE="${values[auth_id]}"
+    WORLD_SERVICE="${values[world_id]}"
+    DATABASE_NAME="${values[database_name]}"
+    AUTH_NAME="${values[auth_name]}"
+    WORLD_NAME="${values[world_name]}"
+    AUTH_PORT="${values[auth_port]}"
+    WORLD_PORT="${values[world_port]}"
+    REALM_ADDRESS="${values[realm_address]}"
+    SOAP_PORT=""
+}
+
+configure_server_type() {
+    local server_dir="$1"
+    SERVER_TYPE="$(detect_server_type "$server_dir")" || die "$server_dir is not a supported server directory."
+
+    case "$SERVER_TYPE" in
+        retained)
+            load_retained_profile "$server_dir"
+            ;;
+        azerothcore)
+            DATABASE_SERVICE="ac-database"
+            AUTH_SERVICE="ac-authserver"
+            WORLD_SERVICE="ac-worldserver"
+            AUTH_PORT="${DOCKER_AUTH_EXTERNAL_PORT:-3724}"
+            WORLD_PORT="${DOCKER_WORLD_EXTERNAL_PORT:-8085}"
+            SOAP_PORT="${DOCKER_SOAP_EXTERNAL_PORT:-7878}"
+            START_SERVICES=("$AUTH_SERVICE" "$WORLD_SERVICE")
+            ;;
+        coa)
+            DATABASE_SERVICE="database"
+            AUTH_SERVICE="authserver"
+            WORLD_SERVICE="worldserver"
+            AUTH_PORT="$(env_file_value "$server_dir/.env" COA_AUTH_PORT 33724)"
+            WORLD_PORT="$(env_file_value "$server_dir/.env" COA_WORLD_PORT 38085)"
+            SOAP_PORT="$(env_file_value "$server_dir/.env" COA_SOAP_PORT 37878)"
+            START_SERVICES=("$AUTH_SERVICE" "$WORLD_SERVICE")
+            ;;
+        legioncore)
+            DATABASE_SERVICE="mysql"
+            AUTH_SERVICE="bnetserver"
+            WORLD_SERVICE="worldserver"
+            AUTH_PORT="1119"
+            WORLD_PORT="8085"
+            SOAP_PORT="8081"
+            START_SERVICES=("$DATABASE_SERVICE" "$AUTH_SERVICE" "$WORLD_SERVICE")
+            ;;
+    esac
+}
+
+configured_allowed_dirs() {
+    local raw entry
+
+    if [[ -n "${SERVER_ALLOWED_DIRS:-}" ]]; then
+        IFS=':' read -r -a entries <<< "$SERVER_ALLOWED_DIRS"
+        for entry in "${entries[@]}"; do
+            [[ -n "$entry" ]] && printf '%s\n' "$entry"
+        done
+    fi
+
+    if [[ -f "$CONFIG_FILE" ]]; then
+        while IFS= read -r raw || [[ -n "$raw" ]]; do
+            raw="${raw%%#*}"
+            raw="${raw#"${raw%%[![:space:]]*}"}"
+            raw="${raw%"${raw##*[![:space:]]}"}"
+            case "$raw" in
+                allowed_dir=*)
+                    entry="${raw#allowed_dir=}"
+                    [[ -n "$entry" ]] && printf '%s\n' "$entry"
+                    ;;
+            esac
+        done < "$CONFIG_FILE"
+    fi
+}
+
+configured_servers() {
+    local raw entry
+
+    [[ -f "$CONFIG_FILE" ]] || return 0
+    while IFS= read -r raw || [[ -n "$raw" ]]; do
+        raw="${raw%%#*}"
+        raw="${raw#"${raw%%[![:space:]]*}"}"
+        raw="${raw%"${raw##*[![:space:]]}"}"
+        case "$raw" in
+            server=*)
+                entry="${raw#server=}"
+                [[ "$entry" == *"|"* ]] && printf '%s\n' "$entry"
+                ;;
+        esac
+    done < "$CONFIG_FILE"
+}
+
+resolve_server_target() {
+    local target="$1"
+    local entry name path
+
+    if [[ -d "$target" ]]; then
+        canonical_path "$target"
+        return 0
+    fi
+
+    while IFS= read -r entry; do
+        name="${entry%%|*}"
+        path="${entry#*|}"
+        [[ "$path" == "~/"* ]] && path="$HOME/${path#~/}"
+        if [[ "$name" == "$target" && -d "$path" ]]; then
+            canonical_path "$path"
+            return 0
+        fi
+    done < <(configured_servers)
+
+    return 1
+}
+
+list_servers() {
+    local entry name path type state active_dir=""
+    active_dir="$(read_active_dir 2>/dev/null || true)"
+    printf '%-14s %-12s %-8s %s\n' "NAME" "TYPE" "STATE" "DIRECTORY"
+    while IFS= read -r entry; do
+        name="${entry%%|*}"
+        path="${entry#*|}"
+        [[ "$path" == "~/"* ]] && path="$HOME/${path#~/}"
+        type="invalid"
+        state="stopped"
+        [[ -d "$path" ]] && type="$(detect_server_type "$path" 2>/dev/null || printf 'unknown')"
+        [[ -n "$active_dir" && -d "$path" && "$(canonical_path "$path")" == "$(canonical_path "$active_dir")" ]] && state="active"
+        printf '%-14s %-12s %-8s %s\n' "$name" "$type" "$state" "$path"
+    done < <(configured_servers)
+}
+
+has_allowlist() {
+    [[ -n "$(configured_allowed_dirs)" ]]
+}
+
+is_allowed_dir() {
+    local server_dir="$1"
+    local allowed
+
+    if ! has_allowlist; then
+        return 0
+    fi
+
+    while IFS= read -r allowed; do
+        [[ -z "$allowed" ]] && continue
+        [[ "$allowed" == "~/"* ]] && allowed="$HOME/${allowed#~/}"
+        if [[ -d "$allowed" && "$(canonical_path "$allowed")" == "$server_dir" ]]; then
+            return 0
+        fi
+    done < <(configured_allowed_dirs)
+
+    return 1
+}
+
+require_server_dir() {
+    local server_dir
+
+    if ! server_dir="$(find_server_dir)"; then
+        server_dir="$(read_active_dir 2>/dev/null || true)"
+        [[ -n "$server_dir" && -d "$server_dir" ]] || die "Specify a configured target, e.g. 'server start coa-g1', or run inside a server directory."
+        server_dir="$(canonical_path "$server_dir")"
+    fi
+
+    if ! is_allowed_dir "$server_dir"; then
+        die "$server_dir is not in the configured allowlist. Add allowed_dir=$server_dir to $CONFIG_FILE."
+    fi
+
+    printf '%s\n' "$server_dir"
+}
+
+compose() {
+    [[ "$SERVER_TYPE" != retained ]] || die "Compose operations are forbidden for retained profiles."
+    if [[ "$SERVER_TYPE" == coa ]]; then
+        docker compose --env-file .env -f compose.yaml "$@"
+    else
+        docker compose "$@"
+    fi
+}
+
+guard_retained_containers() {
+    local index actual
+    local ids=("$DATABASE_SERVICE" "$AUTH_SERVICE" "$WORLD_SERVICE")
+    local names=("$DATABASE_NAME" "$AUTH_NAME" "$WORLD_NAME")
+    for index in 0 1 2; do
+        actual="$(docker inspect --format '{{.Id}}|{{.Name}}' "${ids[$index]}")" || die "Retained container is missing; no replacement will be created."
+        [[ "$actual" == "${ids[$index]}|/${names[$index]}" ]] || die "Retained container identity/name changed; refusing operation."
+    done
+}
+
+container_running() {
+    [[ "$(docker inspect --format '{{.State.Running}}' "$1")" == true ]]
+}
+
+wait_retained_g1_auth_ready() {
+    local deadline=$((SECONDS + 120))
+    have timeout || die "G1 login readiness requires the timeout command."
+    while ((SECONDS < deadline)); do
+        container_running "$DATABASE_SERVICE" || die "G1 database stopped while waiting for login readiness."
+        container_running "$AUTH_SERVICE" || die "G1 login service exited before readiness. Check 'server logs'."
+        if timeout 3 docker exec "$AUTH_SERVICE" /usr/bin/python3 -c \
+            'import socket; connection = socket.create_connection(("127.0.0.1", 3724), timeout=1); connection.close()' \
+            >/dev/null 2>&1; then
+            return 0
+        fi
+        sleep 1
+    done
+    die "G1 login service did not become ready within 120 seconds; world startup was not requested."
+}
+
+start_retained_stack() {
+    local server_dir="$1" attempt health
+    guard_retained_containers
+    if ! container_running "$DATABASE_SERVICE"; then
+        docker start "$DATABASE_SERVICE"
+    fi
+    for ((attempt=0; attempt<30; attempt++)); do
+        container_running "$DATABASE_SERVICE" || die "Retained database stopped during startup; login/world services were not started."
+        health="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' "$DATABASE_SERVICE")"
+        case "$health" in
+            healthy) break ;;
+            starting) [[ "$attempt" -eq 29 ]] || sleep 2 ;;
+            *) die "Retained database health is '$health'; a healthy database healthcheck is required." ;;
+        esac
+    done
+    [[ "$health" == healthy ]] || die "Retained database did not become healthy within 60 seconds."
+    if ! container_running "$AUTH_SERVICE"; then
+        docker start "$AUTH_SERVICE"
+    fi
+    if [[ "$(server_label "$server_dir")" == coa-g1 ]]; then
+        wait_retained_g1_auth_ready
+    fi
+    if ! container_running "$WORLD_SERVICE"; then
+        docker start "$WORLD_SERVICE"
+    fi
+    container_running "$AUTH_SERVICE" && container_running "$WORLD_SERVICE" || die "Retained login/world startup failed. Check 'server logs'."
+    info "Existing containers started. World initialization and bot login can take a few minutes."
+}
+
+stop_retained_stack() {
+    guard_retained_containers
+    if container_running "$WORLD_SERVICE"; then
+        info "Saving characters and stopping the worldserver (up to 60 seconds)."
+        docker stop --time 60 "$WORLD_SERVICE"
+        [[ "$(docker inspect --format '{{.State.ExitCode}}' "$WORLD_SERVICE")" == 0 ]] || die "Worldserver did not exit cleanly; login/database remain running for review."
+    fi
+    if container_running "$AUTH_SERVICE"; then
+        docker stop --time 60 "$AUTH_SERVICE"
+    fi
+    if container_running "$DATABASE_SERVICE"; then
+        docker stop --time 60 "$DATABASE_SERVICE"
+    fi
+}
+
+server_label() {
+    local server_dir="$1"
+    local entry
+
+    while IFS= read -r entry; do
+        if [[ "${entry#*|}" == "$server_dir" ]]; then
+            printf '%s' "${entry%%|*}"
+            return
+        fi
+    done < <(configured_servers)
+
+    case "$server_dir" in
+        "$HOME/wow-server-playerbots-hybrid")
+            printf 'production'
+            ;;
+        "$HOME/wow-server-playerbots-hybrid-dev")
+            printf 'development'
+            ;;
+        *)
+            basename "$server_dir"
+            ;;
+    esac
+}
+
+write_active_marker() {
+    local server_dir="$1"
+    local label
+    label="$(server_label "$server_dir")"
+
+    {
+        printf 'label=%s\n' "$label"
+        printf 'dir=%s\n' "$server_dir"
+        printf 'type=%s\n' "$SERVER_TYPE"
+        printf 'updated=%s\n' "$(date -Is)"
+    } > "$ACTIVE_MARKER"
+}
+
+read_active_dir() {
+    [[ -f "$ACTIVE_MARKER" ]] || return 1
+
+    local dir=""
+    # shellcheck disable=SC1090
+    source "$ACTIVE_MARKER"
+    [[ -n "$dir" ]] || return 1
+    printf '%s\n' "$dir"
+}
+
+show_active_marker() {
+    if [[ ! -f "$ACTIVE_MARKER" ]]; then
+        info "Active marker: unknown (start a server with 'server start' to set this)"
+        return 0
+    fi
+
+    local label="unknown"
+    local dir="unknown"
+    local type="unknown"
+    local updated="unknown"
+
+    # shellcheck disable=SC1090
+    source "$ACTIVE_MARKER"
+    info "Active marker: $label"
+    info "Server type:   $type"
+    info "Active dir:    $dir"
+    info "Updated:       $updated"
+}
+
+assert_safe_to_stop() {
+    local server_dir="$1"
+    local active_dir
+
+    if [[ "$FORCE" -eq 1 ]]; then
+        return 0
+    fi
+
+    if ! active_dir="$(read_active_dir)"; then
+        die "No active marker found. Re-run with --force if you still want to stop containers for this directory."
+    fi
+
+    active_dir="$(canonical_path "$active_dir")"
+    if [[ "$active_dir" != "$server_dir" ]]; then
+        die "Active server is $active_dir, but current server is $server_dir. cd there or use --force."
+    fi
+}
+
+assert_safe_to_start() {
+    local server_dir="$1"
+    local active_dir
+
+    active_dir="$(read_active_dir 2>/dev/null || true)"
+    [[ -z "$active_dir" ]] && return 0
+    [[ -d "$active_dir" ]] || die "Active server directory no longer exists: $active_dir"
+    active_dir="$(canonical_path "$active_dir")"
+    [[ "$active_dir" == "$server_dir" ]] || die "Active server is $active_dir. Use 'server switch NAME' to change stacks safely."
+}
+
+detect_ips() {
+    local ip
+
+    if have hostname; then
+        hostname -I 2>/dev/null | tr ' ' '\n' | awk 'NF && $1 !~ /^127\./ && $1 !~ /^::1$/ {print $1}'
+    fi
+
+    if have ip; then
+        ip -4 route get 1.1.1.1 2>/dev/null | awk '{for (i=1; i<=NF; i++) if ($i=="src") print $(i+1)}'
+    fi
+}
+
+primary_ip() {
+    detect_ips | awk '!seen[$0]++ {print; exit}'
+}
+
+show_ip() {
+    local printed=0
+
+    if [[ "$SERVER_TYPE" == retained ]]; then
+        info "Configured client endpoint: set realmlist $REALM_ADDRESS:$AUTH_PORT"
+        return 0
+    elif [[ "$SERVER_TYPE" == coa ]]; then
+        info "Configured COA client endpoint: set realmlist $(env_file_value .env COA_REALM_ADDRESS 127.0.0.1):$AUTH_PORT"
+        return 0
+    fi
+
+    info "Likely realmlist IP address(es):"
+    while IFS= read -r ip; do
+        [[ -z "$ip" ]] && continue
+        printf '  %s\n' "$ip"
+        printed=1
+    done < <(detect_ips | awk '!seen[$0]++')
+
+    if [[ "$printed" -eq 0 ]]; then
+        warn "No non-loopback IP address detected."
+        return 1
+    fi
+
+    info
+    info "Client realmlist example:"
+    info "  set realmlist $(primary_ip)"
+}
+
+show_container_table() {
+    if [[ "$SERVER_TYPE" == retained ]]; then
+        guard_retained_containers
+        docker inspect --format '{{.Name}}: {{.State.Status}} (exit {{.State.ExitCode}})' "$DATABASE_SERVICE" "$AUTH_SERVICE" "$WORLD_SERVICE"
+    else
+        compose ps
+    fi
+}
+
+show_status() {
+    local server_dir="$1"
+
+    info "Current directory: $(server_label "$server_dir") ($server_dir)"
+    info "Server type:       $SERVER_TYPE"
+    show_active_marker
+    info
+    show_ip || true
+    info
+    show_container_table
+}
+
+stop_current_stack() {
+    local server_dir="$1"
+
+    assert_safe_to_stop "$server_dir"
+    info "Stopping $SERVER_TYPE Docker stack in $server_dir"
+    if [[ "$SERVER_TYPE" == retained ]]; then
+        stop_retained_stack
+    else
+        compose down --remove-orphans
+    fi
+    rm -f "$ACTIVE_MARKER"
+}
+
+show_config() {
+    info "Version:     $VERSION"
+    info "Config file: $CONFIG_FILE"
+    info "Marker file: $ACTIVE_MARKER"
+    info
+
+    if has_allowlist; then
+        info "Allowed directories:"
+        configured_allowed_dirs | sed 's/^/  /'
+    else
+        info "Allowed directories: none configured (any detected supported server directory is allowed)"
+    fi
+
+    info
+    info "Configured servers:"
+    if [[ -n "$(configured_servers)" ]]; then
+        configured_servers | sed 's/|/ -> /' | sed 's/^/  /'
+    else
+        info "  none (add server=NAME|ABSOLUTE_PATH entries)"
+    fi
+}
+
+check_port() {
+    local port="$1"
+    local label="$2"
+
+    if have ss; then
+        if ss -ltn "( sport = :$port )" 2>/dev/null | grep -q ":$port"; then
+            info "OK: $label port $port is listening"
+        else
+            warn "$label port $port does not appear to be listening"
+        fi
+    elif have netstat; then
+        if netstat -ltn 2>/dev/null | grep -q ":$port "; then
+            info "OK: $label port $port is listening"
+        else
+            warn "$label port $port does not appear to be listening"
+        fi
+    else
+        warn "Cannot check $label port $port because neither ss nor netstat is installed"
+    fi
+}
+
+check_docker_service() {
+    if ! have docker; then
+        die "Docker is not installed or not on PATH."
+    fi
+
+    if ! docker info >/dev/null 2>&1; then
+        die "Docker is installed but not responding. Start Docker and try again."
+    fi
+
+    info "OK: Docker is available"
+}
+
+service_status() {
+    local service="$1"
+    compose ps "$service" 2>/dev/null || true
+}
+
+diagnose() {
+    local server_dir="$1"
+
+    info "Diagnostics for $(server_label "$server_dir")"
+    info "Server dir: $server_dir"
+    info
+
+    if [[ "$SERVER_TYPE" == retained ]]; then
+        check_docker_service
+        show_container_table
+        show_ip
+        check_port "$AUTH_PORT" login
+        check_port "$WORLD_PORT" world
+        docker logs --tail=40 "$AUTH_SERVICE"
+        docker logs --tail=40 "$WORLD_SERVICE"
+        return
+    fi
+
+    case "$SERVER_TYPE" in
+        azerothcore)
+            [[ -f "$server_dir/docker-compose.yml" ]] && info "OK: docker-compose.yml found" || warn "docker-compose.yml missing"
+            [[ -x "$server_dir/acore.sh" ]] && info "OK: acore.sh found and executable" || warn "acore.sh missing or not executable"
+            ;;
+        coa)
+            [[ -f "$server_dir/compose.yaml" ]] && info "OK: compose.yaml found" || warn "compose.yaml missing"
+            [[ -f "$server_dir/.env" ]] && info "OK: COA .env found" || warn "COA .env missing"
+            [[ -f "$server_dir/state/upstream-commit" ]] && info "OK: pinned upstream revision found" || warn "Pinned upstream revision missing"
+            ;;
+        legioncore)
+            [[ -f "$server_dir/compose.yaml" ]] && info "OK: compose.yaml found" || warn "compose.yaml missing"
+            [[ -f "$server_dir/.env" ]] && info "OK: Legion .env found" || warn "Legion .env missing"
+            ;;
+    esac
+
+    check_docker_service
+
+    info
+    info "Compose services:"
+    service_status "$DATABASE_SERVICE"
+    service_status "$AUTH_SERVICE"
+    service_status "$WORLD_SERVICE"
+
+    info
+    show_ip || true
+
+    info
+    check_port "$AUTH_PORT" "$AUTH_SERVICE"
+    check_port "$WORLD_PORT" "$WORLD_SERVICE"
+    check_port "$SOAP_PORT" "$([[ "$SERVER_TYPE" == "legioncore" ]] && printf 'REST login' || printf 'SOAP')"
+
+    info
+    info "Recent $AUTH_SERVICE logs:"
+    compose logs --tail=40 "$AUTH_SERVICE" 2>/dev/null || warn "Could not read authserver logs"
+
+    info
+    info "Recent worldserver logs:"
+    compose logs --tail=40 "$WORLD_SERVICE" 2>/dev/null || warn "Could not read worldserver logs"
+}
+
+ensure_g1_wsl_lifetime() {
+    local server_dir="$1"
+    if [[ "$SERVER_TYPE" == retained && "$(server_label "$server_dir")" == coa-g1 ]] &&
+       grep -qi microsoft /proc/sys/kernel/osrelease; then
+        [[ -f "$HOME/bin/coa-g1-wsl-keepalive" && ! -L "$HOME/bin/coa-g1-wsl-keepalive" ]] || die "G1 WSL lifetime helper is not installed."
+        python3 "$HOME/bin/coa-g1-wsl-keepalive" --ensure "$WORLD_SERVICE" || die "G1 started, but WSL lifetime protection failed. Keep this WSL session open and review the helper before closing it."
+    fi
+}
+
+start_stack() {
+    local server_dir="$1"
+    assert_safe_to_start "$server_dir"
+    check_docker_service
+    info "Starting $SERVER_TYPE server stack in $server_dir"
+    if [[ "$SERVER_TYPE" == retained ]]; then
+        start_retained_stack "$server_dir"
+    else
+        compose up -d "${START_SERVICES[@]}"
+    fi
+    write_active_marker "$server_dir"
+    ensure_g1_wsl_lifetime "$server_dir"
+    show_status "$server_dir"
+}
+
+switch_stack() {
+    local target="$1"
+    local target_dir active_dir=""
+
+    target_dir="$(resolve_server_target "$target")" || die "Unknown server target '$target'. Add server=$target|ABSOLUTE_PATH to $CONFIG_FILE."
+    is_allowed_dir "$target_dir" || die "$target_dir is not in the configured allowlist."
+    check_docker_service
+    configure_server_type "$target_dir"
+    [[ "$SERVER_TYPE" != retained ]] || guard_retained_containers
+
+    active_dir="$(read_active_dir 2>/dev/null || true)"
+    if [[ -n "$active_dir" ]]; then
+        active_dir="$(canonical_path "$active_dir")"
+        if [[ "$active_dir" != "$target_dir" ]]; then
+            [[ -d "$active_dir" ]] || die "Active server directory no longer exists: $active_dir"
+            configure_server_type "$active_dir"
+            info "Stopping active $SERVER_TYPE stack in $active_dir"
+            (cd "$active_dir" && stop_current_stack "$active_dir")
+        fi
+    fi
+
+    cd "$target_dir"
+    configure_server_type "$target_dir"
+    start_stack "$target_dir"
+}
+
+parse_args() {
+    COMMAND=""
+    TARGET=""
+
+    while [[ "$#" -gt 0 ]]; do
+        case "$1" in
+            --force|-f)
+                FORCE=1
+                shift
+                ;;
+            --help|-h)
+                COMMAND="help"
+                shift
+                ;;
+            --version)
+                COMMAND="version"
+                shift
+                ;;
+            *)
+                COMMAND="$1"
+                shift
+                [[ "$#" -gt 0 ]] && TARGET="$1" && shift
+                [[ "$#" -gt 0 ]] && die "Unexpected extra argument: $1"
+                ;;
+        esac
+    done
+
+    COMMAND="${COMMAND:-help}"
+}
+
+main() {
+    parse_args "$@"
+
+    if [[ -n "$TARGET" ]]; then
+        case "$COMMAND" in
+            switch|start|stop|restart|status|logs|diagnose|diagnostics|ip) ;;
+            *) die "Command '$COMMAND' does not accept a target." ;;
+        esac
+    fi
+
+    case "$COMMAND" in
+        help)
+            usage
+            ;;
+        version)
+            info "$VERSION"
+            ;;
+        config)
+            show_config
+            ;;
+        list)
+            list_servers
+            ;;
+        switch)
+            [[ -n "$TARGET" ]] || die "Usage: server switch NAME_OR_PATH"
+            switch_stack "$TARGET"
+            ;;
+        ip|start|stop|restart|status|logs|diagnose|diagnostics)
+            local server_dir
+            if [[ -n "$TARGET" ]]; then
+                server_dir="$(resolve_server_target "$TARGET")" || die "Unknown server target '$TARGET'."
+                is_allowed_dir "$server_dir" || die "$server_dir is not in the configured allowlist."
+            else
+                server_dir="$(require_server_dir)"
+            fi
+            cd "$server_dir"
+            configure_server_type "$server_dir"
+
+            case "$COMMAND" in
+                ip)
+                    show_ip
+                    ;;
+                start)
+                    start_stack "$server_dir"
+                    ;;
+                stop)
+                    check_docker_service
+                    stop_current_stack "$server_dir"
+                    ;;
+                restart)
+                    check_docker_service
+                    stop_current_stack "$server_dir"
+                    start_stack "$server_dir"
+                    ;;
+                status)
+                    check_docker_service
+                    show_status "$server_dir"
+                    ;;
+                logs)
+                    check_docker_service
+                    if [[ "$SERVER_TYPE" == retained ]]; then
+                        guard_retained_containers
+                        docker logs --tail=40 "$AUTH_SERVICE"
+                        docker logs -f --tail=150 "$WORLD_SERVICE"
+                    else
+                        compose logs -f --tail=150 "$WORLD_SERVICE" "$AUTH_SERVICE"
+                    fi
+                    ;;
+                diagnose|diagnostics)
+                    diagnose "$server_dir"
+                    ;;
+            esac
+            ;;
+        *)
+            usage >&2
+            die "Unknown command: $COMMAND"
+            ;;
+    esac
+}
+
+main "$@"

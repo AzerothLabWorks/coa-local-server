@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "scope": "Sanitized reference-realm deployment and configuration evidence; publication did not rebuild or repeat deployment checks",
+  "upstream_revision": "e49fef4279e96d0de5ea087411461df7e432da7b",
+  "local_source_revision": "f5e31d87ccb829d645e8817ddb1ff74e859d8934",
+  "binary_sha256": {
+    "authserver": "ffc3bdde1f57a6c503c4c8ead5de2f6d2dd0038a3f78affe30e14f52ef9bf4b2",
+    "worldserver": "c3de401bd8b996008582d4589dadde020c4a30a24d6a19f5e59204134425abf2",
+    "dbimport": "ca4e36ff4fa914f38aadd8076c23d49666f2e3b6fcf984cf6390f07f10546512"
+  },
+  "upstream_commit_counts": {
+    "dec11": 181,
+    "dec17": 133
+  },
+  "previous_update": {
+    "upstream_revision": "ac45af898ec52dfd626dccd35b1002f2eb35c221",
+    "local_source_revision": "a312945dd438a85d28bb77619c86ca54ba1fec20",
+    "deployed_local_date": "2026-12-13",
+    "applied_migrations": 207
+  },
+  "deployed_utc": "2026-12-18T06:04:07.487365+00:00",
+  "qualification": {
+    "all15_required_categories": true,
+    "source_and_build_frozen": true,
+    "source_checks": 105,
+    "focused_harness_checks": 78,
+    "focused_native_scenarios": 304,
+    "focused_native_assertions": 4560,
+    "population1500_and_auth_protocol_qualified": true,
+    "fresh_all4_backup_and_external_copy_passed": true,
+    "actual_fresh_lossless_restore_tables": 667,
+    "actual_float_tables": 142,
+    "all_data_counts_CRC_and_IEEE_exact": true,
+    "typed_constraints_allocators_exact": true,
+    "raw_DDL_byte_equality_claimed": false,
+    "finite_redundant_charset_display_exceptions": 18,
+    "metadata_repair_FILE_cases": 2537,
+    "applied_migrations": 188,
+    "all4_repeat_import_zero_change": true,
+    "native1500_stable_seconds": 120,
+    "native_realm0_and_listeners_stable_seconds": 10,
+    "strong_new_fatal_SQL_assert_log_signatures": 0
+  },
+  "preserved_reference": {
+    "bots": 1500,
+    "characters_per_realm": 20,
+    "characters_per_account": 128,
+    "profession_skill_gain": 4,
+    "profession_cast_cap_ms": 2000,
+    "faster_casts_preserved": true,
+    "client_or_addon_changes": "none",
+    "prior_local_customizations_preserved": true
+  },
+  "timezone_override": {
+    "applied_date": "2026-12-18",
+    "world_auth_tz": "America/Phoenix",
+    "database_system_timezone": "UTC",
+    "standard_daytime": "06:00 through 17:59 MST",
+    "loaded_binary_hashes_retained": true,
+    "migration_ledgers_unchanged": true,
+    "bot_identities_and_player_progress_preserved_before_login": true,
+    "fresh_final_save_backup_integrity_checked": true,
+    "fresh_backup_restore_drill": "not performed for timezone-only restart; same schema and binaries",
+    "bots_online": 1500,
+    "normal_realm_readiness_passed": true,
+    "player_daylight_acceptance": "Confirmed afternoon daylight after login in Revantusk Village"
+  },
+  "limits": [
+    "Scoped SHORT22 mechanical checks retain incomplete and review reports; some families unconfirmed or unscreened.",
+    "13 optional Azzar migrations deferred pending feature/module/client/terrain qualification. Greench natural availability remains disabled.",
+    "Client proof freshly hashed 13 critical files and 3 MPQs; remaining providers were checked by previously audited identities and metadata continuity.",
+    "Existing nonfatal data/loader warnings and new weekly-quest autorepair and loot-reference messages remain recorded; no new strong fatal SQL/assert signatures.",
+    "The player reported gameplay looking good and accepted daylight. Full new dungeon, class, weather and rendered-client coverage remains separate.",
+    "Fresh installer qualification remains pending."
+  ]
+}

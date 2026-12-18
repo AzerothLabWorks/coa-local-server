@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "publication_date": "2026-12-18",
+  "scope": "Public source reconstruction and repository checks; no live services, database or client modified",
+  "core_reconstruction": {
+    "public_pin_fetched": true,
+    "base": "e49fef4279e96d0de5ea087411461df7e432da7b",
+    "result_tree": "d044a905f0d649253a7815ba9bbbeb397046ca9d",
+    "matches_qualified_source": true
+  },
+  "playerbots_reconstruction": {
+    "public_pin_fetched": true,
+    "base": "619a06fc795a7220fd5c27d5a5aa4a2fbe383b72",
+    "result_tree": "bb1b7a6b5661fe6ea9eb1cde2f1a8c9c92746b09",
+    "verified_files": 1559,
+    "content_or_mode_mismatches": 0,
+    "extra_files": 0
+  },
+  "reference_settings": {
+    "assignments_compared": 117,
+    "differences": 0,
+    "effective_game_service_timezone": "America/Phoenix",
+    "database_timezone": "UTC"
+  },
+  "public_payload_review": {
+    "core_delta_binary_assets_or_databases": false,
+    "actual_credentials_or_live_player_data_found": false,
+    "private_operational_records_published": false,
+    "gathering_manifest_private_checkout_path_removed": true,
+    "independent_core_patch_review": "passed"
+  },
+  "repository_checks": {
+    "command": "bash tests/run.sh",
+    "tests": 238,
+    "passed": 236,
+    "skipped": 2,
+    "skip_reason": "Optional external WeakAuras fixture inputs unavailable",
+    "status": "passed",
+    "installer_help": "passed"
+  },
+  "fresh_install": "not qualified",
+  "rendered_gameplay": "previous player acceptance recorded; publication did not exercise gameplay",
+  "gathering_companion_checks": {
+    "assertions": 78,
+    "status": "passed",
+    "scope": "Lua 5.1 fixture; native client rendering and sound are separate"
+  }
+}

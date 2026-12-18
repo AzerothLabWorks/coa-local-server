@@ -53,7 +53,7 @@ uses `COA_LFG_STATUS` version 1. Those server components are included in both th
 
 The maintained reference now uses **CoAGatheringAlerts 1.1.0**, which negotiates version 2 for trees and falls
 back to version 1 on older servers. Its three source files are included in the
-[November 28 snapshot](../snapshots/g1-20261128/mod-local-profession-tools/client/CoAGatheringAlerts).
+[December 17 companion](../snapshots/g1-20261217/companion-gathering/addon/CoAGatheringAlerts).
 The separate addons repository's older release was not updated by this publication. To use trees, pair the
 new addon with the matching server component, fully close the game, back up the existing addon folder, and
 replace only its three files. Preserve SavedVariables and other addons. Follow the

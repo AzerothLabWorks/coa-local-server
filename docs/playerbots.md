@@ -8,7 +8,7 @@ The bot engine comes from **mod-playerbots**, and the CoA class AI and authored 
 on **Zyth's CoA Bots** work. This release reuses that foundation and adds the local integration and reliability
 repairs described below. It does not claim that AzerothLabWorks created every class rotation from scratch.
 See [attribution](../THIRD_PARTY_NOTICES.md), the current
-[preservation snapshot](../snapshots/g1-20261128/README.md), and the unchanged
+[preservation snapshot](../snapshots/g1-20261217/README.md), and the unchanged
 [installer manifest](../releases/g1-20261118/manifest.json).
 
 CoA classes use a shared CoA AI context. Their native specialization selects tank, healer, melee or ranged
@@ -37,7 +37,7 @@ class/role coverage, geography and active gameplay all affect resource use and r
 The expansion added bots without deleting or reinitializing existing bot characters. The checked online
 population had 71–72 bots per CoA class, approximately balanced races, and a wider spread of levels. These
 are observed counts, not a promise of exact balance as bots progress and the selected online roster changes.
-All 1,500 were confirmed online again after the November 28 deployment.
+All 1,500 were confirmed online again after the December 17 refresh and December 18 timezone correction.
 
 The reference configuration uses:
 
@@ -52,13 +52,14 @@ AiPlayerbot.RandomBotMaxLevelChance = 0
 Retain `AiPlayerbot.RandomBotCustomClassesOnly = 1`, levels 1–80, `AiPlayerbot.LevelBrackets.Enabled = 0`
 and `AiPlayerbot.DeleteRandomBotAccounts = 0`. The chance settings remove the configured bias toward the
 minimum or maximum level during eligible randomization; they do not redistribute every existing character.
-The [reference settings](../snapshots/g1-20261128/reference-settings.json) capture the other protected values.
+The [reference settings](../snapshots/g1-20261217/reference-settings.json) capture the other protected values.
 Merge deliberate settings into the current configuration; do not replace live files or reseed existing bots.
 
-The underlying Playerbots source patch remains unchanged from the November 18 package, based on public
-revision `619a06fc795a7220fd5c27d5a5aa4a2fbe383b72`. The later population change is preserved separately from
-that immutable installer, whose original recipe still uses 1,000 bots. Hardware capacity and gameplay latency
-must be measured on each installation before increasing population.
+The cumulative Playerbots patch uses public revision `619a06fc795a7220fd5c27d5a5aa4a2fbe383b72`.
+The December 11 refresh adapts one module source file to the upstream database lifecycle API. All 1,559
+retained module files and modes were verified for the December 17 preservation snapshot. The reference
+population is separate from the immutable November installer, whose original recipe uses 1,000 bots.
+Measure hardware capacity and gameplay latency on each installation before increasing population.
 
 ## Mount matching and flight
 

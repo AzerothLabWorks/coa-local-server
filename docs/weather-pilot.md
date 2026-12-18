@@ -8,7 +8,7 @@ Player follow-up on December 4: a sandstorm occurred while playing in Tanaris, a
 its immersive appearance. This accepts the observed Tanaris visuals only; no audio or performance
 measurements, complete cycle inspection or other-zone acceptance were reported. Stranglethorn rain and
 Winterspring snow have not yet been observed. The earlier report of roughly forty minutes in Stranglethorn
-without a heavy storm remains open; the December refresh did not diagnose or change its cadence.
+without a heavy storm remains open; the subsequent December refreshes retained the pilot and did not diagnose or change its cadence.
 
 ## Intended experience
 
@@ -38,7 +38,7 @@ pilot, not a reproduction of the Forever renderer.
 
 ## Source and activation boundary
 
-For complete source recovery, use the [December 3 cumulative snapshot](../snapshots/g1-20261203/README.md).
+For complete source recovery, use the [December 17 cumulative snapshot](../snapshots/g1-20261217/README.md).
 It preserves this pilot and subsequent local work through the upstream refresh, reconstructible from public pins. The
 incremental patch below remains a historical feature delta and must not be applied again over that snapshot.
 
@@ -169,7 +169,7 @@ weather settings and current progression. No database restoration or graphics-pa
 Keep the helper, core/map integration, default-off configuration, regression harness and native scenarios together. Reconcile
 future changes to Weather/Map methods, script hooks, packet formats and native grade thresholds rather than
 blindly reapplying a stale patch. Rerun the focused harness, native scenarios and full build after integration.
-Preserve G1's opted-in `CoA.WeatherPilot.Enable = 1` setting through future updates; a fresh installation
+Preserve G1's opted-in `CoA.WeatherPilot.Enable = 1` setting and the [Phoenix game clock](server-time.md) through future updates; a fresh installation
 still defaults to `0`. Do not silently enable the pilot for other installations merely because its patch is present.
 Keep the accepted fog/water and wardrobe repairs, 1,500 bots, twenty-character selection, profession settings,
 ground-target casting and other current local improvements. No changes to these are part of this pilot.

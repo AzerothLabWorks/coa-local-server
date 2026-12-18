@@ -3,9 +3,24 @@
 Follow the user's authorized scope and the update process in `docs/g1-updates.md`.
 Repository documentation/tooling work does not require changing a running realm or client.
 
+## G1 deployment requires a credit check
+
+For rebuilt G1 deployments, follow the credit checkpoint in `docs/g1-updates.md`.
+After the isolated candidate is qualified and before live shutdown, migration, routing change or restart for
+cutover, obtain the user's fresh, explicit confirmation that they checked their available credits/usage and
+want to proceed with this deployment. Standing maintenance authorization, a scheduled window, a logout confirmation,
+or an earlier credit reset does not satisfy this checkpoint.
+
+Keep the working G1 runtime available during isolated preparation. Present the remaining cutover work and
+allow for backup, migrations, full bot startup, realm heartbeat/cache delays, verification and recovery.
+If confirmation or sufficient reserve is uncertain, save the candidate and evidence and wait with G1 playable.
+Do not invent a minimum credit percentage or guarantee uninterrupted execution. Do not start a disruptive
+step expecting a later credit reset to finish it. This rule also applies to scheduled G1 rebuilds. A separately authorized configuration-only restart
+using the existing binaries and database schema follows the maintenance authorization and backup requirements.
+
 ## Preserve the current G1 snapshot
 
-Read `snapshots/g1-20261203/README.md` and `reference-settings.json` when preparing an update or recovery.
+Read `snapshots/g1-20261217/README.md` and `reference-settings.json` when preparing an update or recovery.
 The reference realm now uses 1,500 bots, additive bot population preservation, twenty active character slots,
 spell-name/ID ground-target casting including eligible temporary attack summons, original Blood Elf/Draenei
 starts, the opted-in three-zone weather pilot,
@@ -15,6 +30,10 @@ Keep the gathering module and its version 2 tree protocol/addon together. Preser
 appearance compatibility recipe alongside the wardrobe repair. Never replay historical SQL blindly or reset
 bot/character data. The snapshot is a source-preservation bundle, not a qualified fresh installer release.
 Keep the December source/test-tool repairs and reviewed supplemental SQL with the cumulative source.
+Preserve current and legacy potion eligibility, the Witch Hunter Stake data guard, bank-vanity summon learning,
+Chronomancer Slipstream manual placement, shared taught-ability ownership cleanup, optional Bazaar SQL guards
+and retained Worldforged pickup identities. The companion gathering directory contains the tested addon and
+support files used by the source harness; use the matching companion with the module and preserve its integrity.
 Those SQL files are not a reusable live migration plan: qualify their identities, checksums, prerequisites
 and data preservation against the actual current database before applying anything. Preserve raw failed,
 unavailable and incomplete test reports; a corrected fixture or unavailable control is not an original pass.
@@ -38,6 +57,14 @@ The reference G1 realm uses `CharactersPerRealm = 20`, `CharactersPerAccount = 1
   not a rebuilt historical release or a client patch. Carry it into a newly qualified recipe when applicable.
 - Keep automated server/Lua evidence separate from manual client acceptance. Character eleven creation,
   scrolling/selection beyond ten and the twentieth-slot boundary remain explicit client checks.
+
+## Preserve Phoenix server time
+
+Read `docs/server-time.md` when replacing G1 containers or recovering the realm. Preserve
+`TZ=America/Phoenix` in both world and auth services; keep the existing database timezone.
+Resolve current IDs from management routing and the runtime's private timezone override,
+rather than assuming historical deployment IDs are still active. Verify the actual process
+clock, binary identity and normal realm readiness after startup.
 
 ## Preserve the wardrobe model repair
 
