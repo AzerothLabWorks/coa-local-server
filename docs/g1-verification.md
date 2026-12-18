@@ -3,7 +3,60 @@
 Verification describes a particular source release and test scope. A passing source check, a successful
 build, and a completed in-game dungeon are different evidence. None certifies every class or dungeon.
 
-## Latest deployed source preservation: g1-20261203
+## Latest deployed source preservation: g1-20261217
+
+The [December 17 snapshot](../snapshots/g1-20261217/README.md) preserves upstream
+`e49fef4279e96d0de5ea087411461df7e432da7b` and compiled local revision
+`f5e31d87ccb829d645e8817ddb1ff74e859d8934`. The deployed worldserver SHA-256 is
+`c3de401bd8b996008582d4589dadde020c4a30a24d6a19f5e59204134425abf2`.
+The final deployment late on December 17 MST passed all 15 required qualification categories. This snapshot retains
+source and reviewed settings for recovery; a fresh installation from this snapshot needs its own qualification.
+
+| Scope | December 17/18 deployment evidence |
+| --- | --- |
+| Source, build and focused harnesses | 105 source checks and 78 focused harness checks passed; source and binaries were frozen and verified. |
+| Focused native gameplay | 304 selected scenarios and 4,560 assertions; scoped short mechanical models retain incomplete, review and unconfirmed families outside their accepted coverage. |
+| Migration | 188 qualified migrations applied; the repeat import across all four schemas was a no-op. Thirteen optional Azzar migrations remain deferred due to unavailable module/client/terrain prerequisites. |
+| Backup and recovery | The fresh final-save backup and external copy passed; the actual isolated cold restore verified all 667 tables, including 142 floating-point tables, exact row counts, checksums, IEEE values, typed constraints and allocators. Eighteen finite charset-display metadata exceptions are documented; raw DDL byte equality is not claimed. |
+| Startup and preservation | 1,500 bots stable for 120 seconds; normal realm-online flag and both listeners stable; binary identities, configuration, human progress and existing Worldforged claims preserved before login opened. Authentication protocol and population tests passed. |
+| Diagnostics | No new strong fatal SQL/assertion signatures. Nonfatal baseline warnings and new quest autorepair/loot-reference messages are retained in the evidence. |
+| Client compatibility | No new client or addon changes. Fresh hashes of 13 critical files and three MPQs, with prior audited identities plus metadata/provider continuity for the remaining archives; a new full-archive rehash was not performed. |
+
+The original failed, unavailable and incomplete reports, fixture corrections and the final qualification remain
+separate in maintenance evidence. The focused results do not imply all classes, mechanics, terrain or optional
+content were screened. Recovery planning takes current schema compatibility and later player writes into account.
+
+### December 18 clock correction
+
+The game-service container environment was changed to `TZ=America/Phoenix` with the existing binary and database
+schema. The database kept its UTC configuration. The fresh quiescent account/character/Playerbots dump and runtime
+archive were verified and copied to the recovery drive; this separate configuration-only backup received integrity
+checks, without a new cold-restore rehearsal. The reviewed restart retained identical binary and configuration hashes,
+migration ledgers, human progression and bot identities. Both actual game processes reported MST, all 1,500 bots
+were online and the normal login heartbeat completed. The player logged in and confirmed daytime appearance in
+Revantusk Village. This is a direct client observation of the clock correction; full new dungeon and class acceptance
+remains open. See [server time](server-time.md).
+
+## December 11 refresh — deployed December 13
+
+The prior deployed core used upstream `ac45af898ec52dfd626dccd35b1002f2eb35c221` and local revision
+`a312945dd438a85d28bb77619c86ca54ba1fec20`, with worldserver SHA-256
+`69f545b3f5bd706a01610351056ebae4d2bef643d50ed88d2f597fae5e637596`.
+The completed gate recorded passing source/build/unit checks, 46 selected focused harness checks at the preceding
+qualified revision (including a supplementary Clang run), and 248 selected native scenarios/3,774 assertions with
+reviewed evidence reuse. Seven unavailable Worldforged controls and a removed predecessor were kept outside the
+selected passing counts. Potion eligibility and the current Witch Hunter Stake change were checked separately;
+the reviewed class evidence uses a historical Tier 2 foundation and current Witch Hunter Tier 1 coverage.
+
+All 207 migrations qualified and were applied, with a repeat import check. The active realm resumed with 1,500 bots,
+preserved human progression, existing Worldforged claims and client/settings preservation. The post-startup review
+accounted for newly created legitimate bot claims and normal realm heartbeat, without replaying migrations or
+restoring stale data. The user subsequently reported successful gameplay and customizations. This evidence is specific
+to the earlier build and does not replace the December 17 qualification.
+
+<a id="latest-deployed-source-preservation-g1-20261203"></a>
+
+## Historical deployed source preservation: g1-20261203
 
 The [December 3 snapshot](../snapshots/g1-20261203/README.md) records the deployed reference source and
 settings separately from the packaged installer. Its frozen upstream is

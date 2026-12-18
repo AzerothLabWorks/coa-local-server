@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "kind": "source-preservation-snapshot",
+  "snapshot_id": "g1-20261217",
+  "installer_default": false,
+  "core": {
+    "repository": "https://github.com/Conquest-of-AzerothCore/azerothcore-wotlk-coa.git",
+    "base_revision": "e49fef4279e96d0de5ea087411461df7e432da7b",
+    "patch": "core.patch",
+    "expected_tree": "d044a905f0d649253a7815ba9bbbeb397046ca9d",
+    "qualified_local_revision": "f5e31d87ccb829d645e8817ddb1ff74e859d8934"
+  },
+  "playerbots": {
+    "repository": "https://github.com/mod-playerbots/mod-playerbots.git",
+    "base_revision": "619a06fc795a7220fd5c27d5a5aa4a2fbe383b72",
+    "patch": "playerbots.patch",
+    "expected_tree": "bb1b7a6b5661fe6ea9eb1cde2f1a8c9c92746b09",
+    "source_files_verified": 1559
+  },
+  "profession_overlay": {
+    "directory": "mod-local-profession-tools",
+    "already_in_core_patch": true,
+    "purpose": "Readable server module source"
+  },
+  "gathering_companion": {
+    "directory": "companion-gathering",
+    "addon": "companion-gathering/addon/CoAGatheringAlerts",
+    "manifest": "companion-gathering/manifest.json",
+    "included_in_core_tree": false,
+    "harness_environment": "COA_GATHERING_COMPANION_DIR"
+  },
+  "compiled_modules": [
+    "mod-destiny-weaver",
+    "mod-local-profession-tools",
+    "mod-playerbots",
+    "mod-worldforged-pickups"
+  ],
+  "reference_binary_sha256": "c3de401bd8b996008582d4589dadde020c4a30a24d6a19f5e59204134425abf2",
+  "settings": "reference-settings.json",
+  "qualification": {
+    "source_reconstruction": "Exact core and Playerbots trees reconstructed from fetched public pins; all 1559 module files and modes match",
+    "live_runtime": "Deployed healthy; see deployment-evidence.json",
+    "source_stage_checks_passed": 105,
+    "focused_harness_checks": 78,
+    "focused_native_cases": 304,
+    "focused_native_assertions": 4560,
+    "fresh_install": "not qualified; g1-20261118 remains the packaged installer",
+    "gameplay": "Daylight player accepted after December 18 configuration correction; broader new content testing remains pending"
+  },
+  "client_compatibility": [
+    "../../client-patches/coa-wardrobe/manifest.json",
+    "../../client-patches/coa-venomancer/manifest.json"
+  ],
+  "database_boundary": "Historical SQL source differences; qualify any migration plan on the current database. No account data included.",
+  "publication_checks": "publication-checks.json",
+  "management_preservation": {
+    "directory": "management",
+    "included_in_core_tree": false,
+    "automatic_install": false,
+    "scope": "Identical management recovery sources and templates from December 3; actual installation binding and routing remain private."
+  },
+  "deployment_evidence": "deployment-evidence.json",
+  "files": {
+    "companion-gathering/addon/CoAGatheringAlerts/CoAGatheringAlerts.lua": {
+      "sha256": "5f739d8d521772ef14dcd49145059748d6e874415f0f511d8ff053d6c1f3cff3",
+      "bytes": 9143
+    },
+    "companion-gathering/addon/CoAGatheringAlerts/CoAGatheringAlerts.toc": {
+      "sha256": "dd7494c61f899a18116cc8f56768ee536a73260d554abfb116c7e4d165c3c1d9",
+      "bytes": 268
+    },
+    "companion-gathering/addon/CoAGatheringAlerts/Core.lua": {
+      "sha256": "189b1c9ec07586dc359a555aa9b733297568472c46dfe781b11b22b54e003d73",
+      "bytes": 4126
+    },
+    "companion-gathering/docs/gathering-alerts.md": {
+      "sha256": "67627eb43d3cc7425ac2ab5e14775d07936a5e5fdd14098d036370a1e677ad06",
+      "bytes": 1440
+    },
+    "companion-gathering/manifest.json": {
+      "sha256": "1ef034e1bf5dc1ab8f5c5f57891aca84e9948f73dd2a8982eff662861c4c41ec",
+      "bytes": 1653
+    },
+    "companion-gathering/tests/cases.lua": {
+      "sha256": "f61f1905f799fd3bd9498861ab51b4d50d2f26c24164281785fedd94c83d7df2",
+      "bytes": 12027
+    },
+    "core.patch": {
+      "sha256": "287ac556d4b420d072d96d4bbdbdb5cebe7f81b8c100f7891735726b7f811f6b",
+      "bytes": 3716387
+    },
+    "deployment-evidence.json": {
+      "sha256": "962ff259ef9b753397b422916244c6a44780bf9350378b408eea6fc7b27b0406",
+      "bytes": 3623
+    },
+    "management/README.md": {
+      "sha256": "35dd86272048b9b6af6fc5df9843e7fface2f4172d638e2b762e4004be86499f",
+      "bytes": 5451
+    },
+    "management/coa-g1-wsl-keepalive.py.in": {
+      "sha256": "dc7579cbea79f2945dd5ad59df493b637e23f02c517d4d87801ba381565bdbb1",
+      "bytes": 7004
+    },
+    "management/prepare-keeper.py": {
+      "sha256": "e13f50c1ffe87d2b02fcedaac5cfb717043eeff2274fa1b6a1a3020337cba87d",
+      "bytes": 1981
+    },
+    "management/provenance.json": {
+      "sha256": "a0cfe1badd7a96e2c62cfe68fa659838042017a5f3fc80f494dd2f01d888e276",
+      "bytes": 978
+    },
+    "management/server": {
+      "sha256": "7cc44a3fe8a49acebf0e162ef12ce710be87522740f4f953afe304952d5b0559",
+      "bytes": 28159
+    },
+    "mod-local-profession-tools/README.md": {
+      "sha256": "cd0d26a5891276d406c90f192d4015654e85bb28eac732ee69e0c308db348c8e",
+      "bytes": 3083
+    },
+    "mod-local-profession-tools/conf/LocalGatheringAlerts.conf.dist": {
+      "sha256": "33c7394d4625ad6103d9941c89fe22130671cfbfdd4f1d6e6a00bda28fe32173",
+      "bytes": 33
+    },
+    "mod-local-profession-tools/src/GatheringAlerts.cpp": {
+      "sha256": "38fa1a7ae962e9b7386136a10d61b033ac47890876d36499a67e519d258d7ce4",
+      "bytes": 7458
+    },
+    "mod-local-profession-tools/src/GatheringAlertsPolicy.h": {
+      "sha256": "77bc4cc25fea7ce8ae20103700295ca88593b04b8fcce81a53073433cabad5f0",
+      "bytes": 1788
+    },
+    "mod-local-profession-tools/src/LocalProfessionTools.cpp": {
+      "sha256": "c8f03abcbeb0a505836c416daaee840f5a60477eb0ae9e6dcfb02aac4376d123",
+      "bytes": 4772
+    },
+    "playerbots.patch": {
+      "sha256": "976523b32d5b2727cddab88a59dbc7f70b99813842168281d9130c66d3d97344",
+      "bytes": 1957838
+    },
+    "publication-checks.json": {
+      "sha256": "361421872d55c0c155fe1c9498c94b9fe4cc0bc3d403cdf3af05f0bc412c2f4d",
+      "bytes": 1703
+    },
+    "reference-settings.json": {
+      "sha256": "27ac4744684f1986afc7c5b57cce44d6b2b356bd843ae0a3be4206198c5ab12e",
+      "bytes": 5938
+    }
+  }
+}

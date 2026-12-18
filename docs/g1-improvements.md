@@ -3,6 +3,62 @@
 This records the maintained reference realm and published preservation recipes, not a claim that all
 upstream CoA content is complete. The reference realm and community installer have separate verification records.
 
+## December 18 Phoenix server time
+
+G1's game containers previously used UTC while the host used Phoenix time. Both game services now use
+`TZ=America/Phoenix`, so the standard server day/night check follows MST year-round. The existing build,
+configuration and database were preserved. Character progression and bot identities were verified before
+login access reopened, and all 1,500 bots returned online. The player confirmed daylight in Revantusk Village
+at about 4 PM local time. See [server time and preservation](server-time.md).
+
+## December 17 upstream refresh
+
+The [latest cumulative snapshot](../snapshots/g1-20261217/README.md) preserves the qualified source over
+public upstream `e49fef4279e96d0de5ea087411461df7e432da7b`, incorporating 133 upstream commits after the
+December 11 refresh. Both upgrades retain the same local improvement set and the matching gathering addon.
+The packaged November 18 installer remains separately versioned.
+
+Reviewed upstream changes include learned-spell action bar retention on login, specialization and rank changes;
+stronger buff protection; cross-faction summon friendliness, leashing and dismissal; and class fixes for Pyromancer,
+Ranger, Cultist, Witch Hunter, Runemaster and Stormbringer. Dungeon changes include Princess Theradras's leash,
+Marduk Blackpool melee behavior, Spire Spider death summons and higher-difficulty quest loot. Worldforged
+placement, item effects, cosmetic display and vanity cache entries also received corrections.
+
+The local taught-ability repair prevents a taught child from counting as its own active replacement. Eternal
+Curse acquisition obeys prerequisite cleanup while genuine original-spell and higher-rank redirects remain
+eligible. Local database adaptations guard optional Bazaar operations when that module's table is absent, and
+apply the upstream Spitelash pickup height correction to G1's retained visible pickup without changing its
+collection identity. The updated harnesses cover shared acquisition ownership, native API changes, exact database
+precision and bot preparation prerequisites. Preserve these repairs and their fixture contracts in future updates.
+
+Azzar Faire remains deferred because its module, client and terrain prerequisites are unavailable. Greench
+mechanics are present in source, but natural activation remains off in the preserved local configuration.
+The source's seasonal defaults and disabled optional modules are not automatically adopted by G1.
+
+Deployment passed the reviewed gate, including the fresh final-save lossless recovery rehearsal, 188 qualified
+migrations and repeat-import checks. The retained local source changes and client compatibility were preserved. The player's
+December 18 login and daylight report confirm the clock correction; broader class and dungeon acceptance
+continues through ordinary gameplay. See [verification](g1-verification.md#latest-deployed-source-preservation-g1-20261217).
+
+## December 11 upstream refresh (deployed December 13)
+
+The preceding build incorporates 181 upstream commits through `ac45af898ec52dfd626dccd35b1002f2eb35c221`.
+Reviewed upstream changes cover dungeon boss behavior, resets and loot (including Mutanus after the Fanglords,
+shared Sneed/Shredder loot, Blackrock Depths Giant Doors and higher-difficulty quest items), class and combat
+fixes, reduced ranged-cast delay, Worldforged placements and effects, vanity and cache corrections, and bank
+partial-stack deposits and account-bound item handling. The new battlegrounds Akhen City Ruins and winter Warsong
+Gulch/Arathi Basin have matching assets in the reference installation. Asset presence is one prerequisite; their
+rendered gameplay is not certified. Existing disabled optional modules and group pings remain disabled.
+
+Local repairs recognize current and legacy Resilient Constitution for XP potion eligibility, preserve manual
+Chronomancer Slipstream placement, teach owned bank summons when collecting their vanity items, and recognize
+the compatible legacy Witch Hunter Stake spell data without broadening the unrelated-spell guards. Source and
+SQL adaptations carry forward Worldforged collection identities, match stored floating-point placement values,
+and restore intended Forgotten Sack loot. Tests preserve the corresponding client-data and gameplay contracts.
+The qualified 207 migrations, startup and progression checks completed on December 13. The user reported
+successful gameplay and customizations after that update. The personal bank tab expansion remains a separate
+[deferred follow-up](roadmap.md#personal-bank-tab-expansion--deferred-december-12-2026).
+
 ## December 3 cumulative source preservation and upstream refresh
 
 The [December 3 snapshot](../snapshots/g1-20261203/README.md) preserves the deployed source over public upstream

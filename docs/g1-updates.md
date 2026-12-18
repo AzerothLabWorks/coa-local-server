@@ -4,10 +4,10 @@ G1 installs a frozen source recipe. Updating a repository checkout or discoverin
 not upgrade an installed realm. The current tooling provides a fresh installer and backups, not an
 automatic live migration tool. `g1-20261118` is a new source recipe; `g1-20261029` remains immutable.
 
-The [December 3 preservation snapshot](../snapshots/g1-20261203/README.md) now captures the complete deployed
-local source delta against public upstream `168e64e`, along with the retained Playerbots integration,
-current gathering addon, ground-attack summon support, test-tool repairs and reviewed non-secret settings. Use it to reconstruct the current reference
-source without private intermediate commits. It is not selected by the installer and does not qualify a
+The [December 17 preservation snapshot](../snapshots/g1-20261217/README.md) captures the complete deployed
+local source delta against public upstream `e49fef4`, the retained Playerbots integration and gathering companion,
+ground-attack summon support, December source and test-tool repairs, and reviewed non-secret settings. Use it to
+reconstruct the current reference source without private intermediate commits. It is not selected by the installer and does not qualify a
 fresh database or authorize replaying its historical SQL. The November 18 installer recipe remains frozen.
 
 ## Check for upstream work
@@ -48,12 +48,21 @@ The November 29 ground-target extension permits qualifying temporary attack summ
 player-tested Falcon's Call macro. Preserve its classification and negative controls: this is not permission
 to turn movement abilities, utility summons, pets, totems or friendly effects into hostile target casts.
 
-The December update retained all historical migration records while qualifying and applying 391 upstream
-updates and four local supplements. That record describes one reviewed database state, not a script for
-another realm. The supplement files preserve Worldforged content, UBRS normal health, the known Alenna
-quest prerequisite and the owned-data gear floor. Review the current database and ordered migration plan
-before using them; do not replay them merely because their files are present in a reconstructed source tree.
-Keep repaired test tooling, scenario contracts and original failure evidence alongside any later comparison.
+The December 3, 11 and 17 refreshes retained historical migration records while qualifying and applying 395,
+207 and 188 updates respectively, against the realm's state at each cutover. These are historical migration
+plans. Local supplements preserve Worldforged collection identities and content, UBRS normal health, the known
+Alenna quest prerequisite, the owned-data gear floor, Forgotten Sack loot and retained Spitelash pickup height.
+The optional Bazaar operations use database-local table guards. Review current migration identity and checksum
+history, schema prerequisites and affected data before preparing a new plan; source presence alone does not
+qualify replay. Keep repaired test tooling, scenario contracts and original failure evidence alongside any later
+comparison. The December 17 actual cold restore required exact database values and typed constraints (including
+floating-point values that plain text dumps may round), with finite redundant charset-display exceptions
+reviewed explicitly. Repeat-import checks must preserve existing ledger entries and leave no changes.
+
+The December 18 [server-time correction](server-time.md) aligns the reference G1 realm with Phoenix/MST.
+Preserve `TZ=America/Phoenix` in both game-service containers when replacing them; the database stays on
+its existing UTC/system-time configuration. Resolve the current container IDs from the management profile
+and private timezone override, since immutable historical deployment records retain the earlier IDs.
 
 For each proposed update:
 
@@ -65,11 +74,13 @@ For each proposed update:
    Apply the client preservation check below when reviewing the installed client or proposing client changes.
 3. Integrate in a separate checkout and runtime. Follow that checkout's `AGENTS.md` and run
    `tools/verify_all.py`. Record failed, skipped, unavailable, and passing checks distinctly.
-4. Prove a fresh installation. For an upgrade, separately prove the migration against a recent private copy of
-   the current realm's data, including character/account counts, talent persistence, professions, appearances,
-   playerbots, LFG completion and rewards, and client acceptance.
-5. Publish a new immutable release recipe and its qualification record. Document changed requirements and the
-   reviewed upgrade procedure before asking users to apply it.
+4. For an upgrade, prove the migration against a recent private copy of the current realm's data, including
+   character/account counts, talent persistence, professions, appearances, Playerbots, LFG completion and rewards.
+   A separate fresh-install release also needs an empty-database bootstrap, build, native startup and client
+   acceptance procedure appropriate to that release.
+5. Preserve the frozen source, settings and qualification record in a new snapshot or, once fresh-install
+   qualification is complete, a new immutable installer recipe. Document changed requirements and the reviewed
+   upgrade procedure before asking users to apply it.
 
 Keep new feature work out of maintenance unless it is explicitly part of the release. Do not change bot counts
 while comparing an upstream refresh. Keep source/module revisions, world-content baseline, and SQL overlays
@@ -174,8 +185,39 @@ reseed profiles over live data, reset characters, or overwrite a user's client c
 
 ## Maintenance and rollback
 
-An eventual upgrade requires a confirmed logout window and a backup of the **latest** realm data before the
-switch. Keep the existing binary, configuration, release recipe, and database backup until acceptance completes.
+### Credit checkpoint before live deployment
+
+Effective December 13, 2026, each rebuilt G1 deployment requires a fresh manual credit check by the user.
+Prepare and qualify the candidate separately while leaving the working realm playable.
+Once the candidate is ready, summarize the checks completed and the remaining deployment work, then ask the
+user to check their available credits/usage and explicitly confirm proceeding with that update.
+
+Do not stop the live realm, apply live migrations, change management routing or restart services for cutover
+until that confirmation arrives. Standing permission to rebuild/deploy, the weekly maintenance window,
+being logged out, and a credit reset reported before lengthy preparation are not substitutes. If preparation
+continues substantially after a credit confirmation, obtain a current check before beginning disruption.
+Record the confirmation and its timing with the private maintenance evidence; do not commit account details.
+
+Plan for the entire remaining operation: a fresh verified backup, migration and repeat-import checks, full
+1,500-bot startup, authentication, the configured realm heartbeat and cache refresh, final verification and
+schema-aware recovery. The December 13 update used a ten-minute world heartbeat and a twenty-second auth
+cache refresh; inspect the actual source and configuration for each future update rather than assuming an
+immediate online flag. Give estimates with uncertainty, not a fixed credit-percentage threshold or a guarantee
+that usage will last. An early usage check can help plan lengthy builds; it does not authorize later cutover.
+
+If credit availability, reset timing or the user's confirmation is uncertain, retain the candidate, build
+outputs and honest qualification evidence, leave the current working G1 available, and resume after a new
+check. Do not begin live maintenance in anticipation of credits resetting partway through. Apply the same
+checkpoint to scheduled G1 rebuilds without enabling or changing any paused schedule. A separately authorized
+configuration-only restart on the same binary and schema follows the normal maintenance authorization, current
+session check, backup and readiness procedure.
+
+### Backup and recovery
+
+An upgrade also requires a player-free maintenance window and a backup of the **latest** realm data before the
+switch. Standing maintenance authorization governs restarts; rebuilt deployments also require the credit checkpoint above.
+Check actual non-bot sessions immediately before disruption and defer if a real player is online.
+Keep the existing binary, configuration, release recipe, and database backup until acceptance completes.
 Backups must be restored and checked in isolation before being described as rollback-tested.
 
 Switching an older binary back is safe only if it understands the current database schema and data. Restoring an

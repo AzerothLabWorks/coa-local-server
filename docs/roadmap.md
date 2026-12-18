@@ -6,8 +6,8 @@ The current packaged installer recipe is **`g1-20261118`**. It incorporates the 
 experience-potion and centaur-reputation repairs, skill-aware gathering alerts, and native Worldforged pickups.
 The earlier `g1-20261029` release stays frozen. New work still requires recorded source, migration handling
 and qualification before it becomes part of another installer recipe. The newer
-[November 28 preservation snapshot](../snapshots/g1-20261128/README.md) records the deployed source based on
-upstream `6d8ceba6b026d148fdfa7f6c5fb9b8068fc73daa` and its retained customizations. It is not qualified as a
+[December 17 preservation snapshot](../snapshots/g1-20261217/README.md) records the source deployed December 18,
+based on upstream `e49fef4279e96d0de5ea087411461df7e432da7b`, and its retained customizations. It is not qualified as a
 fresh-install release and does not change the installer default.
 Optional client tools can have separate versions: the
 [WeakAuras 5.21.2-alw.1 package](https://github.com/AzerothLabWorks/addons/blob/main/docs/weakauras-coa.md)
@@ -16,9 +16,10 @@ and its matching client-tool compatibility update do not advance the frozen serv
 | Status | Work | Acceptance target |
 | --- | --- | --- |
 | Packaged installer | CoA bot integration, dungeon fixes, professions, potion reuse, character-specific centaur choices, skill-aware gathering alerts and Worldforged pickups | See [observed results](g1-improvements.md) and [verification](g1-verification.md). |
-| Deployed reference | 1,500 bots, twenty active characters, restored Blood Elf/Draenei starts, spell-name ground attacks and retained client repairs | Source and settings are preserved in the November 28 snapshot. Broader performance, character-list and class/race acceptance remain separate from automated checks. |
-| Deployed; player acceptance pending | Three-zone weather pilot | Observe appearance and performance in Stranglethorn, Winterspring and Tanaris after passing build, isolated native checks and startup verification. |
-| Deployed; player acceptance pending | Outdoor escort jogging and tree alerts | Verify escort pauses, combat and completion; Find Trees alerts should honor Woodcutting skill, learned ability and carried axe. Final native checks passed 211 assertions; the optional custom-map control remains unavailable. |
+| Deployed reference | 1,500 bots, twenty active characters, restored Blood Elf/Draenei starts, spell-name ground attacks and retained client repairs | Source and settings are preserved in the December 17 snapshot, including the local December compatibility repairs. Broader performance, character-list and class/race acceptance remain separate from automated checks. |
+| Deployed; partial player acceptance | Three-zone weather pilot | Tanaris sandstorm visuals accepted. Stranglethorn rain, Winterspring snow, audio, cycle timing and measured performance remain follow-ups. |
+| Deployed; partial player acceptance | Outdoor escort jogging and tree alerts | Escort jogging confirmed during gameplay. Tree alerts, escort pauses/combat and broader completion coverage remain follow-ups. Final native checks passed 211 assertions; the optional custom-map control remains unavailable. |
+| Deployed; player accepted | Phoenix server time | Preserve America/Phoenix in world and auth services through updates and recovery. Player confirmed daytime scene after restart. |
 | Active | Community onboarding and fresh-install acceptance | A clean build and complete new-user walkthrough from compatible client/data through account creation, login and a bot dungeon. The current recipe's isolated empty-database/native startup probe passed using qualified binaries; full installer and client acceptance remain separate. |
 | Active | Playerbot reliability and dungeon feedback | More level ranges, classes, tank/healer/DPS combinations, deaths, reconnects and full dungeon completion; review authored talent coverage beyond level 60. |
 | Active | Reviewed upstream updates | Weekly review, frozen revisions, local-fix overlap/migration checks, isolated qualification, then a versioned release. |
@@ -30,11 +31,29 @@ and its matching client-tool compatibility update do not advance the frozen serv
 | Active | Continued 1,500-bot observation | Measure resource use and gameplay timing after the additive expansion while retaining existing bots, reliable parties and role availability. |
 | Planned | Profession-service polish | Investigate Book of Artisans duplicate development entries and recipe requirements against effective data. |
 | Deferred | Additional convenience/vanity delivery polish | Reproduce unsupported entries and distinguish missing data, entitlement and UI issues. |
+| Deferred | Personal bank tab expansion | Provide a usable way to unlock additional tabs; see the December 12 follow-up below. |
 | Deferred | Additional gatherable targets | Herbs, minerals and trees are covered; beasts/skinnable corpses need separate semantics and testing. |
 | Deferred | LLM bot conversations | Consider only after gameplay reliability and population goals; no LLM dependency in G1. |
 
 General feature expansion remains secondary to gameplay maintenance and bots. Upstream fixes are preferred
 where they meet the need; local patches should be removed when a qualified upstream equivalent supersedes them.
+
+## Personal bank tab expansion — deferred December 12, 2026
+
+The player cannot find a Personal Bank Tab Voucher in Vanity and reports no option to buy tabs in the
+bank window. They explicitly deferred this improvement. No server, client, inventory or bank changes
+were made for this report.
+
+Read-only checks of the running December 3 build found personal voucher items `110002` and `134986`
+and their redemption handler, but neither item is in the loaded server Vanity catalogue. The realm-bank
+voucher `1180485` is also absent and must not be confused with personal storage. The deployed source has
+a gold-purchase handler, but its presence does not establish a usable client purchase control; the earlier
+suggestion to buy through the bank window was not confirmed by the player's client.
+
+When revisited, identify the actual bank type and inspect the client catalogue, tab controls and matching
+server protocol before choosing a voucher or purchase flow. Verify successful unlocking, the current
+six-tab limit, relog persistence and preservation of stored items. Keep personal and realm storage distinct,
+and require an actual client check before describing either acquisition route as available.
 
 ## Feedback that helps
 

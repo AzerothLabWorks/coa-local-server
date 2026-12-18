@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SNAPSHOTS = {
     "g1-20261128": "6d8ceba6b026d148fdfa7f6c5fb9b8068fc73daa",
     "g1-20261203": "168e64e0baa718f3aa03faa748746f4fb62d1599",
+    "g1-20261217": "e49fef4279e96d0de5ea087411461df7e432da7b",
 }
 
 
@@ -84,6 +85,10 @@ class SnapshotPackage:
         self.assertEqual(self.reference["inherited_defaults"]["Local.GatheringAlerts.Enable"]["value"], "1")
         self.assertEqual(settings["worldserver.conf"]["Updates.EnableDatabases"], "0")
         self.assertEqual(settings["modules/playerbots.conf"]["Playerbots.Updates.EnableDatabases"], "0")
+        if self.snapshot_id == "g1-20261217":
+            for role in ("worldserver", "authserver"):
+                self.assertEqual(self.reference["container_environment"][role]["TZ"], "America/Phoenix")
+            self.assertEqual(self.reference["database_timezone"]["system_time_zone"], "UTC")
         for entries in settings.values():
             for key in entries:
                 self.assertIsNone(re.search(r"password|databaseinfo|secret|token", key, re.I))
@@ -91,7 +96,17 @@ class SnapshotPackage:
     def test_addon_and_module_copy_are_complete(self):
         overlay = self.manifest["profession_overlay"]
         self.assertTrue(overlay["already_in_core_patch"])
-        addon = self.snapshot / overlay["directory"] / "client" / "CoAGatheringAlerts"
+        companion = self.manifest.get("gathering_companion")
+        if companion:
+            self.assertFalse(companion["included_in_core_tree"])
+            addon = self.snapshot / companion["addon"]
+            companion_dir = self.snapshot / companion["directory"]
+            companion_manifest = json.loads((self.snapshot / companion["manifest"]).read_text())
+            for relative, metadata in companion_manifest["files"].items():
+                self.assertEqual(hashlib.sha256((companion_dir / relative).read_bytes()).hexdigest(),
+                                 metadata["sha256"])
+        else:
+            addon = self.snapshot / overlay["directory"] / "client" / "CoAGatheringAlerts"
         self.assertEqual({p.name for p in addon.iterdir()},
                          {"CoAGatheringAlerts.toc", "CoAGatheringAlerts.lua", "Core.lua"})
         toc = (addon / "CoAGatheringAlerts.toc").read_text()
