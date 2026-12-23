@@ -9,6 +9,7 @@ The number of modified files is not a count of independent features.
 
 | Component | What it does | Installation path |
 | --- | --- | --- |
+| Character creation flow | Fetches a missing realm advertisement before opening creation, resumes on the sole eligible connected realm, and keeps screen transitions consistent. | Separate [character creation repair](../client-patches/coa-character-creation/README.md). |
 | Native talent loaders | Stops loading the retired local talent compatibility bridge so the native G1 talent protocol can work. | Reviewed archive repair below. |
 | Shared range library | Discovers usable learned CoA spells for range checks, including checks used by compatible installed WeakAuras; removes the old single-spell wrapper when that exact wrapper is present. | Reviewed archive/loose-file repair below; not a complete WeakAuras package. |
 | Wardrobe and vanity | Uses the native appearance Apply and vanity delivery calls, including the required Apply argument. | Reviewed archive repair below. |
@@ -24,7 +25,8 @@ The number of modified files is not a count of independent features.
 | CoAVolFog | Optional volumetric fog and modern water from the separate upstream graphics project. | Separate source build and optional manual installation below. |
 
 The local G1 client has player acceptance for talent persistence, the tested appearance/vanity paths, range
-checks, dungeon objectives, gathering visual pings, and outdoor fog/water. This does not certify every client
+checks, dungeon objectives, gathering visual pings, outdoor fog/water, and opening character creation without
+reselecting the realm. This does not certify every client
 distribution, appearance, map, GPU, or addon combination. Sound and alert preferences remain user settings.
 
 The reference client also has a separate **CoAVanityTools** addon for convenience/consumable delivery and
@@ -66,6 +68,19 @@ Native Worldforged sparkles and collection tracking need the November 18 server 
 data; they do not need an additional addon or client patch. The separate optional client tools below retain
 their own versions and installation steps.
 
+## Character creation flow repair
+
+The [December 23 client repair](../client-patches/coa-character-creation/README.md) addresses the
+redundant realm-selection prompt from the character list and the conflicting screen state that
+could follow. It modifies three reviewed GlueXML members of `Data/patch-B.MPQ`. Follow its exact
+archive fingerprints, preparation procedure and rollback instructions. The compatible client supplies
+the original members. Existing character data, the twenty-slot setting, explicit realm selection and
+native character customization remain governed by their existing paths.
+
+The patch passed 124 simulated Lua checks, and the reference player opened creation without a second
+realm selection. A native customization reset crash had also occurred previously; repeated real-client
+creation visits are still needed to assess its intermittent recurrence.
+
 ## Book of Artisans and Bagnon sorting
 
 Use the [Artisans refresh package](../client-patches/coa-artisans-refresh/README.md) with the December 20
@@ -100,7 +115,7 @@ compatibility update does not change the server revision frozen by `g1-20261029`
 
 [`scripts/client-patches.py`](../scripts/client-patches.py) has separate `prepare`, `install`, and `rollback`
 commands. It accepts a client directory instead of a developer's fixed machine path. It repairs only the
-fingerprints recorded in [`g1-client-manifest.json`](../client-patches/g1-client-manifest.json): the five known
+fingerprints recorded in [`g1-client-manifest.json`](../client-patches/g1-client-manifest.json): the six known
 G1 archive checkpoints, matching executable/extension identities, and exact member preimages. Unknown inputs
 stop with an error before client files are written. **This is not yet a universal Ascension client installer.**
 

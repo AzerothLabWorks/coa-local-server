@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "id": "g1-client-character-creation-20261223",
+  "client_build": "Ascension/CoA 3.3.5a 12340",
+  "archive": "Data/patch-B.MPQ",
+  "original_sha256": "c0655361cbd58d2d1d48a71f6ab8675f92a67f6d9bd3275ae05cca0e8b5c4a1e",
+  "patched_sha256": "721cf8f70abe7d18b0a64d3cc54510c32fa73cad186790de050f6e26644f75c1",
+  "archive_members": 1406,
+  "protected_identity": {
+    "Ascension.exe": "f4b9f6fce448194638c5b1c751483090a48c597c6272237f31b3d151b50d3114",
+    "Extensions.dll": "9791801053f828d1ccdab1a4c17e64852d3ebe0fa708b91fa3674d0805d15bc8"
+  },
+  "protected_member": {
+    "path": "Interface/GlueXML/CharacterCreate.lua",
+    "sha256": "0cbc0fffaa16d83753bc18e19d6a18bb1668d37e044029609f01ff8db9fd5fe6"
+  },
+  "mpqcli": {
+    "repository": "https://github.com/thegraydot/mpqcli",
+    "revision": "4bd21908966bafbafc55c6dd293c68488684d212",
+    "windows_sha256": "5dc56b130432098d18e911fdf4b3464adf850432b7fbb35003a2feff7c30a79f"
+  },
+  "members": [
+    {
+      "path": "Interface/GlueXML/CharacterSelect.lua",
+      "original_sha256": "45bc78689b5d8c185ca1f24b5df73a86e33dc5dd85fd3376b52b21d6dd324806",
+      "patched_sha256": "661e07919f04cba617809448113a7204d860d624a98494ad0c039f211166a68e",
+      "locale": 0
+    },
+    {
+      "path": "Interface/GlueXML/GlueParent.lua",
+      "original_sha256": "e18cbc9a8d72b9e66ec8f99128190b25d91418707f8713f49c66e78d11bd5455",
+      "patched_sha256": "16114b7aa002246f21494c5b01eba2c63e8fdb62385b231fabf09f6fc8f59a1c",
+      "locale": 0
+    },
+    {
+      "path": "Interface/GlueXML/RealmList/RealmList.lua",
+      "original_sha256": "6a754d08a9b38dbefa237fdd131dae84ec1511546205314584d46366af33ceea",
+      "patched_sha256": "9521f0110685a199141361b870fb2429390ef120506f6aafc05213761e189dcd",
+      "locale": 0
+    }
+  ],
+  "patch": "creation-realm-flow.patch",
+  "patch_sha256": "714112fe90efc3c1d6043dda3a0cbcf422fca3d3903d8f13a72b0aace049536f",
+  "test": "cases.lua",
+  "test_sha256": "f469ad0fbdb13dadd3b2ab5a9f3e146c10c64048d5f429cfd30ebe851e8f75c0",
+  "qualification": {
+    "date": "2026-12-23",
+    "lua_version": "5.1",
+    "syntax_check": "passed",
+    "offline_simulated_assertions": 124,
+    "unrelated_members_preserved": 1401,
+    "installed_archive_and_backup_hashes": "verified",
+    "native_preview_source": "unchanged",
+    "player_acceptance": "Opened character creation without having to select the realm again on December 23, 2026.",
+    "intermittent_native_crash": "Longer repeated in-client testing remains pending."
+  },
+  "scope": "Client character creation realm-metadata preflight and screen transition guards; normal roster limits, realm choice, native customization initialization and paid services preserved."
+}

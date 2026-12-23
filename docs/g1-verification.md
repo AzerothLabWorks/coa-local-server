@@ -3,6 +3,22 @@
 Verification describes a particular source release and test scope. A passing source check, a successful
 build, and a completed in-game dungeon are different evidence. None certifies every class or dungeon.
 
+## December 23 client creation flow repair
+
+The [version-pinned client recipe](../client-patches/coa-character-creation/README.md) passed three Lua 5.1
+syntax checks and 124 mock assertions covering a remembered realm, empty advertisement, sole eligible
+realm, explicit selection, changed connections, insufficient roster state, slot limits, duplicate clicks,
+timeouts, and nested transitions. The prepared archive retained all 1,406 numeric member identities,
+including the byte-identical compressed payloads and metadata of 1,401 unrelated members; the three
+replacement members were read back and checked by SHA-256. The original archive was backed up and
+the installed hash was verified. The reusable recipe also passed preparation, installation and rollback
+on a disposable archive with the Windows process inventory mocked for the WSL fixture.
+
+The player reported successful direct character creation entry without choosing the realm again on
+December 23. Earlier native customization reset crashes shared an access violation below Lua in
+the client's customization extension. The Lua patch addresses the realm detour and screen-state defect.
+Whether the intermittent native crash recurs during repeated use remains an in-game verification item.
+
 ## Latest deployed source preservation: g1-20261220
 
 The [December 20 snapshot](../snapshots/g1-20261220/README.md) retains upstream

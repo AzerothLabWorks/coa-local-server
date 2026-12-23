@@ -66,6 +66,15 @@ The reference G1 realm uses `CharactersPerRealm = 20`, `CharactersPerAccount = 1
 - Keep automated server/Lua evidence separate from manual client acceptance. Character eleven creation,
   scrolling/selection beyond ten and the twentieth-slot boundary remain explicit client checks.
 
+## Preserve the character creation flow repair
+
+Read `client-patches/coa-character-creation/README.md` and its manifest when updating the client,
+recovering archives or changing realm selection. Preserve the three reviewed GlueXML changes together.
+Keep the native realm-card protocol and roster settings. Use the actual archive and member fingerprints;
+review newer source before porting. The player confirmed direct creation entry on December 23.
+Keep intermittent native customization crash recurrence and repeated in-client transitions separate
+from Lua regression coverage.
+
 ## Preserve Phoenix server time
 
 Read `docs/server-time.md` when replacing G1 containers or recovering the realm. Preserve

@@ -1,0 +1,189 @@
+--- a/Interface/GlueXML/CharacterSelect.lua
++++ b/Interface/GlueXML/CharacterSelect.lua
+@@ -49,6 +49,15 @@
+ 		return false;
+ 	end
+ 	return activeChars < maxCount;
++end
++
++function CharacterSelect_CanBeginCreation()
++	return CharacterSelect:IsShown()
++		and CharacterSelect.charListReady
++		and not CharacterSelect.viewingInactiveList
++		and IsConnectedToServer()
++		and CharacterSelect_IsCorrectClient()
++		and CharacterSelect_CanCreateCharacter();
+ end
+ 
+ local function CharacterSelect_GetRowHeight()
+@@ -1708,6 +1717,9 @@
+ end
+ 
+ function CharacterSelect_ChangeRealm()
++	if RealmList and RealmList.CancelCreationRealmCheck then
++		RealmList:CancelCreationRealmCheck();
++	end
+ 	PlaySound("gsCharacterSelectionDelCharacter");
+ 	RequestRealmList(1);
+ end
+--- a/Interface/GlueXML/GlueParent.lua
++++ b/Interface/GlueXML/GlueParent.lua
+@@ -230,7 +230,21 @@
+ end
+ 
+ 
++local glueScreenGeneration = 0;
++
+ function SetGlueScreen(name)
++	-- Verify the ordinary creation realm while the character list is still visible.
++	-- Paid services retain their existing customization route.
++	if name == "charcreate" and not PAID_SERVICE_TYPE and CharacterSelect and CharacterSelect:IsShown()
++		and RealmList and RealmList.PrepareCharacterCreation and not RealmList:PrepareCharacterCreation() then
++		return;
++	end
++
++	if name ~= "charcreate" and RealmList and RealmList.CancelCreationRealmCheck then
++		RealmList:CancelCreationRealmCheck();
++	end
++	glueScreenGeneration = glueScreenGeneration + 1;
++	local generation = glueScreenGeneration;
+ 	local newFrame;
+ 	for index, value in pairs(GlueScreenInfo) do
+ 		local frame = _G[value];
+@@ -244,6 +258,11 @@
+ 	
+ 	if ( newFrame ) then
+ 		newFrame:Show();
++		-- An OnShow handler may redirect to another screen synchronously.
++		-- The nested transition owns the native screen and Lua state.
++		if generation ~= glueScreenGeneration then
++			return;
++		end
+ 		SetCurrentScreen(name);
+ 		SetCurrentGlueScreenName(name);
+ 		if ( name == "credits" ) then
+--- a/Interface/GlueXML/RealmList/RealmList.lua
++++ b/Interface/GlueXML/RealmList/RealmList.lua
+@@ -146,6 +146,114 @@
+     return nil
+ end
+ 
++-- A remembered realm can enter character select before the realm cards arrive.
++-- Resolve that advertisement without reconnecting merely to create a character.
++local function ConnectedCreationRealm()
++    if not CharacterSelect_CanBeginCreation() or PAID_SERVICE_TYPE
++        or GetCurrentGlueScreenName() ~= "charselect" then
++        return nil
++    end
++    local name = GetRealmName()
++    local serverName = GetServerName()
++    local realmID = GetRealmId()
++    local endpoint = GetCVar("realmList")
++    if type(name) ~= "string" or name == "" or serverName ~= name
++        or type(realmID) ~= "number" or realmID <= 0
++        or type(endpoint) ~= "string" or endpoint == "" then
++        return nil
++    end
++    return {name = name, id = realmID, endpoint = endpoint}
++end
++
++local function SameCreationRealm(left, right)
++    return left and right and left.name == right.name and left.id == right.id
++        and left.endpoint == right.endpoint
++end
++
++function RealmListMixin:CancelCreationRealmCheck()
++    self.pendingCreationRealmCheck = nil
++end
++
++function RealmListMixin:PrepareCharacterCreation()
++    if not CharacterSelect_CanBeginCreation() or self:IsShown() then return false end
++    local realm = ConnectedCreationRealm()
++    if SameCreationRealm(self.pendingCreationRealmCheck, realm) then return false end
++    self:CancelCreationRealmCheck()
++
++    if self:UsesCoACreationFallback() ~= nil then return true end
++    if not realm then
++        CharacterSelect_ChangeRealm()
++        return false
++    end
++    -- One pending request per connected realm. A new screen, changed realm,
++    -- explicit realm selection or timeout invalidates the callback.
++    self.pendingCreationRealmCheck = realm
++    Timer.After(5, function()
++        if self.pendingCreationRealmCheck ~= realm then return end
++        self:CancelCreationRealmCheck()
++        if SameCreationRealm(realm, ConnectedCreationRealm()) then
++            self:OPEN_REALM_LIST()
++        end
++    end)
++    RequestRealmList(1)
++    return false
++end
++
++local function SoleEligibleCreationRealm(pending)
++    local metadata, entries = ReadAdvertisedRealms()
++    local eligible = {}
++    for _, entry in ipairs(entries) do
++        local _, _, invalid, offline, _, _, _, _, locked = unpack(entry.values, 1, 14)
++        if not invalid and not offline and not locked then
++            tinsert(eligible, entry)
++        end
++    end
++    -- Realm suggestions can precede a populated native realm list.
++    if #entries == 0 then return nil end
++
++    -- Only bypass the picker when the single eligible realm is the one to
++    -- which the character screen is already connected. Preserve normal
++    -- selection for multiple, offline, changed or purchase-restricted realms.
++    return #eligible == 1 and eligible[1].values[1] == pending.name
++        and not (metadata[pending.name] and metadata[pending.name].purchaseRequired)
++end
++
++function RealmListMixin:ContinueCreationRealmCheck()
++    local pending = self.pendingCreationRealmCheck
++    if not pending then return false end
++    if not SameCreationRealm(pending, ConnectedCreationRealm()) or self:IsShown() then
++        self:CancelCreationRealmCheck()
++        return false
++    end
++
++    local eligible = SoleEligibleCreationRealm(pending)
++    if eligible == nil then return true end
++    if not eligible or self:UsesCoACreationFallback() == nil then
++        self:CancelCreationRealmCheck()
++        return false
++    end
++
++    if not pending.resumeScheduled then
++        pending.resumeScheduled = true
++        -- Defer until the native realm-list event and its handlers finish.
++        Timer.After(0, function()
++            if self.pendingCreationRealmCheck ~= pending then return end
++            if not SameCreationRealm(pending, ConnectedCreationRealm()) or self:IsShown() then
++                self:CancelCreationRealmCheck()
++                return
++            end
++            if not SoleEligibleCreationRealm(pending) or self:UsesCoACreationFallback() == nil then
++                self:CancelCreationRealmCheck()
++                self:OPEN_REALM_LIST()
++                return
++            end
++            self:CancelCreationRealmCheck()
++            SetGlueScreen("charcreate")
++        end)
++    end
++    return true
++end
++
+ -- Standard authservers advertise names without Ascension presentation records.
+ -- Give each native row a fallback without requiring a particular realm name.
+ local function AddAdvertisedRealmCards(metadata, entries)
+@@ -186,6 +294,7 @@
+ end
+ 
+ function RealmListMixin:OPEN_REALM_LIST()
++    if self:ContinueCreationRealmCheck() then return end
+     self:Refresh()
+     self:Show()
+     self.hasLoaded = true
