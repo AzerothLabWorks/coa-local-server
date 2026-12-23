@@ -18,6 +18,9 @@ original copyright and license notices; this statement does not relicense third-
 - Authored profile data credits **ascensionsidekick.com** in the upstream guide and the safe rotation migration.
 - **LibRangeCheck** and **WeakAuras** retain their existing source notices. The client recipe documents the
   compatibility changes without replacing users' saved auras.
+- **Bagnon** 2.13.4 credits Tuller in its addon metadata and Sushi Regular for the bag sorter.
+  The version-pinned vendor-trash-first patch preserves the existing source notices and requires the
+  user's own compatible Bagnon installation.
 - **jealous-sound/coa-vfog** is the optional graphics project. Its GPL-3.0-only license and additional upstream
   permissions are separate from this repository's tooling. The graphics recipe links upstream sources and
   records the local source patch. It does not include a complete client or extracted game-data package.

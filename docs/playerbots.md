@@ -8,7 +8,7 @@ The bot engine comes from **mod-playerbots**, and the CoA class AI and authored 
 on **Zyth's CoA Bots** work. This release reuses that foundation and adds the local integration and reliability
 repairs described below. It does not claim that AzerothLabWorks created every class rotation from scratch.
 See [attribution](../THIRD_PARTY_NOTICES.md), the current
-[preservation snapshot](../snapshots/g1-20261217/README.md), and the unchanged
+[preservation snapshot](../snapshots/g1-20261220/README.md), and the unchanged
 [installer manifest](../releases/g1-20261118/manifest.json).
 
 CoA classes use a shared CoA AI context. Their native specialization selects tank, healer, melee or ranged
@@ -37,7 +37,7 @@ class/role coverage, geography and active gameplay all affect resource use and r
 The expansion added bots without deleting or reinitializing existing bot characters. The checked online
 population had 71–72 bots per CoA class, approximately balanced races, and a wider spread of levels. These
 are observed counts, not a promise of exact balance as bots progress and the selected online roster changes.
-All 1,500 were confirmed online again after the December 17 refresh and December 18 timezone correction.
+All 1,500 were confirmed online again after the December 17 refresh, December 18 clock correction and December 20 focused deployment.
 
 The reference configuration uses:
 
@@ -52,7 +52,7 @@ AiPlayerbot.RandomBotMaxLevelChance = 0
 Retain `AiPlayerbot.RandomBotCustomClassesOnly = 1`, levels 1–80, `AiPlayerbot.LevelBrackets.Enabled = 0`
 and `AiPlayerbot.DeleteRandomBotAccounts = 0`. The chance settings remove the configured bias toward the
 minimum or maximum level during eligible randomization; they do not redistribute every existing character.
-The [reference settings](../snapshots/g1-20261217/reference-settings.json) capture the other protected values.
+The [reference settings](../snapshots/g1-20261220/reference-settings.json) capture the other protected values.
 Merge deliberate settings into the current configuration; do not replace live files or reseed existing bots.
 
 The cumulative Playerbots patch uses public revision `619a06fc795a7220fd5c27d5a5aa4a2fbe383b72`.
@@ -60,6 +60,30 @@ The December 11 refresh adapts one module source file to the upstream database l
 retained module files and modes were verified for the December 17 preservation snapshot. The reference
 population is separate from the immutable November installer, whose original recipe uses 1,000 bots.
 Measure hardware capacity and gameplay latency on each installation before increasing population.
+
+## World PvP pilot
+
+The December 20 update adds a configurable pilot for open-world PvP with autonomous random bots.
+G1 keeps the normal PvE realm type and enables:
+
+```ini
+AiPlayerbot.WorldPvPPilot.Enable = 1
+AiPlayerbot.WorldPvPPilot.ParticipationPercent = 25
+AiPlayerbot.WorldPvPPilot.MinimumLevel = 20
+```
+
+A deterministic GUID-based cohort contains roughly a quarter of eligible bots. They adopt native War
+Mode while in a rested area, so enrollment is gradual. Manually selected modes, high-risk modes and
+player-led bots keep their existing rules. New pilot initiations require opposing original factions,
+native War Mode eligibility and legal flags, honor protected settlements and sanctuaries, and permit
+at most a four-level difference. A target-wide five-minute cooldown limits repeat initiations while
+self-defense and existing group, arena and battleground combat continue normally.
+
+The pilot defaults off. Pilot-owned assignments can return to the normal mode when rested after the
+pilot is disabled. Keep assignment state and cohort identities during updates. No schema change was
+needed. Focused native tests, the policy harness and isolated real-bot enrollment checks passed.
+The frequency and feel of open-world encounters await gameplay feedback. See the
+[update guide](g1-updates.md#prepare-the-next-release).
 
 ## Mount matching and flight
 

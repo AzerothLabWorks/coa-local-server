@@ -4,11 +4,12 @@ G1 installs a frozen source recipe. Updating a repository checkout or discoverin
 not upgrade an installed realm. The current tooling provides a fresh installer and backups, not an
 automatic live migration tool. `g1-20261118` is a new source recipe; `g1-20261029` remains immutable.
 
-The [December 17 preservation snapshot](../snapshots/g1-20261217/README.md) captures the complete deployed
-local source delta against public upstream `e49fef4`, the retained Playerbots integration and gathering companion,
-ground-attack summon support, December source and test-tool repairs, and reviewed non-secret settings. Use it to
-reconstruct the current reference source without private intermediate commits. It is not selected by the installer and does not qualify a
-fresh database or authorize replaying its historical SQL. The November 18 installer recipe remains frozen.
+The [December 20 preservation snapshot](../snapshots/g1-20261220/README.md) captures the complete deployed
+local source delta against public upstream `e49fef4`, the retained Playerbots integration, World PvP pilot,
+profession restoration, Artisans live refresh and earlier local improvements, with matching client companions
+and reviewed settings. Use it to reconstruct the current reference source from public pins.
+Fresh installation needs separate qualification. The November 18 installer recipe stays frozen.
+The December 17 snapshot and associated migration evidence remain available for historical comparisons.
 
 ## Check for upstream work
 
@@ -33,6 +34,42 @@ character slots, four-point profession gains, the 2,000ms cap, spell-name/ID gro
 Blood Elf/Draenei starts, and all earlier gameplay/client compatibility improvements. The snapshot's
 `reference-settings.json` is a comparison aid, not a complete replacement configuration. Gathering alerts
 also depend on their module's enabled setting; weather requires global weather enabled as well as the pilot flag.
+
+The December 20 cumulative patches already include the following focused changes. The separate patches
+document an incremental porting path from the December 17 source. Apply either the cumulative or the
+incremental recipe.
+
+The December 19 focused profession restoration is preserved as
+[`coa-g1-restore-professions.patch`](../source-patches/coa-g1-restore-professions.patch). Apply or port it after
+the December 17 cumulative core changes. The patch introduces `CoA.Professions.AllowJewelcraftingAndInscription`
+(default `0`); the December 20 deployed G1 runtime explicitly sets it to `1` in `coa.conf`. It restores ordinary training and
+recipe/Tradesman's Scroll access for CoA classes through the shared profession policy while keeping
+expansion, skill, rank and primary-profession slot rules. There are no schema or client changes.
+Preserve the G1 setting and the enabled scenario alongside the implementation. Check the actual active
+runtime for the deployed revision and setting.
+
+The December 20 deployed update adds the
+[`Book of Artisans live refresh`](../client-patches/coa-artisans-refresh/README.md) and retains the December 19
+profession restoration. Preserve [`coa-g1-artisans-live-refresh.patch`](../source-patches/coa-g1-artisans-live-refresh.patch)
+after the earlier profession patch and preserve the matching installed `CoAArtisansRefresh` addon. It requests native trainer lists on skill and level changes while the book is visible,
+with server-side owned companion validation and request throttling. These patches require no schema changes.
+Check the current runtime and installed addon identities before subsequent refreshes.
+
+The same December 20 deployment adds the World PvP pilot. Preserve
+[`playerbots-world-pvp-pilot.patch`](../source-patches/playerbots-world-pvp-pilot.patch) in the retained Playerbots
+source and [`coa-g1-world-pvp-tests.patch`](../source-patches/coa-g1-world-pvp-tests.patch) in the core source.
+The pilot defaults off. G1 opts in with `AiPlayerbot.WorldPvPPilot.Enable = 1`,
+`AiPlayerbot.WorldPvPPilot.ParticipationPercent = 25` and `AiPlayerbot.WorldPvPPilot.MinimumLevel = 20`.
+Eligible autonomous random bots adopt real War Mode while rested and keep their persistent cohort.
+An owned ruleset assignment can safely roll back at a rested point. Initiations honor existing native
+PvE, settlement and faction restrictions, cap level differences at four and allow a five-minute target
+respite, with self-defense and ordinary team battles preserved. Keep the realm type PvE. Mode changes
+are intentionally bot-only; preserve current human progress and include bot pilot assignment state
+when rehearsing or recovering a deployment.
+
+The independent [Bagnon inventory sorting patch](../client-patches/coa-bagnon-sort/README.md) preserves
+the December 18 client improvement. Follow its source fingerprints and Lua test fixture when porting
+the change to another Bagnon version.
 
 The [escort jogging and tree-alert improvement](travel-gathering.md) was deployed to G1 on November 28.
 Preserve its opted-in `CoA.EscortJog.Enable = 1` setting, core patch, module/addon protocol changes and focused

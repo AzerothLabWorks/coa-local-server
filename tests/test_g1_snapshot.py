@@ -12,6 +12,7 @@ SNAPSHOTS = {
     "g1-20261128": "6d8ceba6b026d148fdfa7f6c5fb9b8068fc73daa",
     "g1-20261203": "168e64e0baa718f3aa03faa748746f4fb62d1599",
     "g1-20261217": "e49fef4279e96d0de5ea087411461df7e432da7b",
+    "g1-20261220": "e49fef4279e96d0de5ea087411461df7e432da7b",
 }
 
 
@@ -53,7 +54,8 @@ class SnapshotPackage:
             self.assertTrue(item["repository"].startswith("https://github.com/"))
         self.assertEqual(self.manifest["core"]["base_revision"],
                          SNAPSHOTS[self.snapshot_id])
-        self.assertEqual(self.manifest["playerbots"]["source_files_verified"], 1559)
+        self.assertEqual(self.manifest["playerbots"]["source_files_verified"],
+                         1563 if self.snapshot_id == "g1-20261220" else 1559)
 
     def test_installer_not_silently_promoted(self):
         self.assertFalse(self.manifest["installer_default"])
@@ -85,10 +87,17 @@ class SnapshotPackage:
         self.assertEqual(self.reference["inherited_defaults"]["Local.GatheringAlerts.Enable"]["value"], "1")
         self.assertEqual(settings["worldserver.conf"]["Updates.EnableDatabases"], "0")
         self.assertEqual(settings["modules/playerbots.conf"]["Playerbots.Updates.EnableDatabases"], "0")
-        if self.snapshot_id == "g1-20261217":
+        if self.snapshot_id in ("g1-20261217", "g1-20261220"):
             for role in ("worldserver", "authserver"):
                 self.assertEqual(self.reference["container_environment"][role]["TZ"], "America/Phoenix")
             self.assertEqual(self.reference["database_timezone"]["system_time_zone"], "UTC")
+        if self.snapshot_id == "g1-20261220":
+            professions = settings["modules/coa.conf"]
+            self.assertEqual(professions["CoA.Professions.AllowJewelcraftingAndInscription"], "1")
+            bots = settings["modules/playerbots.conf"]
+            self.assertEqual(bots["AiPlayerbot.WorldPvPPilot.Enable"], "1")
+            self.assertEqual(bots["AiPlayerbot.WorldPvPPilot.ParticipationPercent"], "25")
+            self.assertEqual(bots["AiPlayerbot.WorldPvPPilot.MinimumLevel"], "20")
         for entries in settings.values():
             for key in entries:
                 self.assertIsNone(re.search(r"password|databaseinfo|secret|token", key, re.I))
@@ -113,6 +122,22 @@ class SnapshotPackage:
         self.assertIn("1.1.0", toc)
         for name in ("Core.lua", "CoAGatheringAlerts.lua"):
             self.assertIn(name, toc)
+        if self.snapshot_id == "g1-20261220":
+            artisans = self.manifest["artisans_companion"]
+            self.assertFalse(artisans["included_in_core_tree"])
+            package = (self.snapshot / artisans["manifest"]).resolve()
+            addon_dir = (self.snapshot / artisans["addon"]).resolve()
+            self.assertTrue(package.is_relative_to(ROOT))
+            self.assertTrue(addon_dir.is_relative_to(ROOT))
+            companion = json.loads(package.read_text())
+            self.assertEqual(companion["protocol_version"], artisans["protocol_version"])
+            self.assertEqual(companion["version"], artisans["version"])
+            self.assertEqual({p.name for p in addon_dir.iterdir()}, set(companion["files"]))
+            for name, expected_hash in companion["files"].items():
+                self.assertEqual(hashlib.sha256((addon_dir / name).read_bytes()).hexdigest(),
+                                 expected_hash)
+            fixture = package.parent / companion["test"]["path"]
+            self.assertEqual(hashlib.sha256(fixture.read_bytes()).hexdigest(), companion["test"]["sha256"])
 
     def test_client_recipe_links_resolve(self):
         for relative in self.manifest["client_compatibility"]:

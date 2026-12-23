@@ -38,7 +38,7 @@ pilot, not a reproduction of the Forever renderer.
 
 ## Source and activation boundary
 
-For complete source recovery, use the [December 17 cumulative snapshot](../snapshots/g1-20261217/README.md).
+For complete source recovery, use the [December 20 cumulative snapshot](../snapshots/g1-20261220/README.md).
 It preserves this pilot and subsequent local work through the upstream refresh, reconstructible from public pins. The
 incremental patch below remains a historical feature delta and must not be applied again over that snapshot.
 

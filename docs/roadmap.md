@@ -6,7 +6,7 @@ The current packaged installer recipe is **`g1-20261118`**. It incorporates the 
 experience-potion and centaur-reputation repairs, skill-aware gathering alerts, and native Worldforged pickups.
 The earlier `g1-20261029` release stays frozen. New work still requires recorded source, migration handling
 and qualification before it becomes part of another installer recipe. The newer
-[December 17 preservation snapshot](../snapshots/g1-20261217/README.md) records the source deployed December 18,
+[December 20 preservation snapshot](../snapshots/g1-20261220/README.md) records the latest focused deployment,
 based on upstream `e49fef4279e96d0de5ea087411461df7e432da7b`, and its retained customizations. It is not qualified as a
 fresh-install release and does not change the installer default.
 Optional client tools can have separate versions: the
@@ -16,10 +16,13 @@ and its matching client-tool compatibility update do not advance the frozen serv
 | Status | Work | Acceptance target |
 | --- | --- | --- |
 | Packaged installer | CoA bot integration, dungeon fixes, professions, potion reuse, character-specific centaur choices, skill-aware gathering alerts and Worldforged pickups | See [observed results](g1-improvements.md) and [verification](g1-verification.md). |
-| Deployed reference | 1,500 bots, twenty active characters, restored Blood Elf/Draenei starts, spell-name ground attacks and retained client repairs | Source and settings are preserved in the December 17 snapshot, including the local December compatibility repairs. Broader performance, character-list and class/race acceptance remain separate from automated checks. |
+| Deployed reference | 1,500 bots, twenty active characters, restored Blood Elf/Draenei starts, spell-name ground attacks and retained client repairs | Source and settings are preserved in the December 20 snapshot, including the local December compatibility repairs. Broader performance, character-list and class/race acceptance remain separate from automated checks. |
 | Deployed; partial player acceptance | Three-zone weather pilot | Tanaris sandstorm visuals accepted. Stranglethorn rain, Winterspring snow, audio, cycle timing and measured performance remain follow-ups. |
 | Deployed; partial player acceptance | Outdoor escort jogging and tree alerts | Escort jogging confirmed during gameplay. Tree alerts, escort pauses/combat and broader completion coverage remain follow-ups. Final native checks passed 211 assertions; the optional custom-map control remains unavailable. |
 | Deployed; player accepted | Phoenix server time | Preserve America/Phoenix in world and auth services through updates and recovery. Player confirmed daytime scene after restart. |
+| Deployed; player acceptance pending | World PvP pilot | Observe natural War Mode enrollment, safe-town behavior, repeat attack limits and open-world encounters. |
+| Deployed; player acceptance pending | Profession restoration and live Book of Artisans refresh | Test Jewelcrafting and Inscription on CoA characters, including recipe and rank availability while the Book is open. |
+| Client patch installed; player acceptance pending | Bagnon inventory ordering | Verify grey vendor-trash grouping, specialty bags and normal sorting in-game. |
 | Active | Community onboarding and fresh-install acceptance | A clean build and complete new-user walkthrough from compatible client/data through account creation, login and a bot dungeon. The current recipe's isolated empty-database/native startup probe passed using qualified binaries; full installer and client acceptance remain separate. |
 | Active | Playerbot reliability and dungeon feedback | More level ranges, classes, tank/healer/DPS combinations, deaths, reconnects and full dungeon completion; review authored talent coverage beyond level 60. |
 | Active | Reviewed upstream updates | Weekly review, frozen revisions, local-fix overlap/migration checks, isolated qualification, then a versioned release. |

@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "scope": "Sanitized December 20 focused deployment and candidate qualification. Publication compares retained source, settings and binaries without repeating the deployment.",
+  "upstream_revision": "e49fef4279e96d0de5ea087411461df7e432da7b",
+  "local_source_revision": "6eeac317cf1d9d304c77ad3624eae99cbd9b0f43",
+  "previous_snapshot": "g1-20261217",
+  "previous_source_revision": "f5e31d87ccb829d645e8817ddb1ff74e859d8934",
+  "deployed_utc": "2026-12-21T00:52:15.941945+00:00",
+  "deployed_phoenix": "2026-12-20T17:52:15.828704-07:00",
+  "status": "deployed-healthy",
+  "binary_sha256": {
+    "worldserver": "5bfcff42f7e574e8263f0e3d62a7fbe5029f4ee25fc0d1249d43aa1ff6429af8",
+    "authserver": "345c57aaf015d1075ea4ef35efb328244724169cacfbfde3903eab44abf83218",
+    "dbimport": "f36c7afeaff68b514f2c0be9aefbf4566c41a5abd29560f609ea970143bd990e"
+  },
+  "qualification": {
+    "source_stage_checks": 9,
+    "build_targets": 132,
+    "ctest_entries_passed": 1,
+    "isolated_playerbots_policy_harness_passed": true,
+    "enabled_native_cases": 14,
+    "enabled_native_assertions": 409,
+    "disabled_native_cases": 3,
+    "disabled_native_assertions": 118,
+    "native_assertions_total": 527,
+    "companion_lua_assertions": 102,
+    "random_bot_smoke": {
+      "status": "passed",
+      "sample": 32,
+      "cohort_selected": 6,
+      "managed_war_mode_saved": 5,
+      "nonparticipant_war_mode": 0,
+      "max_bots_online": 32,
+      "clean_shutdown": true
+    },
+    "fixture_corrections": [
+      "Enabled profile: original level-scaling fixture expected offset 4; actual G1 offset 3 required adapting view and sent-level assertions. Earlier runs remain recorded privately.",
+      "Disabled profile: exploratory profession fixture used the actual summoned Book of Artisans because optional Wildcard module command was unavailable; corrected results are separately scoped.",
+      "Initial isolated bot smoke fixture assumed chosen identities would persist through initialization; the final run sampled natural bot startup instead."
+    ]
+  },
+  "preserved_reference": {
+    "database_migrations": 0,
+    "schema_and_ledgers_unchanged": true,
+    "bots_online": 1500,
+    "characters_per_realm": 20,
+    "characters_per_account": 128,
+    "human_progress_preserved_before_login": true,
+    "bot_identities_preserved": true,
+    "playerbot_profiles_preserved": true,
+    "original_worldforged_claims_preserved_before_login": true,
+    "schema_compatible_binary_rollback": true,
+    "world_and_auth_timezone": "America/Phoenix",
+    "database_timezone": "UTC",
+    "realm_flag": 0,
+    "realm_readiness_stable_seconds": 15,
+    "profession_restoration": {
+      "CoA.Professions.AllowJewelcraftingAndInscription": 1
+    },
+    "world_pvp_pilot": {
+      "AiPlayerbot.WorldPvPPilot.Enable": "1",
+      "AiPlayerbot.WorldPvPPilot.ParticipationPercent": "25",
+      "AiPlayerbot.WorldPvPPilot.MinimumLevel": "20"
+    },
+    "client_companion_status": "installed-verified",
+    "client_companion_manifest_sha256": "7a05fe6ffbaf33e4e4b09f99a166e1206bdf91eb67b4f9eef004d662c242ee14"
+  },
+  "limits": [
+    "Previous December 17 qualification applies to its own retained snapshot. December 20 focused tests do not re-exercise every previously covered scenario.",
+    "Native ruleset checks and isolated random bot startup cover enrollment and the tested engagement policy. Real-player open-world PvP encounters, safe locations and repeated attacks require gameplay observation.",
+    "Native trainer packet tests and the Lua mock cover the refresh protocol. Rendered client trainer-window behavior with real event ordering and profession gameplay remain pending.",
+    "Fresh installer qualification remains pending and the packaged installer is unchanged."
+  ]
+}

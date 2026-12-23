@@ -15,6 +15,8 @@ The number of modified files is not a count of independent features.
 | Blood Elf wardrobe set models | Repairs the two incomplete Scribe lower-arm models for Blood Elf females while retaining full 3D set previews. | Separate [wardrobe model repair](#wardrobe-set-model-repair). |
 | Venomancer incarnation eligibility | Preserves the reviewed AppearanceCategories eligibility changes for the matching server/client without replacing the catalogue or strings. | Separate [prepare-only recipe](../client-patches/coa-venomancer/README.md); client and server data must be reviewed together. |
 | CoALfgTracker | Displays the supported dungeon's authoritative final objective and completion state. | Ordinary addon; matching server bridge required. |
+| CoAArtisansRefresh | Refreshes the visible Book of Artisans after skill or player level changes. | [Ordinary addon](../client-patches/coa-artisans-refresh/README.md); matching December 20 server implementation required. |
+| Bagnon vendor-trash-first | Groups sellable grey items at the front of ordinary inventory. | [Source patch](../client-patches/coa-bagnon-sort/README.md) for Bagnon 2.13.4. |
 | CoAGatheringAlerts | Pings nearby active tracked herbs/minerals and, with version 1.1.0, eligible trees that meet Woodcutting ability, skill and carried-axe requirements. | Ordinary addon; matching server bridge required. |
 | GMCommandCenter_CoA | CoA GM command interface, with commands disabled until configured for the intended realm. | Ordinary addon. |
 | COAResourceMonitor | Shows the custom classes' simultaneous resources. | Ordinary addon. |
@@ -53,7 +55,7 @@ uses `COA_LFG_STATUS` version 1. Those server components are included in both th
 
 The maintained reference now uses **CoAGatheringAlerts 1.1.0**, which negotiates version 2 for trees and falls
 back to version 1 on older servers. Its three source files are included in the
-[December 17 companion](../snapshots/g1-20261217/companion-gathering/addon/CoAGatheringAlerts).
+[December 20 companion](../snapshots/g1-20261220/companion-gathering/addon/CoAGatheringAlerts).
 The separate addons repository's older release was not updated by this publication. To use trees, pair the
 new addon with the matching server component, fully close the game, back up the existing addon folder, and
 replace only its three files. Preserve SavedVariables and other addons. Follow the
@@ -63,6 +65,13 @@ Installing only an addon on an unrelated server does not add server node detecti
 Native Worldforged sparkles and collection tracking need the November 18 server recipe and compatible world
 data; they do not need an additional addon or client patch. The separate optional client tools below retain
 their own versions and installation steps.
+
+## Book of Artisans and Bagnon sorting
+
+Use the [Artisans refresh package](../client-patches/coa-artisans-refresh/README.md) with the December 20
+server protocol. Its addon folder, manifest and Lua tests are provided here. The [Bagnon sorting package](../client-patches/coa-bagnon-sort/README.md)
+contains a patch and test fixture for the reviewed Bagnon 2.13.4 sort button. Follow each package guide
+with the game closed and keep your existing addon settings and backups. Both await in-game acceptance.
 
 ## WeakAuras and the separate range repair
 

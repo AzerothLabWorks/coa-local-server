@@ -20,12 +20,20 @@ using the existing binaries and database schema follows the maintenance authoriz
 
 ## Preserve the current G1 snapshot
 
-Read `snapshots/g1-20261217/README.md` and `reference-settings.json` when preparing an update or recovery.
+Read `snapshots/g1-20261220/README.md` and `reference-settings.json` when preparing an update or recovery.
 The reference realm now uses 1,500 bots, additive bot population preservation, twenty active character slots,
 spell-name/ID ground-target casting including eligible temporary attack summons, original Blood Elf/Draenei
 starts, the opted-in three-zone weather pilot,
 outdoor escort jogging and skill/tool-aware tree alerts. Retain the earlier profession, dungeon and client work.
 Compare the actual active runtime and deployment records; a newer qualified snapshot may supersede this one.
+Preserve the December 19 Jewelcrafting/Inscription restoration patch and opted-in profession setting
+documented in `docs/g1-updates.md` when carrying the December 20 deployed runtime forward.
+Preserve the Book of Artisans live refresh protocol and matching `CoAArtisansRefresh` addon when
+carrying the December 20 combined deployment forward; see `docs/g1-updates.md`.
+Preserve the opt-in World PvP pilot, Playerbots source patch and policy harness together when carrying
+the December 20 deployed source forward; retain the native PvE and safe-town rules.
+Preserve the version-aware Bagnon inventory-sort patch and its tests during client updates; see
+`client-patches/coa-bagnon-sort/README.md`. Check the installed source fingerprint before replacement.
 Keep the gathering module and its version 2 tree protocol/addon together. Preserve the Venomancer client/server
 appearance compatibility recipe alongside the wardrobe repair. Never replay historical SQL blindly or reset
 bot/character data. The snapshot is a source-preservation bundle, not a qualified fresh installer release.

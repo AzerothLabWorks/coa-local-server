@@ -3,7 +3,31 @@
 Verification describes a particular source release and test scope. A passing source check, a successful
 build, and a completed in-game dungeon are different evidence. None certifies every class or dungeon.
 
-## Latest deployed source preservation: g1-20261217
+## Latest deployed source preservation: g1-20261220
+
+The [December 20 snapshot](../snapshots/g1-20261220/README.md) retains upstream
+`e49fef4279e96d0de5ea087411461df7e432da7b` and the focused core revision
+`6eeac317cf1d9d304c77ad3624eae99cbd9b0f43`, with the cumulative Playerbots patch.
+Deployed worldserver SHA-256:
+`5bfcff42f7e574e8263f0e3d62a7fbe5029f4ee25fc0d1249d43aa1ff6429af8`.
+
+| Scope | December 20 evidence |
+| --- | --- |
+| Source/build | Nine source checks, incremental build (132 targets), unit test and standalone World PvP policy harness passed. |
+| Native gameplay, pilot enabled | 14 cases and 409 assertions passed, including an exploratory level-scaling control adjusted to G1's actual offset of three. Earlier fixture failures remain recorded. |
+| Native gameplay, pilot disabled | Three cases and 118 assertions passed, including an adapted upstream default-off profession control using the real Artisans summon. |
+| Actual random bots | Isolated 32-bot startup; six selected cohort members, five saved native War Mode assignments, zero nonparticipant assignments and clean shutdown. |
+| Client companion | Artisans Lua 5.1 mock fixture passed 102 assertions; installed addon files match the package. Bagnon's independent offline fixture passed 2,198 assertions and its installed source matches the patch. |
+| Live cutover | Fresh verified backup, binary identity and database ledger/preservation checks, normal startup and login readiness, all 1,500 bots online. Phoenix time and twenty active character slots retained. Zero schema migrations. |
+
+These are focused tests and deployment checks. Corrected level-scaling and default-off profession controls
+retain their exploratory scope. The actual bot smoke check verifies enrollment and persistence.
+World combat behavior, the live trainer window, restored professions and Bagnon inventory sorting await
+player acceptance. A fresh install of the December 20 snapshot needs separate qualification.
+
+<a id="latest-deployed-source-preservation-g1-20261217"></a>
+
+## Historical deployed source preservation: g1-20261217
 
 The [December 17 snapshot](../snapshots/g1-20261217/README.md) preserves upstream
 `e49fef4279e96d0de5ea087411461df7e432da7b` and compiled local revision

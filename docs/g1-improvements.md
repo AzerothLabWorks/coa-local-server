@@ -3,6 +3,32 @@
 This records the maintained reference realm and published preservation recipes, not a claim that all
 upstream CoA content is complete. The reference realm and community installer have separate verification records.
 
+## December 20 focused profession and World PvP deployment
+
+G1 restored Jewelcrafting and Inscription for custom CoA classes through the native trainer and recipe rules.
+The Book of Artisans now requests a fresh trainer list after skill or level changes while the Book is visible,
+using the matching CoAArtisansRefresh companion addon. The server validates ownership and limits requests.
+
+A stable cohort of 25% of eligible autonomous random bots at level 20 and above adopts native War Mode when
+rested. Existing PvE and safe-town protection remain in force, with a maximum four-level initiation difference,
+five-minute repeat-attack cooldown, natural questing and normal self-defense. Enrollment occurs gradually.
+
+The combined rebuild passed 527 native gameplay assertions, 102 client Lua checks, the World PvP policy harness,
+and an isolated 32-random-bot startup test. Five of six cohort-selected test bots adopted and saved genuine War Mode;
+no nonparticipant did. The deployed realm passed a fresh backup, human progression and bot identity checks,
+realm readiness and all 1,500 bots online. There were no schema migrations. In-game acceptance of the new features
+remains pending. Preserve the focused patches and settings in the [update guide](g1-updates.md#prepare-the-next-release)
+in the [December 20 cumulative snapshot](../snapshots/g1-20261220/README.md).
+See [verification](g1-verification.md#latest-deployed-source-preservation-g1-20261220) for the test scope.
+
+## December 18 Bagnon inventory sorting
+
+The [Bagnon sort patch](../client-patches/coa-bagnon-sort/README.md) groups grey-quality items with a
+known positive vendor value at the front of the ordinary inventory group. Other items retain the usual
+category order. Specialty bags, bank and guild-bank sorting retain their existing behavior. The reviewed
+Bagnon 2.13.4 patch passed 2,198 offline Lua 5.1 assertions and its installed source matches the published
+SHA-256. In-game acceptance remains pending.
+
 ## December 18 Phoenix server time
 
 G1's game containers previously used UTC while the host used Phoenix time. Both game services now use
@@ -13,7 +39,7 @@ at about 4 PM local time. See [server time and preservation](server-time.md).
 
 ## December 17 upstream refresh
 
-The [latest cumulative snapshot](../snapshots/g1-20261217/README.md) preserves the qualified source over
+The [December 17 cumulative snapshot](../snapshots/g1-20261217/README.md) preserves the qualified source over
 public upstream `e49fef4279e96d0de5ea087411461df7e432da7b`, incorporating 133 upstream commits after the
 December 11 refresh. Both upgrades retain the same local improvement set and the matching gathering addon.
 The packaged November 18 installer remains separately versioned.

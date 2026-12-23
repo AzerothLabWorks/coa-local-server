@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "addon": "Bagnon",
+  "version": "2.13.4",
+  "interface": 30300,
+  "target": "Interface/AddOns/Bagnon/components/sortBtn.lua",
+  "original_sha256": "4783a8c7bcad4bf220b880edd6af34f4ed12b2adc8650f0e42892fe45eb6e1d9",
+  "patched_sha256": "1a1b27f62f7b15c42921ba35ffdbbf3eb4168f2c9fa244af51f2c24c212a85e6",
+  "original_line_endings": "CRLF",
+  "patch": "vendor-trash-first.patch",
+  "patch_sha256": "25270222a9fc2ee25620d562707c095f39ed9153bebb9b620bd02e544d59a3de",
+  "test": "cases.lua",
+  "test_sha256": "cfaa62a56fd5e50e665d7647a6302dc914b1d832a599c587234f65d52186c133",
+  "qualification": {
+    "lua_version": "5.1",
+    "syntax_check": "passed",
+    "offline_simulated_assertions": 2198,
+    "native_gameplay": "pending player UI reload and vendor sorting trial"
+  },
+  "scope": "Inventory sort only; grey quality with positive known vendor price first; remaining existing categories; equal item IDs grouped without deliberate stack merges; normal bank and guild bank ordering."
+}
