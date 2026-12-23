@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "addon": "CoAGearAdvisor",
+  "version": "1.0.1",
+  "interface": 30300,
+  "profile_source": {
+    "core_revision": "6eeac317cf1d9d304c77ad3624eae99cbd9b0f43",
+    "ChrSpecs_dbc_sha256": "1a602c618ba0aa24406fe482561d5b98133772d651e069ffc14d7ddd01988894",
+    "classes": 21,
+    "specializations": 70,
+    "stat_priority": "Native primary attributes and authored ordinal PvE gear guidance; no numeric simulation weights"
+  },
+  "files": {
+    "CoAGearAdvisor.toc": "3839b23935e436be7b5be339624424a2a759abb7641dfd3c3cbdef7e59879390",
+    "Profiles.lua": "bb19e3ddb93b49b1dddb3d58c0105a0fd5cfdf3e424b9db0eb8af85ddaa658ef",
+    "Scoring.lua": "ec72b178c2c046324712e64caa273239b63b5ae1587eab2032dc603916a28031",
+    "Core.lua": "8de902e0cd688b91d3333829f3fb69bd4e7b914973a888546b202e187b40aa16"
+  },
+  "tests": {
+    "tests/scoring.lua": {
+      "sha256": "c690071c8410c85ef2dd8bb03a03dce2f3a321d4949f790f3bbf961f4a7b3fe5",
+      "assertions": 88
+    },
+    "tests/integration.lua": {
+      "sha256": "a451c7f7d61930b9032fa38de1f6ce142c9a8b5c730850555bf826d98189204c",
+      "assertions": 672
+    }
+  },
+  "qualification": {
+    "lua_version": "5.1",
+    "syntax": "passed",
+    "offline_assertions": 760,
+    "rendered_client_acceptance": "Player confirmed initial advisor and Riftblade planning tooltip work on December 23, 2026; movable launcher acceptance pending."
+  }
+}

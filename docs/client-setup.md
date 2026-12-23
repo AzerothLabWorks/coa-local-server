@@ -21,13 +21,14 @@ The number of modified files is not a count of independent features.
 | CoAGatheringAlerts | Pings nearby active tracked herbs/minerals and, with version 1.1.0, eligible trees that meet Woodcutting ability, skill and carried-axe requirements. | Ordinary addon; matching server bridge required. |
 | GMCommandCenter_CoA | CoA GM command interface, with commands disabled until configured for the intended realm. | Ordinary addon. |
 | COAResourceMonitor | Shows the custom classes' simultaneous resources. | Ordinary addon. |
+| CoAGearAdvisor | Displays primary stats and gear advice for 21 CoA classes and 70 specializations, with slot-aware hover comparisons and a movable launcher. | Separate [Gear Advisor 1.0.1 ZIP](https://github.com/AzerothLabWorks/addons/releases/download/gear-advisor-1.0.1/CoAGearAdvisor-1.0.1.zip). |
 | WeakAuras for CoA | Ascension-adapted display/trigger addon with the reviewed icon cooldown guard. | Separate six-folder [5.21.2-alw.1 package](https://github.com/AzerothLabWorks/addons/releases/tag/weakauras-coa-5.21.2-alw.1); manual installation below. |
 | CoAVolFog | Optional volumetric fog and modern water from the separate upstream graphics project. | Separate source build and optional manual installation below. |
 
 The local G1 client has player acceptance for talent persistence, the tested appearance/vanity paths, range
 checks, dungeon objectives, gathering visual pings, outdoor fog/water, and opening character creation without
-reselecting the realm. This does not certify every client
-distribution, appearance, map, GPU, or addon combination. Sound and alert preferences remain user settings.
+reselecting the realm. The player also accepted the original Gear Advisor and its Riftblade planning tooltip.
+This does not certify every client distribution, appearance, map, GPU, or addon combination. Sound and alert preferences remain user settings.
 
 The reference client also has a separate **CoAVanityTools** addon for convenience/consumable delivery and
 lighter spell-cosmetic browsing without animated spell-effect grid previews. Armor set previews remain 3D.
@@ -49,7 +50,7 @@ pwsh scripts/Install-CoAAddons.ps1 -ClientPath 'D:\Games\CoA' -PackageDirectory 
 Review the check output, fully close the game, then use `-Action Install`. The installer supports selecting
 individual addons with `-Addons` and receipt-based rollback. Keep its backup/receipt folder. It does not copy
 our account settings, personal aura definitions, action bars, or SavedVariables into your client. This
-four-addon installer does not install the separate WeakAuras package.
+four-addon installer does not install the separate WeakAuras or Gear Advisor packages.
 
 The published `g1-20261029` addon package uses `COAGATHER` version 1 for herbs/minerals; the dungeon tracker
 uses `COA_LFG_STATUS` version 1. Those server components are included in both the `g1-20261029` and
@@ -67,6 +68,29 @@ Installing only an addon on an unrelated server does not add server node detecti
 Native Worldforged sparkles and collection tracking need the November 18 server recipe and compatible world
 data; they do not need an additional addon or client patch. The separate optional client tools below retain
 their own versions and installation steps.
+
+## CoA Gear Advisor
+
+Download [CoA Gear Advisor 1.0.1](https://github.com/AzerothLabWorks/addons/releases/download/gear-advisor-1.0.1/CoAGearAdvisor-1.0.1.zip)
+from the canonical addons repository and extract its `CoAGearAdvisor` folder under your compatible
+client's `Interface/AddOns` directory. Restart the client and enable it at character selection if needed.
+Open the summary with `/coagear`, `/gearadvisor`, or the movable Gear Advisor button. Left-drag moves
+the button and right-click restores its default position. The position is saved for each character.
+
+Use the arrows to plan another specialization or begin planning before specialization selection.
+**Auto** restores the native active specialization. Tooltips identify the planned specialization, compare
+listed stats and comparable weapon DPS with equipped slots, and mark gains, losses and trade-offs.
+Rings and trinkets display alternative slots. Ambiguous talent-dependent weapon pairings receive a note.
+Toggle tooltip guidance through the panel or `/coagear tooltips`.
+
+Runemaster Engravement (61) uses Agility and dual one-handed weapon guidance, Glyphic (62) uses Intellect
+and Spirit with caster weapons, and Riftblade (63) uses Agility and two-handed weapon guidance. The
+[reference source and manifest](../client-addons/CoAGearAdvisor/README.md) record the retained
+ChrSpecs data, authored ordinal PvE advice, base-coefficient examples and scope of the tests. Damage and
+healing depend on talents, stat conversions, mitigation and procs as well as listed item stats.
+
+Gear Advisor is client-only and has no server protocol or archive patch requirement. It is independently
+versioned, and the frozen G1 installer still selects its original release.
 
 ## Character creation flow repair
 

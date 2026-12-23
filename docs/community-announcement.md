@@ -23,6 +23,7 @@ been testing through ordinary questing and dungeon runs:
 - An opt-in World PvP pilot with autonomous bots using native War Mode, level balancing and repeat-attack limits.
 - A separate Bagnon sorting patch that groups sellable grey items first.
 - A client character creation flow repair, confirmed in game to open creation without asking the player to choose the same realm twice.
+- CoA Gear Advisor, a client-only addon with primary stat, armor and weapon guidance covering 21 custom classes and all 70 reviewed native specializations. It includes specialization planning, gear comparison tooltips and a movable button.
 - Native Worldforged sparkles that disappear after collection, a reusable duration-stacking experience potion,
   and character-specific Gelkis/Magram choices, alongside the talent, appearance and dungeon fixes.
 - Companion GM tools, resource display and dungeon tracker addons; a separate Ascension WeakAuras compatibility
@@ -42,11 +43,13 @@ WeakAuras and environmental graphics have their own setup instructions.
 - [Pinned November 18 source recipe](https://github.com/AzerothLabWorks/coa-local-server/blob/main/releases/g1-20261118/manifest.json)
 - [Latest maintained source snapshot](https://github.com/AzerothLabWorks/coa-local-server/blob/main/snapshots/g1-20261220/README.md)
 - [Four companion addon downloads](https://github.com/AzerothLabWorks/addons/releases/tag/g1-20261029)
+- [CoA Gear Advisor 1.0.1 download](https://github.com/AzerothLabWorks/addons/releases/download/gear-advisor-1.0.1/CoAGearAdvisor-1.0.1.zip) and [release notes](https://github.com/AzerothLabWorks/addons/releases/tag/gear-advisor-1.0.1)
 - [WeakAuras for CoA download and setup](https://github.com/AzerothLabWorks/addons/blob/main/docs/weakauras-coa.md)
 - [Playerbot guide, roles and mount behavior](https://github.com/AzerothLabWorks/coa-local-server/blob/main/docs/playerbots.md)
 - [Test scope](https://github.com/AzerothLabWorks/coa-local-server/blob/main/docs/g1-verification.md) and [roadmap](https://github.com/AzerothLabWorks/coa-local-server/blob/main/docs/roadmap.md)
 
-Credit goes to the upstream CoA/AzerothCore developers, mod-playerbots, Zyth's CoA Bots, the WeakAuras and
+Credit goes to the upstream CoA/AzerothCore developers, mod-playerbots, Zyth's CoA Bots, Ascension
+Sidekick for the authored gear-stat ordering that informs Gear Advisor, the WeakAuras and
 Ascension addon contributors, and the graphics/community contributors whose work makes this possible.
 This project focuses on integrating, testing and sharing the local setup and its improvements. We developed
 and tested these integrations in collaboration with OpenAI Codex, using automated checks and ordinary gameplay

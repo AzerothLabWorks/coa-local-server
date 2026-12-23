@@ -3,6 +3,29 @@
 This records the maintained reference realm and published preservation recipes, not a claim that all
 upstream CoA content is complete. The reference realm and community installer have separate verification records.
 
+## December 23 CoA Gear Advisor 1.0.1
+
+The [standalone addon](https://github.com/AzerothLabWorks/addons/releases/tag/gear-advisor-1.0.1) covers 21 custom classes and 70 native specialization IDs,
+including the alternate IDs 95–101. The player can inspect primary attributes, ordinal stat priorities,
+weapon and armor guidance and item-tooltip comparisons with equipped slots. The summary supports planning
+a specialization before selecting it in game, and the tooltips mark the planned specialization. Version
+1.0.1 replaces the original character-sheet entry with a movable, per-character launcher next to the CoA GM
+default position. Click to open, left-drag to move and right-click to reset. The slash commands remain available.
+
+The retained December 20 G1 data establishes the Runemaster profiles. Engravement (61) and Riftblade (63)
+prioritize Agility, with dual one-handed and two-handed weapon guidance respectively. Glyphic (62) uses
+Intellect and Spirit with caster weapons. Primary attributes follow the mounted `ChrSpecs.dbc`, and readable
+priority tiers build on the authored CoA specialization gear profiles. Comparisons use listed stats and comparable
+weapon DPS, with examples of base AP/SP scaling for three Runemaster abilities. Actual damage and healing
+also depend on talents, stat conversions, caps, target conditions and procs.
+
+The original advisor worked in the reference client and the player confirmed the Riftblade planning tooltip.
+Version 1.0.1 passed 760 offline Lua 5.1 assertions (88 scoring and 672 integration), including the launcher
+click, drag, reset and reload-restoration fixtures. Rendered-client acceptance of the movable launcher
+remains open. The [reference source and tests](../client-addons/CoAGearAdvisor/README.md) are preserved here,
+and [AzerothLabWorks/addons](https://github.com/AzerothLabWorks/addons) is the canonical distribution.
+The addon requires no server change.
+
 ## December 23 character creation flow repair
 
 On a remembered realm the previous client GlueXML compatibility guard opened the creation screen,

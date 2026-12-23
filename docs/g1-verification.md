@@ -3,6 +3,25 @@
 Verification describes a particular source release and test scope. A passing source check, a successful
 build, and a completed in-game dungeon are different evidence. None certifies every class or dungeon.
 
+## December 23 CoA Gear Advisor 1.0.1
+
+The [reference addon](../client-addons/CoAGearAdvisor/README.md) is independently released through
+[AzerothLabWorks/addons](https://github.com/AzerothLabWorks/addons/releases/tag/gear-advisor-1.0.1). Its reviewed native specialization data derives from the
+December 20 G1 realm (core `6eeac317cf1d9d304c77ad3624eae99cbd9b0f43`). The source
+[manifest](../client-addons/CoAGearAdvisor/manifest.json) records the retained ChrSpecs DBC fingerprint
+and the four installed addon file hashes.
+
+- Lua 5.1 syntax checks passed for the three source modules.
+- 88 scoring and 672 integration assertions passed, including the 21 class and 70 specialization profiles,
+  item and slot comparisons, specialization planning, launcher creation, click handling, saved drag
+  position, reset and simulated reload.
+- The reference player confirmed the original advisor and Riftblade planning tooltip in the client.
+  Rendered launcher interaction and wider gameplay validation of priority guidance remain open.
+
+The comparisons are based on listed item stats and comparable weapon DPS. Runemaster base-coefficient
+examples use verified direct AP/SP terms, with complete combat damage or healing outside the test scope.
+There is no server deployment or schema migration associated with the addon.
+
 ## December 23 client creation flow repair
 
 The [version-pinned client recipe](../client-patches/coa-character-creation/README.md) passed three Lua 5.1
