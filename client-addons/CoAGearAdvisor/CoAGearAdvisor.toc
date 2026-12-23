@@ -1,0 +1,10 @@
+## Interface: 30300
+## Title: CoA Gear Advisor
+## Notes: Specialization guidance and item comparisons for Conquest of Azeroth.
+## Author: AzerothLabWorks
+## Version: 1.0.1
+## SavedVariablesPerCharacter: CoAGearAdvisorDB
+
+Profiles.lua
+Scoring.lua
+Core.lua

@@ -4,6 +4,7 @@ import importlib.util
 import json
 from pathlib import Path
 import subprocess
+import shutil
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -81,6 +82,34 @@ class Patches(unittest.TestCase):
         self.assertEqual(creation_members, patch_members)
         creation_members.add(creation["protected_member"]["path"])
         self.assertTrue(creation_members.isdisjoint(baseline["members"]))
+
+    def test_gear_advisor_preservation_manifest(self):
+        package = SCRIPT.parents[1] / "client-addons/CoAGearAdvisor"
+        manifest = REPAIR.read_json(package / "manifest.json")
+        self.assertEqual(manifest["addon"], "CoAGearAdvisor")
+        self.assertEqual(manifest["interface"], 30300)
+        toc = (package / "CoAGearAdvisor.toc").read_text()
+        self.assertIn("## Version: " + manifest["version"], toc)
+        for name, expected in manifest["files"].items():
+            self.assertEqual(hash_bytes((package / name).read_bytes()), expected)
+        for name, fixture in manifest["tests"].items():
+            self.assertEqual(hash_bytes((package / name).read_bytes()), fixture["sha256"])
+
+    def test_gear_advisor_lua_fixtures(self):
+        lua = shutil.which("lua5.1")
+        if lua is None:
+            self.skipTest("Lua 5.1 unavailable")
+        package = SCRIPT.parents[1] / "client-addons/CoAGearAdvisor"
+        manifest = REPAIR.read_json(package / "manifest.json")
+        commands = {
+            "tests/scoring.lua": package / "Scoring.lua",
+            "tests/integration.lua": package,
+        }
+        for fixture, argument in commands.items():
+            result = subprocess.run([lua, str(package / fixture), str(argument)],
+                                    check=True, text=True, capture_output=True)
+            self.assertIn(str(manifest["tests"][fixture]["assertions"]) + " assertions passed",
+                          result.stdout)
 
     def test_transform_preserves_newlines(self):
         for newline in (b"\n", b"\r\n"):

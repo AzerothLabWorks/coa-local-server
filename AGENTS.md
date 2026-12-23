@@ -75,6 +75,15 @@ review newer source before porting. The player confirmed direct creation entry o
 Keep intermittent native customization crash recurrence and repeated in-client transitions separate
 from Lua regression coverage.
 
+## Preserve Gear Advisor
+
+Read `client-addons/CoAGearAdvisor/README.md` and its manifest when updating client addons or CoA
+specialization data. Version 1.0.1 covers the retained 21 custom classes and 70 specialization IDs.
+Preserve the versioned launcher, per-character settings and the native-primary-stat/ordinal-priority
+source provenance. The canonical distribution is [AzerothLabWorks/addons](https://github.com/AzerothLabWorks/addons/releases/tag/gear-advisor-1.0.1).
+Review class data and comparison guidance before porting to newer builds, rerun the Lua scoring and
+integration checks, and keep rendered-client observations distinct from mock coverage.
+
 ## Preserve Phoenix server time
 
 Read `docs/server-time.md` when replacing G1 containers or recovering the realm. Preserve

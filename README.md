@@ -15,7 +15,8 @@ twenty active character slots and previous local improvements. The latest deploy
 Jewelcrafting and Inscription, adds live Book of Artisans refresh with its companion addon, and
 introduces an opt-in World PvP pilot. The separate Bagnon inventory patch groups sellable grey items first.
 On December 23 the reference client received a [character creation flow repair](client-patches/coa-character-creation/README.md);
-the player confirmed direct entry into creation without selecting the realm again.
+the player confirmed direct entry into creation without selecting the realm again. The reference client also now has
+[CoA Gear Advisor 1.0.1](https://github.com/AzerothLabWorks/addons/releases/tag/gear-advisor-1.0.1), a standalone specialization and gear comparison addon.
 See [qualification](docs/g1-verification.md#latest-deployed-source-preservation-g1-20261220) for automated
 checks and deployment health. Player acceptance of the December 20 features is pending.
 
@@ -58,6 +59,7 @@ and gameplay observed on the existing reference realm.
 | Character progression | Native talent persistence, the Defiance/Hellfire Imp correction, improved Book of Artisans profession filtering, quest-display resynchronization, and restored original Blood Elf/Draenei starts. |
 | Character selection | The reference realm's November 22 configuration enables 20 active characters on one account/realm using the existing scrolling client list. This is a separate [post-release configuration recipe](docs/character-slots.md), not a change to the frozen installer defaults. |
 | Character creation | [Client realm-selection repair](client-patches/coa-character-creation/README.md) resolves missing realm advertisements before opening creation, resumes on the sole eligible connected realm and protects against overlapping screen transitions. Player confirmed direct creation entry. |
+| Gear guidance | [CoA Gear Advisor 1.0.1](https://github.com/AzerothLabWorks/addons/releases/tag/gear-advisor-1.0.1) covers 21 custom classes and 70 native specializations, with primary attributes, stat priority tiers, armor and weapon advice, specialization planning, equipped-item tooltips and a movable launcher. |
 | Gathering alerts | Private minimap pings for eligible herbs, minerals and trees. Trees require Find Trees, sufficient Woodcutting, a learned gathering ability and a carried compatible axe. The snapshot includes Gathering Alerts 1.1.0. |
 | Ground-target casting | Opt-in `.casttarget` accepts spell names or IDs for eligible learned ground-target attacks, including Falcon's Call and qualifying temporary attack summons. Movement and utility summons retain manual aiming; ordinary spell buttons and `/cast` are unchanged. |
 | Outdoor escorts | Opt-in normal jogging for eligible player-bound escort travel, retaining authored pauses and combat behavior. |
@@ -135,6 +137,10 @@ release manifests retain their original ten-active-character setting.
 ## Client setup
 
 - [Client compatibility and optional graphics](docs/client-setup.md): version-aware patch preparation, backup and rollback.
+- CoA Gear Advisor 1.0.1 ([download ZIP](https://github.com/AzerothLabWorks/addons/releases/download/gear-advisor-1.0.1/CoAGearAdvisor-1.0.1.zip),
+  [release and checksums](https://github.com/AzerothLabWorks/addons/releases/tag/gear-advisor-1.0.1)).
+  Open with `/coagear`, `/gearadvisor`, or the movable Gear Advisor button. The
+  [reviewed reference source and tests](client-addons/CoAGearAdvisor/README.md) record its G1 data and test scope.
 - [Character creation flow repair](client-patches/coa-character-creation/README.md): post-release, version-pinned
   client patch for the unnecessary realm-selection loop, with 124 Lua checks and player acceptance.
 - [Wardrobe model repair](client-patches/coa-wardrobe/README.md): the November 21 client fix, successful player testing,
@@ -182,7 +188,9 @@ correction also passed startup and player daylight acceptance. The December 20 f
 32-bot startup test. The realm resumed with 1,500 bots and preserved progression. The independent Bagnon
 patch passed 2,198 offline Lua assertions. The December 23 character creation flow repair passed 124 Lua
 assertions and the player confirmed that creation opens without selecting the realm again. The intermittent
-native customization crash remains a separate observation item. The verification guide records pending
+native customization crash remains a separate observation item. Gear Advisor 1.0.1 passed 760 simulated
+Lua assertions, and the reference player accepted the original advisor and Riftblade planning tooltip. The
+movable launcher awaits rendered-client confirmation. The verification guide records pending
 player acceptance, unavailable profiles, test-fixture corrections, remaining gameplay checks and the older shutdown assertion separately.
 
 Original release tooling is provided under GPL-2.0-or-later. Existing components retain their own notices and

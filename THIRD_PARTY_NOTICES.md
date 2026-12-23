@@ -16,6 +16,10 @@ original copyright and license notices; this statement does not relicense third-
   and authored rule data incorporated in the release. Relevant provenance is retained in the patch and migration
   headers, including reference revision `36c4b93ae0688c19e6baa718f296302071ae30b3`.
 - Authored profile data credits **ascensionsidekick.com** in the upstream guide and the safe rotation migration.
+  CoA Gear Advisor adapts the ordinal stat-priority guidance in the retained `CoaSpecStatWeights.h` profiles,
+  which credit Ascension Sidekick for stat ordering. Native specialization attributes and IDs derive from
+  the reviewed CoA `ChrSpecs.dbc` data. See the [Gear Advisor reference](client-addons/CoAGearAdvisor/README.md)
+  for the source revision, data fingerprint and weapon/armor provenance.
 - **LibRangeCheck** and **WeakAuras** retain their existing source notices. The client recipe documents the
   compatibility changes without replacing users' saved auras.
 - **Bagnon** 2.13.4 credits Tuller in its addon metadata and Sushi Regular for the bag sorter.

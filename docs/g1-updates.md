@@ -153,6 +153,13 @@ roster and progression while diagnosing; do not restore an old character databas
 
 ## Client preservation check
 
+Preserve [CoA Gear Advisor 1.0.1](../client-addons/CoAGearAdvisor/README.md) as an independent
+client addon. The [canonical release](https://github.com/AzerothLabWorks/addons/releases/tag/gear-advisor-1.0.1) pairs the four addon files with its manifest
+and checksums. Verify the retained specialization data after upstream class, talent or item-scaling changes,
+review the ordinal gear priorities, rerun the Lua fixtures and retain per-character settings when updating.
+The original advisor and Riftblade planning tooltip received player acceptance, with movable-launcher
+interaction still awaiting rendered-client confirmation.
+
 Preserve the [December 23 character creation flow repair](../client-patches/coa-character-creation/README.md)
 when reviewing compatible client archives or character-selection changes. Match all three GlueXML member
 identities and the reviewed archive fingerprint, keep the realm-card protocol and twenty-slot settings,
