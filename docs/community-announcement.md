@@ -1,8 +1,7 @@
 # Community announcement
 
-The text below describes the frozen `g1-20261118` source recipe on the repository's main branch and the
-separately versioned addon packages. Its source/package checks and reference-realm acceptance are described
-in the verification guide; earlier fresh-install evidence remains identified by its original release.
+The text below covers the frozen `g1-20261118` installer, December 20 source-preservation snapshot
+and separately versioned client packages. The verification guide identifies the scope of each release.
 
 ---
 
@@ -19,15 +18,19 @@ been testing through ordinary questing and dungeon runs:
   and location requirements.
 - Four-point profession skill gains and a two-second maximum for crafting, smelting, mining and skinning,
   while preserving faster casts.
-- Live tracked herb/mineral minimap pings and sound, filtered by the character's gathering skill.
+- Tracked herb/mineral/tree minimap pings and sound, filtered by gathering skill and relevant tool requirements.
+- Restored Jewelcrafting and Inscription for CoA classes and live Book of Artisans trainer refresh as skills increase.
+- An opt-in World PvP pilot with autonomous bots using native War Mode, level balancing and repeat-attack limits.
+- A separate Bagnon sorting patch that groups sellable grey items first.
 - Native Worldforged sparkles that disappear after collection, a reusable duration-stacking experience potion,
   and character-specific Gelkis/Magram choices, alongside the talent, appearance and dungeon fixes.
 - Companion GM tools, resource display and dungeon tracker addons; a separate Ascension WeakAuras compatibility
   package; and instructions for optional CoAVolFog environmental graphics.
 
-My reference realm runs 1,000 bots. That's an observed result on my system, not a hardware requirement or
-performance guarantee. More dungeon/class testing remains active, including authored bot talent coverage
-beyond level 60 and measured testing toward 1,500 bots.
+My reference realm runs 1,500 bots and supports twenty active characters on one account. The population
+is an observed result on my system. More dungeon/class testing remains active, including authored bot talent
+coverage beyond level 60. Automated checks passed for the December 20 features, with player testing pending.
+The December 20 snapshot is available for source reconstruction; November 18 remains the packaged installer.
 
 This is a **source release with setup tools** for local play. You'll need Ubuntu/Linux or WSL2, Docker, and
 your own compatible CoA client and matching extracted data. Data preparation still requires a separate
@@ -36,6 +39,7 @@ WeakAuras and environmental graphics have their own setup instructions.
 
 - [Current server source and installation guide](https://github.com/AzerothLabWorks/coa-local-server)
 - [Pinned November 18 source recipe](https://github.com/AzerothLabWorks/coa-local-server/blob/main/releases/g1-20261118/manifest.json)
+- [Latest maintained source snapshot](https://github.com/AzerothLabWorks/coa-local-server/blob/main/snapshots/g1-20261220/README.md)
 - [Four companion addon downloads](https://github.com/AzerothLabWorks/addons/releases/tag/g1-20261029)
 - [WeakAuras for CoA download and setup](https://github.com/AzerothLabWorks/addons/blob/main/docs/weakauras-coa.md)
 - [Playerbot guide, roles and mount behavior](https://github.com/AzerothLabWorks/coa-local-server/blob/main/docs/playerbots.md)

@@ -8,17 +8,19 @@ This project builds on [Conquest-of-AzerothCore/azerothcore-wotlk-coa](https://g
 reviewable version of the integration used by AzerothLabWorks. You supply the compatible game client
 and extracted data; this repository does not contain a full client, character database, or game-data download.
 
-**Latest deployed reference:** the [December 17 preservation snapshot](snapshots/g1-20261217/README.md),
-based on upstream `e49fef4279e96d0de5ea087411461df7e432da7b` and deployed late on December 17 MST (December 18 UTC). It incorporates
-314 upstream commits since the December 3 snapshot and retains all earlier local improvements. Recent
-local repairs preserve Worldforged pickup identities, potion eligibility, Witch Hunter Stake compatibility,
-bank-summon learning, ground-attack classification and taught-ability ownership. The reference realm
-has 1,500 bots, 20-character selection and a Phoenix/MST day and night cycle.
+**Latest deployed reference:** the [December 20 preservation snapshot](snapshots/g1-20261220/README.md),
+based on upstream `e49fef4279e96d0de5ea087411461df7e432da7b`. It retains the December 17 upstream
+refresh (314 upstream commits since December 3), the Phoenix/MST clock correction, 1,500 bots,
+twenty active character slots and previous local improvements. The latest deployment restores
+Jewelcrafting and Inscription, adds live Book of Artisans refresh with its companion addon, and
+introduces an opt-in World PvP pilot. The separate Bagnon inventory patch groups sellable grey items first.
+See [qualification](docs/g1-verification.md#latest-deployed-source-preservation-g1-20261220) for automated
+checks and deployment health. Player acceptance of the new features is pending.
 
 **Packaged fresh installer:** [`g1-20261118`](releases/g1-20261118/manifest.json), based on upstream
 `437cf5c65bbb003ae180e9239ed89756e3385579`. It retains its historical defaults and does not install the newer
-snapshot automatically. The latest snapshot reconstructs the deployed source from public pins; a fresh
-installation of that snapshot has not been qualified. See [changes and acceptance](docs/g1-improvements.md).
+snapshot automatically. The cumulative snapshot reconstructs the maintained source from public pins. A fresh
+installation of the December 20 source still needs qualification. See [changes and acceptance](docs/g1-improvements.md).
 
 The recipe freezes source and patches rather than following upstream `main` during installation.
 [Verification](docs/g1-verification.md) distinguishes source/package checks, the deployed realm's tests,
@@ -46,10 +48,11 @@ and gameplay observed on the existing reference realm.
 | Area | Included behavior |
 | --- | --- |
 | CoA playerbots | CoA classes and authored specialization profiles, role-based recruitment, combat, recovery, following and mounted travel. |
+| World PvP pilot | A stable 25% cohort of eligible autonomous random bots at level 20 or higher adopts native War Mode while rested, with four-level initiation limits, five-minute repeat-attack protection and existing native PvE/safe-town protections. [Pilot details](docs/playerbots.md#world-pvp-pilot). |
 | Bot mount matching | Followers try the player's selected mount, including supported flying mounts such as Blossomback Arboon for Azeroth travel. |
 | Dungeon groups | Tank/healer/DPS recruitment and LFG queues; Classic, Burning Crusade and Wrath enabled with entrance-level checks, completion/reward repairs and an optional objective tracker. |
 | Bot interaction | Non-LLM ambient replies and party status messages, including recovery and resurrection callouts, with pacing limits. |
-| Professions | Four-point crafting/gathering gains; crafting, smelting, mining and skinning capped at two seconds while preserving faster casts. Fishing's channel is unchanged. |
+| Professions | Four-point crafting/gathering gains; crafting, smelting, mining and skinning capped at two seconds while preserving faster casts. Fishing's channel is unchanged. Jewelcrafting/Inscription restored for CoA classes and the companion Artisans addon refreshes visible trainer recipes and ranks after skill or level changes. |
 | Character progression | Native talent persistence, the Defiance/Hellfire Imp correction, improved Book of Artisans profession filtering, quest-display resynchronization, and restored original Blood Elf/Draenei starts. |
 | Character selection | The reference realm's November 22 configuration enables 20 active characters on one account/realm using the existing scrolling client list. This is a separate [post-release configuration recipe](docs/character-slots.md), not a change to the frozen installer defaults. |
 | Gathering alerts | Private minimap pings for eligible herbs, minerals and trees. Trees require Find Trees, sufficient Woodcutting, a learned gathering ability and a carried compatible axe. The snapshot includes Gathering Alerts 1.1.0. |
@@ -61,6 +64,7 @@ and gameplay observed on the existing reference realm.
 | Centaur clan choices | Gelkis and Magram reputation remains character-specific instead of being raised by another character's rival clan choice. |
 | Worldforged pickups | Native in-world sparkles identify uncollected pickups; receiving the item removes the sparkle and prevents another collection by that character. |
 | Client compatibility | Reviewed talent-loader, range-library and wardrobe/vanity recipes; a Blood Elf female Scribe model repair retains full 3D set previews. The separate Venomancer recipe preserves incarnation eligibility in the matching client/server appearance data. |
+| Inventory sorting | [Bagnon vendor-trash-first patch](client-patches/coa-bagnon-sort/README.md) groups sellable grey items first while preserving ordinary item ordering, specialty-bag boundaries and bank sorting. |
 | Optional client tools | CoA GM Command Center, LFG Tracker, Gathering Alerts, Resource Monitor, a separately packaged Ascension WeakAuras fork, and a separate fog/water graphics setup. |
 
 The reference realm runs **1,500 bots**, expanded additively with 71–72 online bots per CoA class at qualification.
@@ -132,8 +136,10 @@ release manifests retain their original ten-active-character setting.
   and a read-only audit for preserving it through client updates and recovery.
 - [Venomancer incarnation compatibility](client-patches/coa-venomancer/README.md): a guarded recipe for the
   matching appearance data, using your own compatible client files.
-- [Gathering Alerts 1.1.0](snapshots/g1-20261217/companion-gathering/addon/CoAGatheringAlerts): the three
+- [Gathering Alerts 1.1.0](snapshots/g1-20261220/companion-gathering/addon/CoAGatheringAlerts): the three
   updated addon files for [tree alerts](docs/travel-gathering.md). The older addon release below remains unchanged.
+- [Book of Artisans live refresh](client-patches/coa-artisans-refresh/README.md): companion addon for the December 20 server protocol.
+- [Bagnon inventory sorting](client-patches/coa-bagnon-sort/README.md): version-pinned Bagnon 2.13.4 patch and tests.
 - [AzerothLabWorks addons](https://github.com/AzerothLabWorks/addons): matching `g1-20261029` CoA addon packages and their installer.
   Ready-made ZIPs and checksums are available on the [addon release page](https://github.com/AzerothLabWorks/addons/releases/tag/g1-20261029).
 - [WeakAuras on CoA](https://github.com/AzerothLabWorks/addons/blob/main/docs/weakauras-coa.md): installation,
@@ -151,7 +157,7 @@ rebuild, isolated native-server tests and startup checks. On December 4 the play
 sandstorm and confirmed its immersive appearance. Stranglethorn rain, Winterspring snow, audio and measured
 performance remain separate checks. It stays separate from historical recipes and defaults off for fresh installations.
 
-The [latest snapshot manifest](snapshots/g1-20261217/manifest.json) records public source pins, cumulative patches,
+The [latest snapshot manifest](snapshots/g1-20261220/manifest.json) records public source pins, cumulative patches,
 exact source trees, companion files and reviewed reference settings. The
 [installer manifest](releases/g1-20261118/manifest.json) separately freezes its own source and data compatibility.
 [Release maintenance](docs/g1-updates.md) explains how new changes become
@@ -166,7 +172,10 @@ Read [verification](docs/g1-verification.md) before claiming a change is tested.
 the upstream `tools/verify_all.py` entry point. Installer and addon checks have separate scopes.
 The December 17 update passed its reviewed deployment gate, including fresh final-save recovery rehearsal,
 188 qualified migrations, 1,500-bot startup and retained progression checks. The December 18 timezone
-correction also passed startup and player daylight acceptance. The verification guide records unavailable
+correction also passed startup and player daylight acceptance. The December 20 focused rebuild passed
+527 native gameplay assertions, 102 Artisans Lua assertions, the World PvP policy harness and an isolated
+32-bot startup test. The realm resumed with 1,500 bots and preserved progression. The independent Bagnon
+patch passed 2,198 offline Lua assertions. The verification guide records pending player acceptance, unavailable
 profiles, test-fixture corrections, remaining gameplay checks and the older shutdown assertion separately.
 
 Original release tooling is provided under GPL-2.0-or-later. Existing components retain their own notices and

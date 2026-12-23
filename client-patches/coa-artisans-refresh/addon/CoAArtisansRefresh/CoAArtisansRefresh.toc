@@ -1,0 +1,6 @@
+## Interface: 30300
+## Title: CoA Artisans Refresh
+## Notes: Refresh the visible Book of Artisans when skill eligibility changes.
+## Author: AzerothLabWorks
+## Version: 1.0.0
+CoAArtisansRefresh.lua

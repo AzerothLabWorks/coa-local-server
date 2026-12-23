@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "addon": "CoAArtisansRefresh",
+  "version": "1.0.0",
+  "protocol_version": 1,
+  "files": {
+    "CoAArtisansRefresh.lua": "8f791e9ddef7b5af053cef045f30477b7573503035d8c2c9a101fe18bf53adf4",
+    "CoAArtisansRefresh.toc": "9558a83f78e8dcb96ecefbdec37df3ba5f421c9240a4e508d2fb325975bd141a"
+  },
+  "test": {
+    "path": "tests/cases.lua",
+    "sha256": "d903f19ffe33a23a9e25a0a6c76637160e420cfad803e4033c76faa733c69024",
+    "scope": "Lua 5.1 simulated trainer events, debounce, protocol and stale-response handling",
+    "assertions_passed": 102
+  }
+}

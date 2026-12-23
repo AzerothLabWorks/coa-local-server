@@ -1,0 +1,481 @@
+diff --git a/apps/coa-gameplay-test/scenarios/g1-world-pvp-ruleset-persistence.json b/apps/coa-gameplay-test/scenarios/g1-world-pvp-ruleset-persistence.json
+new file mode 100644
+index 0000000000..e6d0e96742
+--- /dev/null
++++ b/apps/coa-gameplay-test/scenarios/g1-world-pvp-ruleset-persistence.json
+@@ -0,0 +1,293 @@
++{
++  "schema": 1,
++  "name": "G1: native War Mode selection, town safety and real relog persistence",
++  "contract": "The opt-in bot World PvP pilot must preserve a human player’s native ruleset choices. A level 33 Human selects War Mode only while rested, has no PvP flag once protected by a friendly town, flags on leaving the town, cannot change rulesets in the non-rested wilderness, and retains War Mode after an actual database-backed logout/relogin. Returning to town allows explicit PvE Mode selection, which stays selected and unflagged in the wilderness after another relog. Both bot enrollment and proactive AI aggression rules are covered separately by the production policy harness.",
++  "timeout_ms": 120000,
++  "location": {
++    "map": 0,
++    "x": -8809.6,
++    "y": 625.0,
++    "z": 94.979,
++    "o": 2.1
++  },
++  "players": [
++    {
++      "id": "human",
++      "race": 1,
++      "class": 1,
++      "level": 33,
++      "bot": false
++    }
++  ],
++  "steps": [
++    {
++      "action": "wait",
++      "ms": 3000,
++      "label": "Let native login hooks settle"
++    },
++    {
++      "action": "assert",
++      "actor": "human",
++      "metric": "aura",
++      "spell": 9931032,
++      "equals": 1,
++      "label": "A normal player keeps the default PvE Mode",
++      "within_ms": 3000
++    },
++    {
++      "action": "assert",
++      "actor": "human",
++      "metric": "aura",
++      "spell": 1004119,
++      "equals": 0,
++      "label": "A player is not enrolled into the bot War Mode pilot"
++    },
++    {
++      "action": "assert",
++      "actor": "human",
++      "metric": "resting",
++      "equals": 1,
++      "within_ms": 5000,
++      "label": "Stormwind is a rested location"
++    },
++    {
++      "action": "cast",
++      "actor": "human",
++      "spell": 84420,
++      "label": "Select War Mode through the actual spell while rested"
++    },
++    {
++      "action": "assert",
++      "actor": "human",
++      "metric": "aura",
++      "spell": 1004119,
++      "equals": 1,
++      "label": "The native selector grants the War Mode aura",
++      "within_ms": 4000
++    },
++    {
++      "action": "assert",
++      "actor": "human",
++      "metric": "aura",
++      "spell": 9931032,
++      "equals": 0,
++      "label": "War Mode replaces PvE Mode"
++    },
++    {
++      "action": "assert",
++      "actor": "human",
++      "metric": "aura",
++      "spell": 1004019,
++      "equals": 0,
++      "label": "Selecting War Mode does not select High-Risk"
++    },
++    {
++      "action": "assert",
++      "actor": "human",
++      "metric": "pvp_flagged",
++      "equals": 0,
++      "label": "Entering Town eventually removes the active PvP flag",
++      "within_ms": 8000
++    },
++    {
++      "action": "teleport",
++      "actor": "human",
++      "map": 0,
++      "x": -9615.06,
++      "y": -288.949,
++      "z": 57.3053,
++      "o": 0,
++      "label": "Leave Stormwind for Elwynn Forest"
++    },
++    {
++      "action": "assert",
++      "actor": "human",
++      "metric": "resting",
++      "equals": 0,
++      "within_ms": 5000,
++      "label": "The open world character is no longer rested"
++    },
++    {
++      "action": "assert",
++      "actor": "human",
++      "metric": "pvp_flagged",
++      "equals": 1,
++      "label": "Leaving the friendly safe town restores PvP",
++      "within_ms": 5000
++    },
++    {
++      "action": "cast",
++      "actor": "human",
++      "spell": 84422,
++      "label": "Attempt to select PvE Mode while outside a rested location"
++    },
++    {
++      "action": "assert",
++      "actor": "human",
++      "metric": "cast_failure",
++      "spell": 84422,
++      "min": 1,
++      "within_ms": 4000,
++      "label": "The actual ruleset selector refuses the out-of-town mode change"
++    },
++    {
++      "action": "assert",
++      "actor": "human",
++      "metric": "aura",
++      "spell": 1004119,
++      "equals": 1,
++      "label": "Rejected mode change leaves War Mode intact"
++    },
++    {
++      "action": "assert",
++      "actor": "human",
++      "metric": "aura",
++      "spell": 9931032,
++      "equals": 0,
++      "label": "Rejected mode change cannot grant PvE Mode"
++    },
++    {
++      "action": "relog",
++      "actor": "human",
++      "label": "Save and reload the character with War Mode selected"
++    },
++    {
++      "action": "assert",
++      "actor": "human",
++      "metric": "aura",
++      "spell": 1004119,
++      "equals": 1,
++      "label": "War Mode survives the real logout and login",
++      "within_ms": 10000
++    },
++    {
++      "action": "assert",
++      "actor": "human",
++      "metric": "aura",
++      "spell": 9931032,
++      "equals": 0,
++      "label": "The PvE login fallback does not replace an existing War Mode selection"
++    },
++    {
++      "action": "assert",
++      "actor": "human",
++      "metric": "pvp_flagged",
++      "equals": 1,
++      "label": "The open-world War Mode player regains the native PvP flag",
++      "within_ms": 5000
++    },
++    {
++      "action": "teleport",
++      "actor": "human",
++      "map": 0,
++      "x": -8809.6,
++      "y": 625.0,
++      "z": 94.979,
++      "o": 2.1,
++      "label": "Return to the friendly capital"
++    },
++    {
++      "action": "assert",
++      "actor": "human",
++      "metric": "resting",
++      "equals": 1,
++      "within_ms": 5000,
++      "label": "Stormwind is rested again"
++    },
++    {
++      "action": "assert",
++      "actor": "human",
++      "metric": "pvp_flagged",
++      "equals": 0,
++      "label": "Entering Town safely removes the PvP flag again",
++      "within_ms": 8000
++    },
++    {
++      "action": "assert",
++      "actor": "human",
++      "metric": "aura",
++      "spell": 1004119,
++      "equals": 1,
++      "label": "Town protection does not remove the persistent War Mode aura"
++    },
++    {
++      "action": "cast",
++      "actor": "human",
++      "spell": 84422,
++      "label": "Select PvE Mode while rested"
++    },
++    {
++      "action": "assert",
++      "actor": "human",
++      "metric": "aura",
++      "spell": 9931032,
++      "equals": 1,
++      "label": "The explicit PvE Mode selection succeeds",
++      "within_ms": 4000
++    },
++    {
++      "action": "assert",
++      "actor": "human",
++      "metric": "aura",
++      "spell": 1004119,
++      "equals": 0,
++      "label": "The explicit PvE Mode selection removes War Mode"
++    },
++    {
++      "action": "assert",
++      "actor": "human",
++      "metric": "aura",
++      "spell": 1004019,
++      "equals": 0,
++      "label": "The explicit PvE Mode selection does not apply High-Risk"
++    },
++    {
++      "action": "teleport",
++      "actor": "human",
++      "map": 0,
++      "x": -9615.06,
++      "y": -288.949,
++      "z": 57.3053,
++      "o": 0,
++      "label": "Leave the capital in PvE Mode"
++    },
++    {
++      "action": "assert",
++      "actor": "human",
++      "metric": "pvp_flagged",
++      "equals": 0,
++      "label": "PvE Mode remains unflagged outdoors",
++      "within_ms": 5000
++    },
++    {
++      "action": "relog",
++      "actor": "human",
++      "label": "Save and reload the explicit PvE choice"
++    },
++    {
++      "action": "assert",
++      "actor": "human",
++      "metric": "aura",
++      "spell": 9931032,
++      "equals": 1,
++      "label": "PvE Mode survives logout and login",
++      "within_ms": 10000
++    },
++    {
++      "action": "assert",
++      "actor": "human",
++      "metric": "aura",
++      "spell": 1004119,
++      "equals": 0,
++      "label": "The bot pilot does not change a human’s PvE selection"
++    },
++    {
++      "action": "assert",
++      "actor": "human",
++      "metric": "pvp_flagged",
++      "equals": 0,
++      "label": "The PvE player is still unflagged in Elwynn",
++      "within_ms": 5000
++    }
++  ]
++}
+diff --git a/apps/coa-tests/g1_world_pvp_pilot/run.py b/apps/coa-tests/g1_world_pvp_pilot/run.py
+new file mode 100644
+index 0000000000..3dade82f14
+--- /dev/null
++++ b/apps/coa-tests/g1_world_pvp_pilot/run.py
+@@ -0,0 +1,27 @@
++from pathlib import Path
++import os
++import shutil
++import subprocess
++import tempfile
++
++HERE = Path(__file__).resolve().parent
++
++
++def main():
++    compiler = shutil.which(os.environ.get("CXX", "cl.exe" if os.name == "nt" else "c++"))
++    assert compiler, "A C++20 compiler is required"
++    msvc = Path(compiler).name.lower() == "cl.exe"
++    with tempfile.TemporaryDirectory(prefix="coa-g1-world-pvp-") as directory:
++        work = Path(directory)
++        source = str(HERE / "test_policy.cpp")
++        executable = work / "test_policy.exe"
++        command = ([compiler, "/nologo", "/std:c++20", "/EHsc", "/W4", "/WX", source,
++                    "/Fe" + str(executable)] if msvc else
++                   [compiler, "-std=c++20", "-Wall", "-Wextra", "-Werror", source,
++                    "-o", str(executable)])
++        subprocess.run(command, cwd=work, check=True, timeout=120)
++        subprocess.run([str(executable)], cwd=work, check=True, timeout=30)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/apps/coa-tests/g1_world_pvp_pilot/test_policy.cpp b/apps/coa-tests/g1_world_pvp_pilot/test_policy.cpp
+new file mode 100644
+index 0000000000..73ecd5af4e
+--- /dev/null
++++ b/apps/coa-tests/g1_world_pvp_pilot/test_policy.cpp
+@@ -0,0 +1,143 @@
++#include "../../../modules/mod-playerbots/src/Bot/WorldPvPPilot.h"
++#include "../../../modules/mod-playerbots/src/Ai/Base/Value/WorldPvPTargetPolicy.h"
++
++#include <cassert>
++#include <cstdint>
++#include <iostream>
++#include <initializer_list>
++#include <limits>
++
++namespace
++{
++using namespace LocalWorldPvP;
++using namespace LocalWorldPvP::TargetPolicy;
++
++void CohortIsStableAndBounded()
++{
++    unsigned selected = 0;
++    constexpr std::uint32_t percent = 25;
++    for (std::uint64_t guid = 1; guid <= 10000; ++guid)
++    {
++        assert(!IsSelectedGuid(guid, 0));
++        assert(IsSelectedGuid(guid, 100));
++        bool const participates = IsSelectedGuid(guid, percent);
++        assert(participates == IsSelectedGuid(guid, percent));
++        assert(!participates || IsSelectedGuid(guid, percent + 1));
++        selected += participates;
++    }
++    assert(selected >= 2350 && selected <= 2650);
++    assert(IsSelectedGuid(std::numeric_limits<std::uint64_t>::max(), 100));
++    assert(!IsSelectedGuid(std::numeric_limits<std::uint64_t>::max(), 0));
++    assert(!IsEligibleLevel(19, 20));
++    assert(IsEligibleLevel(20, 20));
++    assert(IsEligibleLevel(80, 20));
++}
++
++void ParticipationChangesOnlyAtSafeRestAndPreservesManualChoices()
++{
++    assert(SelectAction(true, true, Ownership::None, Mode::PvE) == Action::EnterWarMode);
++    assert(SelectAction(true, true, Ownership::None, Mode::None) == Action::EnterWarMode);
++    assert(SelectAction(true, false, Ownership::None, Mode::PvE) == Action::None);
++    assert(SelectAction(true, false, Ownership::None, Mode::None) == Action::None);
++    assert(SelectAction(false, true, Ownership::None, Mode::PvE) == Action::None);
++    assert(SelectAction(false, true, Ownership::None, Mode::None) == Action::None);
++    for (bool selected : {false, true})
++    {
++        assert(SelectAction(selected, true, Ownership::None, Mode::WarMode) == Action::None);
++        assert(SelectAction(selected, true, Ownership::None, Mode::HighRisk) == Action::None);
++        for (Mode mode : {Mode::PvE, Mode::None, Mode::WarMode, Mode::HighRisk})
++        {
++            assert(SelectAction(selected, true, Ownership::Manual, mode) == Action::None);
++            assert(SelectAction(selected, false, Ownership::Manual, mode) == Action::None);
++        }
++    }
++}
++
++void ManagedParticipationSurvivesRefreshAndRollsBackAtSafeRest()
++{
++    assert(SelectAction(true, true, Ownership::Managed, Mode::WarMode) == Action::None);
++    assert(SelectAction(true, false, Ownership::Managed, Mode::WarMode) == Action::None);
++    assert(SelectAction(false, false, Ownership::Managed, Mode::WarMode) == Action::None);
++    assert(SelectAction(false, true, Ownership::Managed, Mode::WarMode) == Action::ReturnToPvE);
++    assert(SelectAction(true, true, Ownership::Managed, Mode::None) == Action::EnterWarMode);
++    assert(SelectAction(true, false, Ownership::Managed, Mode::None) == Action::None);
++    assert(SelectAction(false, true, Ownership::Managed, Mode::None) == Action::ReturnToPvE);
++    assert(SelectAction(false, false, Ownership::Managed, Mode::None) == Action::None);
++    for (bool selected : {false, true})
++    {
++        assert(SelectAction(selected, true, Ownership::Managed, Mode::PvE) == Action::HonorManualMode);
++        assert(SelectAction(selected, true, Ownership::Managed, Mode::HighRisk) == Action::HonorManualMode);
++    }
++}
++
++void ProactiveLevelRangeHasSymmetricInclusiveBoundary()
++{
++    assert(IsLevelEligible(33, 29));
++    assert(IsLevelEligible(29, 33));
++    assert(IsLevelEligible(33, 37));
++    assert(IsLevelEligible(37, 33));
++    assert(IsLevelEligible(33, 33));
++    assert(!IsLevelEligible(33, 28));
++    assert(!IsLevelEligible(28, 33));
++    assert(!IsLevelEligible(33, 38));
++    assert(!IsLevelEligible(38, 33));
++    assert(!IsLevelEligible(80, 20));
++    assert(!IsLevelEligible(20, 80));
++}
++
++void ProactiveAttackNeedsEverySafetyFact()
++{
++    InitiationFacts const openWorld{true, true, true, false, true, 33, 37, 300000, 0};
++    assert(CanInitiate(openWorld));
++    auto facts = openWorld;
++    facts.bothWarMode = false;
++    assert(!CanInitiate(facts));
++    facts = openWorld;
++    facts.bothFlagged = false;
++    assert(!CanInitiate(facts));
++    facts = openWorld;
++    facts.alive = false;
++    assert(!CanInitiate(facts));
++    facts = openWorld;
++    facts.protectedArea = true;
++    assert(!CanInitiate(facts));
++    facts = openWorld;
++    facts.legalHostility = false;
++    assert(!CanInitiate(facts));
++    facts = openWorld;
++    facts.targetLevel = 38;
++    assert(!CanInitiate(facts));
++    facts = openWorld;
++    facts.targetLevel = 28;
++    assert(!CanInitiate(facts));
++}
++
++void RepeatLockExpiresAtFiveMinutes()
++{
++    static_assert(RepeatCooldownMs == 300000);
++    std::uint64_t const start = 1000;
++    std::uint64_t const expires = start + RepeatCooldownMs;
++    assert(!RepeatBlocked(start, 0));
++    assert(RepeatBlocked(start, expires));
++    assert(RepeatBlocked(expires - 1, expires));
++    assert(!RepeatBlocked(expires, expires));
++    assert(!RepeatBlocked(expires + 1, expires));
++    InitiationFacts facts{true, true, true, false, true, 33, 33, start, expires};
++    assert(!CanInitiate(facts));
++    facts.nowMs = expires - 1;
++    assert(!CanInitiate(facts));
++    facts.nowMs = expires;
++    assert(CanInitiate(facts));
++}
++}
++
++int main()
++{
++    CohortIsStableAndBounded();
++    ParticipationChangesOnlyAtSafeRestAndPreservesManualChoices();
++    ManagedParticipationSurvivesRefreshAndRollsBackAtSafeRest();
++    ProactiveLevelRangeHasSymmetricInclusiveBoundary();
++    ProactiveAttackNeedsEverySafetyFact();
++    RepeatLockExpiresAtFiveMinutes();
++    std::cout << "PASS: stable bot cohort, minimum level, safe mode transitions, manual and managed choices, opposing War Mode, town and safe area gates, level range and repeat cooldown\n";
++}

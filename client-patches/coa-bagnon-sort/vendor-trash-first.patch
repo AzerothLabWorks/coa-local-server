@@ -1,0 +1,104 @@
+--- a/components/sortBtn.lua
++++ b/components/sortBtn.lua
+@@ -145,11 +145,18 @@
+ 	end
+ end
+ 
+-local function CompareItems(lItem, rItem)
++-- Inventory sorting groups vendor trash before all of the ordinary item categories.
++local function IsVendorTrash(item)
++	return item.quality == 0 and type(item.price) == "number" and item.price > 0;
++end
++
++local function CompareItems(lItem, rItem, vendorTrashFirst)
+ 	if (rItem.id == nil) then
+ 		return true;
+ 	elseif (lItem.id == nil) then
+ 		return false;
++	elseif vendorTrashFirst and IsVendorTrash(lItem) ~= IsVendorTrash(rItem) then
++		return IsVendorTrash(lItem);
+ 	elseif (lItem.class ~= rItem.class) then
+ 		if lItem.class == "Weapon" or rItem.class == "Weapon" then
+ 			return lItem.class == "Weapon"
+@@ -161,6 +168,10 @@
+ 		return (lItem.quality > rItem.quality);
+ 	elseif (lItem.name ~= rItem.name) then
+ 		return (lItem.name < rItem.name);
++	elseif vendorTrashFirst then
++		-- Group equal item IDs without deliberately swapping or merging their stacks.
++		-- ID breaks ties between distinct items with the same display name.
++		return lItem.id <= rItem.id;
+ 	elseif ((lItem.count) ~= (rItem.count)) then
+ 		return ((lItem.count) >= (rItem.count));
+ 	else
+@@ -206,11 +217,11 @@
+ 	end
+ end
+ 
+-local function SortBag(bag)
++local function SortBag(bag, vendorTrashFirst)
+ 	for i = 1, #bag, 1 do
+ 		local lowest = i;
+ 		for j = #bag, i + 1, -1 do
+-			if (CompareItems(bag[lowest], bag[j]) == false) then
++			if (CompareItems(bag[lowest], bag[j], vendorTrashFirst) == false) then
+ 				lowest = j;
+ 			end
+ 		end
+@@ -246,20 +257,27 @@
+ 	end
+ end
+ 
+-local function CreateBagFromID(bagID)
++local function CreateBagFromID(bagID, requireReady)
+ 	local items = GetContainerNumSlots(bagID);
+ 	local bag = {};
+ 
+ 	for i = 1, items, 1 do
+ 		local item = {};
+-		local _, count, _, _, _, _, link = GetContainerItemInfo(bagID, i);
++		local texture, count, locked, _, _, _, link = GetContainerItemInfo(bagID, i);
+ 		item.bag = bagID;
+ 		item.slot = i;
+ 		item.name = "<EMPTY>";
+ 		item.id = GetIDFromLink(link);
++		if requireReady and (locked or (texture and not item.id)) then
++			return nil;
++		end
+ 		if (item.id ~= nil) then
+ 			item.count = count;
+ 			item.name, _, item.quality, _, _, item.class, item.subclass, _, item.type, _, item.price = GetItemInfo(item.id);
++			if requireReady and (not item.name or not item.class or not item.subclass or item.quality == nil or not item.count) then
++				-- GetItemInfo may still be loading this occupied slot.
++				return nil;
++			end
+ 		end
+ 		table.insert(bag, item);
+ 	end
+@@ -339,9 +357,16 @@
+ 	local bags = {};
+ 
+ 	if self.frameID == "inventory" then
++		if frame:IsShown() or GetCursorInfo() then
++			return;
++		end
+ 		isGuildBankSort = false;
+ 		for i = 0, NUM_BAG_FRAMES, 1 do
+-			local bag = CreateBagFromID(i);
++			local bag = CreateBagFromID(i, true);
++			if not bag then
++				UIErrorsFrame:AddMessage("Bagnon: Items are still loading or locked. Try sorting again in a moment.", 1, 0.1, 0.1);
++				return;
++			end
+ 			local type = select(2, GetContainerNumFreeSlots(i));
+ 			if type == nil then
+ 				type = "ALL"
+@@ -437,7 +462,7 @@
+ 			if isGuildBankSort then
+ 				SortGuildBankTab(v);
+ 			else
+-				SortBag(v);
++				SortBag(v, self.frameID == "inventory");
+ 			end
+ 		end
+ 	end

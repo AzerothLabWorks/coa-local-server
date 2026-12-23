@@ -44,8 +44,8 @@ Existing saved preferences, pulse styling, repeat suppression and sound cooldown
 
 ## Source recipe and update preservation
 
-The [December 17 cumulative snapshot](../snapshots/g1-20261217/README.md) now provides the complete source
-and [current companion addon](../snapshots/g1-20261217/companion-gathering/addon/CoAGatheringAlerts) from public upstream pins. The
+The [December 20 cumulative snapshot](../snapshots/g1-20261220/README.md) now provides the complete source
+and [current companion addon](../snapshots/g1-20261220/companion-gathering/addon/CoAGatheringAlerts) from public upstream pins. The
 incremental patch below records the feature's original integration; do not apply it over the cumulative snapshot.
 
 The [patch](../source-patches/coa-g1-travel-gathering.patch) and

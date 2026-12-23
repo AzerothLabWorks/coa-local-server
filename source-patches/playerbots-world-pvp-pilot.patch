@@ -1,0 +1,694 @@
+diff --git a/conf/playerbots.conf.dist b/conf/playerbots.conf.dist
+--- a/conf/playerbots.conf.dist
++++ b/conf/playerbots.conf.dist
+@@ -2040,6 +2040,14 @@
+ # server to resume normal randombot arena team assignment.
+ AiPlayerbot.DeleteRandomBotArenaTeams = 0
+ 
++# Optional World PvP pilot for autonomous random bots. A stable GUID cohort chooses native
++# CoA War Mode while rested, outside combat and instances. Disabling the pilot or lowering
++# its participation returns only pilot-managed War Mode bots to PvE when safely rested.
++# Min level is clamped to 20 or higher; participation is a percentage from 0 to 100.
++AiPlayerbot.WorldPvPPilot.Enable = 0
++AiPlayerbot.WorldPvPPilot.ParticipationPercent = 25
++AiPlayerbot.WorldPvPPilot.MinimumLevel = 20
++
+ # PvP Restricted Zones (bots will not initiate PvP or defend themselves if attacked)
+ AiPlayerbot.PvpProhibitedZoneIds = "2255,656,2361,2362,2363,976,35,2268,3425,392,541,1446,3828,3712,3738,3565,3539,3623,4152,3988,4658,4284,4418,4436,4275,4323,4395,3703,4298,3951"
+ 
+diff --git a/src/Ai/Base/Actions/AttackAction.cpp b/src/Ai/Base/Actions/AttackAction.cpp
+--- a/src/Ai/Base/Actions/AttackAction.cpp
++++ b/src/Ai/Base/Actions/AttackAction.cpp
+@@ -15,6 +15,7 @@
+ #include "ServerFacade.h"
+ #include "Unit.h"
+ #include "WaitForAttackStrategy.h"
++#include "WorldPvPTargetGuard.h"
+ 
+ bool AttackAction::Execute(Event /*event*/)
+ {
+@@ -164,6 +165,12 @@
+         return false;
+     }
+ 
++    bool const masterCommand = dynamic_cast<AttackMyTargetAction*>(this) && botAI->HasGameClientMaster();
++    bool const pilotInitiation = !masterCommand && LocalWorldPvP::IsGuardedPlayerTarget(bot, target) &&
++        !LocalWorldPvP::IsSelfOrPartyDefense(bot, target);
++    if (pilotInitiation && !LocalWorldPvP::CanInitiate(bot, target))
++        return false;
++
+     // if (bot->IsMounted() && bot->IsWithinLOSInMap(target))
+     // {
+     //     WorldPacket emptyPacket;
+@@ -192,7 +199,11 @@
+     botAI->ChangeEngine(BOT_STATE_COMBAT);
+ 
+     if (!WaitForAttackStrategy::ShouldWait(botAI))
+-        bot->Attack(target, shouldMelee);
++    {
++        bool const started = bot->Attack(target, shouldMelee);
++        if (pilotInitiation && started)
++            LocalWorldPvP::RecordInitiation(bot, target);
++    }
+     /* prevent pet dead immediately in group */
+     // if (bot->GetMap()->IsDungeon() && bot->GetGroup() && !target->IsInCombat())
+     // {
+diff --git a/src/Ai/Base/Value/EnemyPlayerValue.cpp b/src/Ai/Base/Value/EnemyPlayerValue.cpp
+--- a/src/Ai/Base/Value/EnemyPlayerValue.cpp
++++ b/src/Ai/Base/Value/EnemyPlayerValue.cpp
+@@ -9,6 +9,7 @@
+ #include "Playerbots.h"
+ #include "ServerFacade.h"
+ #include "Vehicle.h"
++#include "WorldPvPTargetGuard.h"
+ 
+ bool NearestEnemyPlayersValue::AcceptUnit(Unit* unit)
+ {
+@@ -95,6 +96,10 @@
+         if (pTarget == pVictim)
+             continue;
+ 
++        // A cached nearby player may have entered a protected area or received a respite since the list was built.
++        if (!LocalWorldPvP::AllowsPlayerTarget(bot, pTarget))
++            continue;
++
+         if (bot->GetTeamId() == TEAM_HORDE)
+         {
+             if (pTarget->HasAura(23333))
+diff --git a/src/Ai/Base/Value/PossibleTargetsValue.cpp b/src/Ai/Base/Value/PossibleTargetsValue.cpp
+--- a/src/Ai/Base/Value/PossibleTargetsValue.cpp
++++ b/src/Ai/Base/Value/PossibleTargetsValue.cpp
+@@ -17,6 +17,7 @@
+ #include "SpellAuraEffects.h"
+ #include "SpellMgr.h"
+ #include "Unit.h"
++#include "WorldPvPTargetGuard.h"
+ 
+ // Level difference thresholds for attack probability
+ constexpr int32 EXTREME_LEVEL_DIFF = 5;  // Don't attack if enemy is this much higher
+@@ -42,6 +43,14 @@
+ {
+     if (!AttackersValue::IsPossibleTarget(unit, bot, range))
+         return false;
++
++    if (LocalWorldPvP::IsGuardedPlayerTarget(bot, unit))
++    {
++        if (LocalWorldPvP::IsSelfOrPartyDefense(bot, unit))
++            return true;
++        if (!LocalWorldPvP::CanInitiate(bot, unit))
++            return false;
++    }
+ 
+     // Level-based PvP restrictions
+     if (unit->IsPlayer())
+diff --git a/src/Ai/Base/Value/WorldPvPTargetGuard.h b/src/Ai/Base/Value/WorldPvPTargetGuard.h
+new file mode 100644
+--- /dev/null
++++ b/src/Ai/Base/Value/WorldPvPTargetGuard.h
+@@ -0,0 +1,140 @@
++/*
++ * This file is part of the mod-playerbots module for AzerothCore. See AUTHORS file for Copyright
++ * information; released under GNU GPL v2 license, redistribute/modify under version 2 of the License,
++ * or (at your option) any later version.
++ */
++
++#ifndef PLAYERBOTS_G1_WORLD_PVP_TARGET_GUARD_H
++#define PLAYERBOTS_G1_WORLD_PVP_TARGET_GUARD_H
++
++#include "AscensionRulesets.h"
++#include "AscensionTerritory.h"
++#include "CombatManager.h"
++#include "DataMap.h"
++#include "GameTime.h"
++#include "Group.h"
++#include "GroupReference.h"
++#include "Map.h"
++#include "Player.h"
++#include "PlayerbotAIConfig.h"
++#include "WorldPvPPilot.h"
++#include "WorldPvPTargetPolicy.h"
++
++namespace LocalWorldPvP
++{
++inline bool IsGuardedPlayerTarget(Player const* bot, Unit const* target)
++{
++    if (!bot || !target || !IsPilotBot(bot) || !bot->IsInWorld() || !bot->FindMap() ||
++        bot->FindMap()->Instanceable() || AscensionRulesets::InTeamBattle(bot))
++        return false;
++
++    Player const* opponent = target->GetCharmerOrOwnerPlayerOrPlayerItself();
++    return opponent && opponent != bot && (!bot->duel || bot->duel->Opponent != opponent);
++}
++
++inline bool IsAlreadyEngaged(Player const* player, Unit const* target, Player const* opponent)
++{
++    auto const& combat = player->GetCombatManager().GetPvPCombatRefs();
++    return combat.count(target->GetGUID()) || combat.count(opponent->GetGUID()) ||
++        player->GetVictim() == target || player->GetVictim() == opponent ||
++        target->GetVictim() == player || opponent->GetVictim() == player;
++}
++
++inline bool IsSelfOrPartyDefense(Player* bot, Unit* target)
++{
++    Player const* opponent = target->GetCharmerOrOwnerPlayerOrPlayerItself();
++    if (!opponent)
++        return false;
++    if (IsAlreadyEngaged(bot, target, opponent))
++        return true;
++
++    if (Group* group = bot->GetGroup())
++        for (GroupReference* ref = group->GetFirstMember(); ref; ref = ref->next())
++            if (Player* member = ref->GetSource(); member && member != bot && member->IsInWorld() &&
++                member->IsAlive() && bot->IsInMap(member) && bot->InSamePhase(member) &&
++                bot->IsWithinDist(member, sPlayerbotAIConfig.sightDistance) &&
++                IsAlreadyEngaged(member, target, opponent))
++                return true;
++
++    return false;
++}
++
++struct InitiationCooldown final : DataMap::Base
++{
++    ObjectGuid Initiator;
++    std::uint64_t NextInitiationMs = 0;
++};
++
++inline constexpr char InitiationCooldownKey[] = "g1.world_pvp.initiation";
++
++inline std::uint64_t NowMs()
++{
++    return static_cast<std::uint64_t>(GameTime::GetGameTimeMS().count());
++}
++
++inline bool GenuineWarMode(Player const* player)
++{
++    return player->HasAura(1004119) && !player->HasAura(9931032) && !player->HasAura(1004019);
++}
++
++inline bool ProtectedArea(Player const* player)
++{
++    return player->IsInSanctuary() || player->pvpInfo.IsInNoPvPArea ||
++        AscensionTerritory::InSafeTown(player) || AscensionTerritory::InEnemyTerritory(player) ||
++        sPlayerbotAIConfig.IsPvpProhibited(player->GetZoneId(), player->GetAreaId());
++}
++
++inline bool CanInitiate(Player* bot, Unit* target)
++{
++    Player* opponent = target ? target->ToPlayer() : nullptr;
++    if (!bot || !opponent || !IsAutonomousPilot(bot) || !bot->IsInWorld() || !opponent->IsInWorld() ||
++        !bot->IsInMap(opponent) || !bot->InSamePhase(opponent))
++        return false;
++
++    InitiationCooldown const* cooldown = opponent->CustomData.Get<InitiationCooldown>(InitiationCooldownKey);
++    return TargetPolicy::CanInitiate({
++        GenuineWarMode(bot) && GenuineWarMode(opponent),
++        bot->IsPvP() && opponent->IsPvP(),
++        bot->IsAlive() && opponent->IsAlive(),
++        ProtectedArea(bot) || ProtectedArea(opponent),
++        bot->GetTeamId(true) != opponent->GetTeamId(true) && bot->IsValidAttackTarget(opponent),
++        bot->GetLevel(), opponent->GetLevel(), NowMs(), cooldown ? cooldown->NextInitiationMs : 0
++    });
++}
++
++inline bool AllowsPlayerTarget(Player* bot, Unit* target)
++{
++    return !IsGuardedPlayerTarget(bot, target) || IsSelfOrPartyDefense(bot, target) || CanInitiate(bot, target);
++}
++
++inline void RecordInitiation(Player* bot, Unit* target)
++{
++    if (Player* opponent = target->ToPlayer())
++    {
++        InitiationCooldown* cooldown = opponent->CustomData.GetDefault<InitiationCooldown>(InitiationCooldownKey);
++        cooldown->Initiator = bot->GetGUID();
++        cooldown->NextInitiationMs = NowMs() + TargetPolicy::RepeatCooldownMs;
++    }
++}
++
++inline void ExtendInitiationCooldownAfterKill(Player* killer, Player* victim)
++{
++    if (!killer || !victim || killer == victim)
++        return;
++
++    // Either outcome of a pilot-initiated fight grants the opponent a fresh interval.
++    // A defensive engagement bypasses the initiation guard even during this interval.
++    for (bool reverse : {false, true})
++    {
++        Player* initiator = reverse ? victim : killer;
++        Player* opponent = reverse ? killer : victim;
++        if (!IsGuardedPlayerTarget(initiator, opponent))
++            continue;
++        InitiationCooldown* cooldown = opponent->CustomData.Get<InitiationCooldown>(InitiationCooldownKey);
++        if (cooldown && cooldown->Initiator == initiator->GetGUID())
++            cooldown->NextInitiationMs = NowMs() + TargetPolicy::RepeatCooldownMs;
++    }
++}
++}
++
++#endif
+diff --git a/src/Ai/Base/Value/WorldPvPTargetPolicy.h b/src/Ai/Base/Value/WorldPvPTargetPolicy.h
+new file mode 100644
+--- /dev/null
++++ b/src/Ai/Base/Value/WorldPvPTargetPolicy.h
+@@ -0,0 +1,49 @@
++/*
++ * This file is part of the mod-playerbots module for AzerothCore. See AUTHORS file for Copyright
++ * information; released under GNU GPL v2 license, redistribute/modify under version 2 of the License,
++ * or (at your option) any later version.
++ */
++
++#ifndef PLAYERBOTS_G1_WORLD_PVP_TARGET_POLICY_H
++#define PLAYERBOTS_G1_WORLD_PVP_TARGET_POLICY_H
++
++#include <cstdint>
++
++namespace LocalWorldPvP::TargetPolicy
++{
++constexpr std::uint32_t MaxLevelDifference = 4;
++constexpr std::uint64_t RepeatCooldownMs = 300000;
++
++constexpr bool IsLevelEligible(std::uint32_t botLevel, std::uint32_t targetLevel)
++{
++    return botLevel > targetLevel ? botLevel - targetLevel <= MaxLevelDifference
++                                  : targetLevel - botLevel <= MaxLevelDifference;
++}
++
++constexpr bool RepeatBlocked(std::uint64_t nowMs, std::uint64_t nextInitiationMs)
++{
++    return nowMs < nextInitiationMs;
++}
++
++struct InitiationFacts
++{
++    bool bothWarMode;
++    bool bothFlagged;
++    bool alive;
++    bool protectedArea;
++    bool legalHostility;
++    std::uint32_t botLevel;
++    std::uint32_t targetLevel;
++    std::uint64_t nowMs;
++    std::uint64_t nextInitiationMs;
++};
++
++constexpr bool CanInitiate(InitiationFacts const& facts)
++{
++    return facts.bothWarMode && facts.bothFlagged && facts.alive && !facts.protectedArea &&
++        facts.legalHostility && IsLevelEligible(facts.botLevel, facts.targetLevel) &&
++        !RepeatBlocked(facts.nowMs, facts.nextInitiationMs);
++}
++}
++
++#endif
+diff --git a/src/Bot/Factory/PlayerbotFactory.cpp b/src/Bot/Factory/PlayerbotFactory.cpp
+--- a/src/Bot/Factory/PlayerbotFactory.cpp
++++ b/src/Bot/Factory/PlayerbotFactory.cpp
+@@ -42,6 +42,7 @@
+ #include "SpellMgr.h"
+ #include "Trainer.h"
+ #include "World.h"
++#include "WorldPvPPilot.h"
+ #include "AscensionCustomClassData.h"
+ #include "AscensionSpellProgressionData.h"
+ #include "AscensionCoATalentData.h"
+@@ -5142,7 +5143,7 @@
+     bot->SendTalentsInfoData(false);
+ }
+ 
+-void PlayerbotFactory::CancelAuras() { bot->RemoveAllAuras(); }
++void PlayerbotFactory::CancelAuras() { LocalWorldPvP::CancelAurasForReset(bot); }
+ 
+ void PlayerbotFactory::InitInventory()
+ {
+diff --git a/src/Bot/PlayerbotAI.cpp b/src/Bot/PlayerbotAI.cpp
+--- a/src/Bot/PlayerbotAI.cpp
++++ b/src/Bot/PlayerbotAI.cpp
+@@ -57,6 +57,7 @@
+ #include "Unit.h"
+ #include "UpdateTime.h"
+ #include "Vehicle.h"
++#include "WorldPvPPilot.h"
+ #include "AscensionSpecialization.h"
+ #include <array>
+ #include <cmath>
+@@ -604,6 +605,7 @@
+     if (!bot->GetMap())
+         return; // instances are created and destroyed on demand
+ 
++    LocalWorldPvP::UpdateParticipation(bot);
+     ClearStaleFall();
+     RejoinLfgDungeon();
+ 
+diff --git a/src/Bot/RandomPlayerbotMgr.cpp b/src/Bot/RandomPlayerbotMgr.cpp
+--- a/src/Bot/RandomPlayerbotMgr.cpp
++++ b/src/Bot/RandomPlayerbotMgr.cpp
+@@ -42,6 +42,7 @@
+ #include "TravelMgr.h"
+ #include "Unit.h"
+ #include "World.h"
++#include "WorldPvPPilot.h"
+ #include "WorldSessionMgr.h"
+ #include <algorithm>
+ #include <boost/thread/thread.hpp>
+@@ -2276,7 +2277,8 @@
+ 
+     bot->DurabilityRepairAll(false, 1.0f, false);
+     bot->SetFullHealth();
+-    bot->SetPvP(sWorld->IsPvPRealm());
++    if (!LocalWorldPvP::PreserveNativePvPFlag(bot))
++        bot->SetPvP(sWorld->IsPvPRealm());
+     PlayerbotFactory factory(bot, bot->GetLevel());
+     factory.Refresh();
+ 
+@@ -2905,7 +2907,8 @@
+     {
+         // ObjectGuid::LowType guid = player->GetGUID().GetCounter(); //not used, conditional could be rewritten for
+         // simplicity. line marked for removal.
+-        player->SetPvP(sWorld->IsPvPRealm());
++        if (!LocalWorldPvP::PreserveNativePvPFlag(player))
++            player->SetPvP(sWorld->IsPvPRealm());
+     }
+     else
+     {
+diff --git a/src/Bot/WorldPvPPilot.cpp b/src/Bot/WorldPvPPilot.cpp
+new file mode 100644
+--- /dev/null
++++ b/src/Bot/WorldPvPPilot.cpp
+@@ -0,0 +1,200 @@
++/*
++ * This file is part of the mod-playerbots module for AzerothCore. See AUTHORS file for Copyright
++ * information; released under GNU GPL v2 license, redistribute/modify under version 2 of the License,
++ * or (at your option) any later version.
++ */
++
++#include "WorldPvPPilot.h"
++#include "AscensionRulesets.h"
++#include "Config.h"
++#include "Map.h"
++#include "Player.h"
++#include "Playerbots.h"
++#include "RandomPlayerbotMgr.h"
++#include "SpellAuras.h"
++#include "WorldScript.h"
++#include "WorldSession.h"
++#include <algorithm>
++#include <atomic>
++#include <string>
++
++namespace LocalWorldPvP
++{
++namespace
++{
++constexpr uint32 WarModeAura = 1004119;
++constexpr uint32 HighRiskAura = 1004019;
++constexpr uint32 PvEAura = 9931032;
++constexpr uint32 MercenaryAura = 9930874;
++std::string const OwnershipSetting = "core.local.world_pvp_pilot";
++
++// A single atomic snapshot prevents inconsistent mode decisions during config reload.
++struct Settings
++{
++    uint16 ParticipationPercent = 25;
++    uint8 MinimumLevel = 20;
++    bool Enabled = false;
++};
++std::atomic<Settings> settings{Settings{}};
++
++Ownership GetOwnership(Player const* bot)
++{
++    PlayerSettingVector const* values = bot->FindPlayerSettings(OwnershipSetting);
++    if (!values || values->empty())
++        return Ownership::None;
++    if (values->front().value == static_cast<uint32>(Ownership::Managed))
++        return Ownership::Managed;
++    return values->front().value ? Ownership::Manual : Ownership::None;
++}
++
++void SetOwnership(Player* bot, Ownership ownership)
++{
++    if (GetOwnership(bot) != ownership)
++        bot->UpdatePlayerSetting(OwnershipSetting, 0, static_cast<uint32>(ownership));
++}
++
++Mode ObservedMode(Player const* bot)
++{
++    if (bot->HasAura(HighRiskAura) || AscensionRulesets::HighRiskSuspended(bot))
++        return Mode::HighRisk;
++    if (bot->HasAura(PvEAura))
++        return Mode::PvE;
++    if (bot->HasAura(WarModeAura))
++        return Mode::WarMode;
++    return Mode::None;
++}
++
++bool IsRandomHeadlessBot(Player* bot)
++{
++    return bot && bot->GetSession() && bot->GetSession()->IsBot() &&
++        GET_PLAYERBOT_AI(bot) && sRandomPlayerbotMgr.IsRandomBot(bot);
++}
++
++bool IsAutonomousRandomBot(Player* bot)
++{
++    return IsRandomHeadlessBot(bot) && !bot->GetGroup() && !GET_PLAYERBOT_AI(bot)->GetMaster();
++}
++
++bool CanSwitchMode(Player* bot)
++{
++    if (!bot->IsInWorld() || !bot->IsAlive() || bot->IsInCombat() || bot->IsBeingTeleported() ||
++        bot->IsInFlight() || bot->IsDuringRemoveFromWorld() || bot->GetSession()->isLogingOut() ||
++        bot->InBattlegroundQueue() || bot->duel || bot->IsGameMaster() ||
++        !bot->HasPlayerFlag(PLAYER_FLAGS_RESTING))
++        return false;
++    Map const* map = bot->FindMap();
++    return map && !map->Instanceable() && !AscensionRulesets::InTeamBattle(bot);
++}
++
++bool ShouldPreserveRuleset(Player const* bot)
++{
++    return bot && bot->GetSession() && bot->GetSession()->IsBot() &&
++        (settings.load(std::memory_order_relaxed).Enabled || GetOwnership(bot) != Ownership::None) &&
++        sRandomPlayerbotMgr.IsRandomBot(const_cast<Player*>(bot));
++}
++
++bool IsRulesetAura(uint32 id)
++{
++    return id == WarModeAura || id == HighRiskAura || id == PvEAura || id == MercenaryAura;
++}
++
++void LoadConfig()
++{
++    Settings next;
++    next.Enabled = sConfigMgr->GetOption<bool>("AiPlayerbot.WorldPvPPilot.Enable", false);
++    next.ParticipationPercent = static_cast<uint16>(std::clamp(sConfigMgr->GetOption<int32>(
++        "AiPlayerbot.WorldPvPPilot.ParticipationPercent", 25), 0, 100));
++    next.MinimumLevel = static_cast<uint8>(std::clamp(sConfigMgr->GetOption<int32>(
++        "AiPlayerbot.WorldPvPPilot.MinimumLevel", 20), 20, 255));
++    settings.store(next, std::memory_order_relaxed);
++}
++
++class WorldPvPPilotConfig final : public WorldScript
++{
++public:
++    WorldPvPPilotConfig() : WorldScript("WorldPvPPilotConfig",
++        {WORLDHOOK_ON_BEFORE_WORLD_INITIALIZED, WORLDHOOK_ON_AFTER_CONFIG_LOAD}) { }
++
++    void OnBeforeWorldInitialized() override { LoadConfig(); }
++    void OnAfterConfigLoad(bool reload) override
++    {
++        if (reload)
++            LoadConfig();
++    }
++};
++}
++
++bool IsPilotBot(Player const* bot)
++{
++    return bot && GetOwnership(bot) == Ownership::Managed && ObservedMode(bot) == Mode::WarMode &&
++        IsRandomHeadlessBot(const_cast<Player*>(bot));
++}
++
++bool IsAutonomousPilot(Player const* bot)
++{
++    return IsPilotBot(bot) && IsAutonomousRandomBot(const_cast<Player*>(bot));
++}
++
++void UpdateParticipation(Player* bot)
++{
++    if (!bot || !bot->HasPlayerFlag(PLAYER_FLAGS_RESTING))
++        return;
++    Settings const current = settings.load(std::memory_order_relaxed);
++    Ownership const ownership = GetOwnership(bot);
++    if ((!current.Enabled && ownership != Ownership::Managed) || ownership == Ownership::Manual)
++        return;
++
++    bool const selected = current.Enabled && IsEligibleLevel(bot->GetLevel(), current.MinimumLevel) &&
++        IsSelectedGuid(bot->GetGUID().GetRawValue(), current.ParticipationPercent);
++    if (!selected && ownership == Ownership::None)
++        return;
++    Action const action = SelectAction(selected, true, ownership, ObservedMode(bot));
++    if (action == Action::None || !IsAutonomousRandomBot(bot) || !CanSwitchMode(bot))
++        return;
++
++    switch (action)
++    {
++        case Action::HonorManualMode:
++            SetOwnership(bot, Ownership::Manual);
++            return;
++        case Action::EnterWarMode:
++            AscensionRulesets::Apply(bot, AscensionRulesets::Ruleset::WarMode);
++            if (ObservedMode(bot) == Mode::WarMode)
++                SetOwnership(bot, Ownership::Managed);
++            return;
++        case Action::ReturnToPvE:
++            AscensionRulesets::Apply(bot, AscensionRulesets::Ruleset::PvE);
++            if (ObservedMode(bot) == Mode::PvE)
++                SetOwnership(bot, Ownership::None);
++            return;
++        case Action::None:
++            return;
++    }
++}
++
++bool PreserveNativePvPFlag(Player const* bot)
++{
++    if (!ShouldPreserveRuleset(bot))
++        return false;
++    Mode const mode = ObservedMode(bot);
++    return mode == Mode::WarMode || mode == Mode::HighRisk;
++}
++
++void CancelAurasForReset(Player* bot)
++{
++    if (!ShouldPreserveRuleset(bot))
++    {
++        bot->RemoveAllAuras();
++        return;
++    }
++
++    // Keep existing native mode (and Mercenary choice) when randomization removes buffs.
++    // A vanished mode would otherwise become a false opt-out, or silently reset protection.
++    bot->RemoveAppliedAuras([](AuraApplication const* application)
++        { return !IsRulesetAura(application->GetBase()->GetId()); });
++    bot->RemoveOwnedAuras([](Aura const* aura)
++        { return !IsRulesetAura(aura->GetId()); });
++}
++}
++
++void AddSC_world_pvp_pilot() { new LocalWorldPvP::WorldPvPPilotConfig(); }
+diff --git a/src/Bot/WorldPvPPilot.h b/src/Bot/WorldPvPPilot.h
+new file mode 100644
+--- /dev/null
++++ b/src/Bot/WorldPvPPilot.h
+@@ -0,0 +1,64 @@
++/*
++ * This file is part of the mod-playerbots module for AzerothCore. See AUTHORS file for Copyright
++ * information; released under GNU GPL v2 license, redistribute/modify under version 2 of the License,
++ * or (at your option) any later version.
++ */
++
++#ifndef MOD_PLAYERBOTS_WORLD_PVP_PILOT_H
++#define MOD_PLAYERBOTS_WORLD_PVP_PILOT_H
++
++#include <cstdint>
++
++class Player;
++
++namespace LocalWorldPvP
++{
++// SplitMix64 finalizer: the character's GUID determines its stable cohort bucket.
++constexpr bool IsSelectedGuid(std::uint64_t guid, std::uint32_t percent)
++{
++    guid += 0x9e3779b97f4a7c15ULL;
++    guid = (guid ^ (guid >> 30)) * 0xbf58476d1ce4e5b9ULL;
++    guid = (guid ^ (guid >> 27)) * 0x94d049bb133111ebULL;
++    guid ^= guid >> 31;
++    return guid % 100 < percent;
++}
++
++constexpr bool IsEligibleLevel(std::uint32_t level, std::uint32_t minimumLevel)
++{
++    return level >= minimumLevel;
++}
++
++enum class Ownership : std::uint8_t { None, Managed, Manual };
++enum class Mode : std::uint8_t { None, PvE, WarMode, HighRisk };
++enum class Action : std::uint8_t { None, EnterWarMode, ReturnToPvE, HonorManualMode };
++
++constexpr Action SelectAction(bool selected, bool canSwitch, Ownership ownership, Mode observedMode)
++{
++    if (ownership == Ownership::Manual)
++        return Action::None;
++    if (ownership == Ownership::Managed && (observedMode == Mode::HighRisk || observedMode == Mode::PvE))
++        return Action::HonorManualMode;
++    if (!canSwitch || observedMode == Mode::HighRisk)
++        return Action::None;
++    if (ownership == Ownership::Managed)
++    {
++        if (!selected)
++            return Action::ReturnToPvE;
++        if (observedMode == Mode::None)
++            return Action::EnterWarMode;
++        return Action::None;
++    }
++    if (selected && observedMode != Mode::WarMode)
++        return Action::EnterWarMode;
++    return Action::None;
++}
++
++// The initiation guard remains active for a managed War Mode bot awaiting safe rollback.
++bool IsPilotBot(Player const* bot);
++bool IsAutonomousPilot(Player const* bot);
++void UpdateParticipation(Player* bot);
++bool PreserveNativePvPFlag(Player const* bot);
++void CancelAurasForReset(Player* bot);
++}
++
++#endif
+diff --git a/src/Script/Playerbots.cpp b/src/Script/Playerbots.cpp
+--- a/src/Script/Playerbots.cpp
++++ b/src/Script/Playerbots.cpp
+@@ -5,6 +5,7 @@
+  */
+ 
+ #include "Playerbots.h"
++#include "WorldPvPTargetGuard.h"
+ #include "CoaSpecialization.h"
+ #include "BattleGroundTactics.h"
+ #include "CoaBossKnowledge.h"
+@@ -112,8 +113,21 @@
+         PLAYERHOOK_ON_GIVE_EXP,
+         PLAYERHOOK_ON_UPDATE_ZONE,
+         PLAYERHOOK_ON_LOOT_ITEM,
++        PLAYERHOOK_ON_PVP_KILL,
++        PLAYERHOOK_ON_PLAYER_KILLED_BY_CREATURE,
+         PLAYERHOOK_ON_BEFORE_TELEPORT
+     }) {}
++
++    void OnPlayerPVPKill(Player* killer, Player* killed) override
++    {
++        LocalWorldPvP::ExtendInitiationCooldownAfterKill(killer, killed);
++    }
++
++    void OnPlayerKilledByCreature(Creature* killer, Player* killed) override
++    {
++        if (Player* owner = killer ? killer->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr)
++            LocalWorldPvP::ExtendInitiationCooldownAfterKill(owner, killed);
++    }
+ 
+     // What the bots bring back. Only the finds worth a line, and only from bots: a server watching
+     // its bots wants to know what dropped, not to read every piece of linen cloth. The bar is
+@@ -592,6 +606,7 @@
+ 
+ void AddSC_coa_group_telemetry();
+ void AddSC_coa_status_file();
++void AddSC_world_pvp_pilot();
+ 
+ void AddPlayerbotsScripts()
+ {
+@@ -615,5 +630,6 @@
+     AddSC_randombot_level_mgr();
+     AddSC_coa_group_telemetry();
+     AddSC_coa_status_file();
++    AddSC_world_pvp_pilot();
+     AddSC_coa_lfg();
+ }

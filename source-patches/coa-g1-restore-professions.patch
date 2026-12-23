@@ -1,0 +1,765 @@
+diff --git a/apps/coa-gameplay-test/scenarios/g1-artisans-restore-jewelcrafting-inscription.json b/apps/coa-gameplay-test/scenarios/g1-artisans-restore-jewelcrafting-inscription.json
+new file mode 100644
+index 0000000000..740a07d32f
+--- /dev/null
++++ b/apps/coa-gameplay-test/scenarios/g1-artisans-restore-jewelcrafting-inscription.json
+@@ -0,0 +1,687 @@
++{
++  "schema": 1,
++  "name": "G1 opt-in restores Jewelcrafting and Inscription for CoA characters",
++  "contract": "Requires CoA.Professions.AllowJewelcraftingAndInscription=1 and MaxPrimaryTradeSkill=2, G1 local profession tools, Wrath session. The level 8 Draenei Reapers use their actual summoned Book of Artisans. Both apprentices and native primary slots are checked, including the reported character with Mining. An existing CoA profession holder trains Jewelcrafting and Inscription ranks, a regular trainer recipe, a design item and both Tradesman's Scroll selections. The upstream default-off #4587 scenario is verified separately.",
++  "timeout_ms": 180000,
++  "players": [
++    {
++      "id": "new",
++      "race": 11,
++      "class": 30,
++      "level": 8,
++      "expansion": 2,
++      "bot": false
++    },
++    {
++      "id": "miner",
++      "race": 11,
++      "class": 30,
++      "level": 8,
++      "expansion": 2,
++      "bot": false
++    },
++    {
++      "id": "holder",
++      "race": 1,
++      "class": 18,
++      "level": 60,
++      "expansion": 2,
++      "bot": false
++    }
++  ],
++  "creatures": [
++    {
++      "id": "margaux",
++      "owner": "holder",
++      "entry": 30711,
++      "distance": 3,
++      "faction": 35
++    }
++  ],
++  "steps": [
++    {
++      "action": "wait",
++      "ms": 5000
++    },
++    {
++      "action": "learn",
++      "actor": "new",
++      "spell": 750750
++    },
++    {
++      "action": "money",
++      "actor": "new",
++      "copper": 100000
++    },
++    {
++      "action": "learn",
++      "actor": "miner",
++      "spell": 750750
++    },
++    {
++      "action": "money",
++      "actor": "miner",
++      "copper": 100000
++    },
++    {
++      "action": "learn",
++      "actor": "holder",
++      "spell": 750750
++    },
++    {
++      "action": "money",
++      "actor": "holder",
++      "copper": 100000
++    },
++    {
++      "action": "assert",
++      "actor": "new",
++      "metric": "skill_value",
++      "skill": 755,
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "new",
++      "metric": "skill_value",
++      "skill": 773,
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "new",
++      "metric": "skill_value",
++      "skill": 202,
++      "equals": 0
++    },
++    {
++      "action": "snapshot",
++      "actor": "new",
++      "metric": "trainer_list_packets",
++      "save_as": "new_initial_window"
++    },
++    {
++      "action": "cast",
++      "actor": "new",
++      "spell": 750750,
++      "label": "Summon the real owned Book of Artisans"
++    },
++    {
++      "action": "assert",
++      "actor": "new",
++      "metric": "pet_entry",
++      "equals": 57500,
++      "within_ms": 3000
++    },
++    {
++      "action": "assert",
++      "actor": "new",
++      "metric": "owned_creature_count",
++      "entry": 57500,
++      "equals": 1
++    },
++    {
++      "action": "assert",
++      "actor": "new",
++      "metric": "trainer_list_packets",
++      "relative_to": "new_initial_window",
++      "equals": 1,
++      "within_ms": 3000
++    },
++    {
++      "action": "assert",
++      "actor": "new",
++      "metric": "trainer_window_state",
++      "spell": 25245,
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "new",
++      "metric": "trainer_window_state",
++      "spell": 45375,
++      "equals": 0
++    },
++    {
++      "action": "trainer_buy",
++      "actor": "new",
++      "spell": 25245
++    },
++    {
++      "action": "assert",
++      "actor": "new",
++      "metric": "spellbook_buy_succeeded",
++      "spell": 25245,
++      "equals": 1,
++      "within_ms": 1000
++    },
++    {
++      "action": "assert",
++      "actor": "new",
++      "metric": "knows_spell",
++      "spell": 25229,
++      "equals": 1
++    },
++    {
++      "action": "assert",
++      "actor": "new",
++      "metric": "skill_maximum",
++      "skill": 755,
++      "equals": 75
++    },
++    {
++      "action": "assert",
++      "actor": "new",
++      "metric": "skill_value",
++      "skill": 755,
++      "min": 1
++    },
++    {
++      "action": "trainer_buy",
++      "actor": "new",
++      "spell": 45375
++    },
++    {
++      "action": "assert",
++      "actor": "new",
++      "metric": "spellbook_buy_succeeded",
++      "spell": 45375,
++      "equals": 1,
++      "within_ms": 1000
++    },
++    {
++      "action": "assert",
++      "actor": "new",
++      "metric": "knows_spell",
++      "spell": 45357,
++      "equals": 1
++    },
++    {
++      "action": "assert",
++      "actor": "new",
++      "metric": "skill_maximum",
++      "skill": 773,
++      "equals": 75
++    },
++    {
++      "action": "assert",
++      "actor": "new",
++      "metric": "skill_value",
++      "skill": 773,
++      "min": 1
++    },
++    {
++      "action": "assert",
++      "actor": "new",
++      "metric": "trainer_window_state",
++      "spell": 4039,
++      "equals": -1,
++      "label": "A third primary profession is still unavailable"
++    },
++    {
++      "action": "snapshot",
++      "actor": "new",
++      "metric": "carried_money",
++      "save_as": "before_third_profession"
++    },
++    {
++      "action": "trainer_buy",
++      "actor": "new",
++      "spell": 4039
++    },
++    {
++      "action": "assert",
++      "actor": "new",
++      "metric": "spellbook_buy_failed",
++      "spell": 4039,
++      "equals": 1,
++      "within_ms": 1000
++    },
++    {
++      "action": "assert",
++      "actor": "new",
++      "metric": "carried_money",
++      "relative_to": "before_third_profession",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "new",
++      "metric": "skill_value",
++      "skill": 202,
++      "equals": 0
++    },
++    {
++      "action": "snapshot",
++      "actor": "miner",
++      "metric": "trainer_list_packets",
++      "save_as": "miner_initial_window"
++    },
++    {
++      "action": "cast",
++      "actor": "miner",
++      "spell": 750750,
++      "label": "Summon the real owned Book of Artisans"
++    },
++    {
++      "action": "assert",
++      "actor": "miner",
++      "metric": "pet_entry",
++      "equals": 57500,
++      "within_ms": 3000
++    },
++    {
++      "action": "assert",
++      "actor": "miner",
++      "metric": "owned_creature_count",
++      "entry": 57500,
++      "equals": 1
++    },
++    {
++      "action": "assert",
++      "actor": "miner",
++      "metric": "trainer_list_packets",
++      "relative_to": "miner_initial_window",
++      "equals": 1,
++      "within_ms": 3000
++    },
++    {
++      "action": "trainer_buy",
++      "actor": "miner",
++      "spell": 2581
++    },
++    {
++      "action": "assert",
++      "actor": "miner",
++      "metric": "skill_value",
++      "skill": 186,
++      "min": 1
++    },
++    {
++      "action": "assert",
++      "actor": "miner",
++      "metric": "trainer_window_state",
++      "spell": 25245,
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "miner",
++      "metric": "trainer_window_state",
++      "spell": 45375,
++      "equals": 0
++    },
++    {
++      "action": "trainer_buy",
++      "actor": "miner",
++      "spell": 25245
++    },
++    {
++      "action": "assert",
++      "actor": "miner",
++      "metric": "spellbook_buy_succeeded",
++      "spell": 25245,
++      "equals": 1,
++      "within_ms": 1000
++    },
++    {
++      "action": "assert",
++      "actor": "miner",
++      "metric": "skill_maximum",
++      "skill": 755,
++      "equals": 75
++    },
++    {
++      "action": "assert",
++      "actor": "miner",
++      "metric": "trainer_window_state",
++      "spell": 45375,
++      "equals": -1
++    },
++    {
++      "action": "trainer_buy",
++      "actor": "miner",
++      "spell": 45375
++    },
++    {
++      "action": "assert",
++      "actor": "miner",
++      "metric": "spellbook_buy_failed",
++      "spell": 45375,
++      "equals": 1,
++      "within_ms": 1000
++    },
++    {
++      "action": "assert",
++      "actor": "miner",
++      "metric": "skill_value",
++      "skill": 773,
++      "equals": 0
++    },
++    {
++      "action": "learn",
++      "actor": "holder",
++      "spell": 25229
++    },
++    {
++      "action": "learn",
++      "actor": "holder",
++      "spell": 45357
++    },
++    {
++      "action": "learn",
++      "actor": "holder",
++      "spell": 48248
++    },
++    {
++      "action": "set_skill",
++      "actor": "holder",
++      "skill": 755,
++      "value": 50,
++      "maximum": 75
++    },
++    {
++      "action": "set_skill",
++      "actor": "holder",
++      "skill": 773,
++      "value": 75,
++      "maximum": 75
++    },
++    {
++      "action": "snapshot",
++      "actor": "holder",
++      "metric": "trainer_list_packets",
++      "save_as": "holder_initial_window"
++    },
++    {
++      "action": "cast",
++      "actor": "holder",
++      "spell": 750750,
++      "label": "Summon the real owned Book of Artisans"
++    },
++    {
++      "action": "assert",
++      "actor": "holder",
++      "metric": "pet_entry",
++      "equals": 57500,
++      "within_ms": 3000
++    },
++    {
++      "action": "assert",
++      "actor": "holder",
++      "metric": "owned_creature_count",
++      "entry": 57500,
++      "equals": 1
++    },
++    {
++      "action": "assert",
++      "actor": "holder",
++      "metric": "trainer_list_packets",
++      "relative_to": "holder_initial_window",
++      "equals": 1,
++      "within_ms": 3000
++    },
++    {
++      "action": "assert",
++      "actor": "holder",
++      "metric": "trainer_window_state",
++      "spell": 25246,
++      "equals": 0
++    },
++    {
++      "action": "trainer_buy",
++      "actor": "holder",
++      "spell": 25246
++    },
++    {
++      "action": "assert",
++      "actor": "holder",
++      "metric": "spellbook_buy_succeeded",
++      "spell": 25246,
++      "equals": 1,
++      "within_ms": 1000
++    },
++    {
++      "action": "assert",
++      "actor": "holder",
++      "metric": "skill_maximum",
++      "skill": 755,
++      "equals": 150
++    },
++    {
++      "action": "snapshot",
++      "actor": "holder",
++      "metric": "trainer_list_packets",
++      "save_as": "before_regular_trainer"
++    },
++    {
++      "action": "gossip_hello",
++      "actor": "holder",
++      "target": "margaux"
++    },
++    {
++      "action": "gossip_select",
++      "actor": "holder",
++      "option": 3
++    },
++    {
++      "action": "assert",
++      "actor": "holder",
++      "metric": "trainer_list_packets",
++      "relative_to": "before_regular_trainer",
++      "equals": 1,
++      "within_ms": 3000
++    },
++    {
++      "action": "assert",
++      "actor": "holder",
++      "metric": "trainer_window_state",
++      "spell": 45376,
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "holder",
++      "metric": "trainer_window_state",
++      "spell": 58484,
++      "equals": 0
++    },
++    {
++      "action": "trainer_buy",
++      "actor": "holder",
++      "target": "margaux",
++      "spell": 58484
++    },
++    {
++      "action": "assert",
++      "actor": "holder",
++      "metric": "spellbook_buy_succeeded",
++      "spell": 58484,
++      "equals": 1
++    },
++    {
++      "action": "assert",
++      "actor": "holder",
++      "metric": "knows_spell",
++      "spell": 58484,
++      "equals": 1
++    },
++    {
++      "action": "trainer_buy",
++      "actor": "holder",
++      "target": "margaux",
++      "spell": 45376
++    },
++    {
++      "action": "assert",
++      "actor": "holder",
++      "metric": "spellbook_buy_succeeded",
++      "spell": 45376,
++      "equals": 1
++    },
++    {
++      "action": "assert",
++      "actor": "holder",
++      "metric": "skill_maximum",
++      "skill": 773,
++      "equals": 150,
++      "within_ms": 3000
++    },
++    {
++      "action": "set_skill",
++      "actor": "holder",
++      "skill": 755,
++      "value": 150,
++      "maximum": 150
++    },
++    {
++      "action": "add_item",
++      "actor": "holder",
++      "item": 20854
++    },
++    {
++      "action": "assert",
++      "actor": "holder",
++      "metric": "item_usable",
++      "item": 20854,
++      "equals": 1
++    },
++    {
++      "action": "use_item",
++      "actor": "holder",
++      "item": 20854,
++      "spell": 483
++    },
++    {
++      "action": "assert",
++      "actor": "holder",
++      "metric": "knows_spell",
++      "spell": 25339,
++      "equals": 1,
++      "within_ms": 3000
++    },
++    {
++      "action": "assert",
++      "actor": "holder",
++      "metric": "item_count",
++      "item": 20854,
++      "equals": 0
++    },
++    {
++      "action": "add_item",
++      "actor": "holder",
++      "item": 777998
++    },
++    {
++      "action": "use_item",
++      "actor": "holder",
++      "item": 777998,
++      "spell": 200165
++    },
++    {
++      "action": "assert",
++      "actor": "holder",
++      "metric": "gossip_options",
++      "equals": 17
++    },
++    {
++      "action": "gossip_select",
++      "actor": "holder",
++      "option": 4
++    },
++    {
++      "action": "assert",
++      "actor": "holder",
++      "metric": "knows_spell",
++      "spell": 45363,
++      "equals": 1
++    },
++    {
++      "action": "assert",
++      "actor": "holder",
++      "metric": "skill_maximum",
++      "skill": 773,
++      "equals": 450
++    },
++    {
++      "action": "assert",
++      "actor": "holder",
++      "metric": "skill_value",
++      "skill": 773,
++      "equals": 450
++    },
++    {
++      "action": "assert",
++      "actor": "holder",
++      "metric": "item_count",
++      "item": 777998,
++      "equals": 0
++    },
++    {
++      "action": "wait",
++      "ms": 1600
++    },
++    {
++      "action": "add_item",
++      "actor": "holder",
++      "item": 777998
++    },
++    {
++      "action": "use_item",
++      "actor": "holder",
++      "item": 777998,
++      "spell": 200165
++    },
++    {
++      "action": "assert",
++      "actor": "holder",
++      "metric": "gossip_options",
++      "equals": 17
++    },
++    {
++      "action": "gossip_select",
++      "actor": "holder",
++      "option": 5
++    },
++    {
++      "action": "assert",
++      "actor": "holder",
++      "metric": "knows_spell",
++      "spell": 51311,
++      "equals": 1
++    },
++    {
++      "action": "assert",
++      "actor": "holder",
++      "metric": "skill_maximum",
++      "skill": 755,
++      "equals": 450
++    },
++    {
++      "action": "assert",
++      "actor": "holder",
++      "metric": "skill_value",
++      "skill": 755,
++      "equals": 450
++    },
++    {
++      "action": "assert",
++      "actor": "holder",
++      "metric": "item_count",
++      "item": 777998,
++      "equals": 0
++    },
++    {
++      "action": "wait",
++      "ms": 1600
++    },
++    {
++      "action": "assert",
++      "actor": "holder",
++      "metric": "knows_spell",
++      "spell": 48248,
++      "equals": 1,
++      "label": "Previously known recipes remain learned"
++    }
++  ]
++}
+diff --git a/src/server/coa/AscensionTrainerProficiency.cpp b/src/server/coa/AscensionTrainerProficiency.cpp
+index ea8a967436..2a7520f638 100644
+--- a/src/server/coa/AscensionTrainerProficiency.cpp
++++ b/src/server/coa/AscensionTrainerProficiency.cpp
+@@ -1,15 +1,33 @@
+ /* Copyright (C) 2016+ AzerothCore, GNU AGPL v3. */
+ 
+ #include "AscensionTrainerProficiency.h"
++#include "Config.h"
+ #include "ScriptMgr.h"
+ #include "SpellInfo.h"
+ #include "SpellMgr.h"
+ #include "TrainerProficiencyFilter.h"
++#include "WorldScript.h"
+ #include <array>
++#include <atomic>
+ 
+ namespace
+ {
+ constexpr std::array<uint32, 2> WithheldProfessionSkills = { SKILL_JEWELCRAFTING, SKILL_INSCRIPTION };
++std::atomic<bool> AllowJewelcraftingAndInscription{ false };
++
++class ProfessionConfiguration final : public WorldScript
++{
++public:
++    ProfessionConfiguration() : WorldScript("AscensionTrainerProfessionConfiguration",
++        { WORLDHOOK_ON_AFTER_CONFIG_LOAD }) { }
++
++    void OnAfterConfigLoad(bool) override
++    {
++        AllowJewelcraftingAndInscription.store(
++            sConfigMgr->GetOption<bool>("CoA.Professions.AllowJewelcraftingAndInscription", false),
++            std::memory_order_relaxed);
++    }
++};
+ 
+ bool TeachesSkill(uint32 spellId, uint32 skillId, bool followLearnedSpells)
+ {
+@@ -39,7 +57,8 @@ namespace AscensionTrainerProficiency
+ {
+ bool WithholdsProfession(Player const* player, uint32 skillId)
+ {
+-    return player && IsAscensionCustomClassId(player->getClass()) &&
++    return !AllowJewelcraftingAndInscription.load(std::memory_order_relaxed) &&
++        player && IsAscensionCustomClassId(player->getClass()) &&
+         std::find(WithheldProfessionSkills.begin(), WithheldProfessionSkills.end(), skillId) !=
+             WithheldProfessionSkills.end();
+ }
+@@ -83,5 +102,6 @@ public:
+ void AddSC_AscensionTrainerProficiency()
+ {
+     TrainerProficiencyFilter::Owner.store(&AscensionTrainerProficiency::RefusesRow, std::memory_order_relaxed);
++    new ProfessionConfiguration();
+     new AscensionWithheldRecipeItems();
+ }
+diff --git a/src/server/coa/conf/coa.conf.dist b/src/server/coa/conf/coa.conf.dist
+index 2539470d96..6b27f80af4 100644
+--- a/src/server/coa/conf/coa.conf.dist
++++ b/src/server/coa/conf/coa.conf.dist
+@@ -229,6 +229,12 @@ CoA.AllowAzerothMountFlight = 0
+ # 0 disables the cap. 2000 matches common early crafting recipes. Read at startup and config reload.
+ CoA.ProfessionCastTimeCapMs = 0
+ 
++# Allow Conquest of Azeroth characters to learn and advance Jewelcrafting and Inscription.
++# 0 preserves the upstream profession restriction. 1 restores normal trainer, scroll and recipe access.
++# Ordinary expansion, skill, level and primary profession requirements still apply.
++# Applies on startup and config reload. Default: 0
++CoA.Professions.AllowJewelcraftingAndInscription = 0
++
+ # Give a character that carries none of the three PvP ruleset auras the PvE set at login,
+ # because character creation grants no ruleset and the client's selection frame is level- and
+ # rested-area gated. The PvE set is the PvE Mode aura 9931032 alone, exactly what pressing

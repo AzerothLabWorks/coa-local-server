@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "publication_date": "2026-12-23",
+  "scope": "Source reconstruction against the public pinned commit objects fetched December 18, plus retained runtime file comparison; no live server, database or client changes.",
+  "core_reconstruction": {
+    "previously_fetched_public_pin": true,
+    "base": "e49fef4279e96d0de5ea087411461df7e432da7b",
+    "result_tree": "fb2350dac8683e97f15568377708daca60a0da77",
+    "matches_qualified_source": true,
+    "focused_patches_match_cumulative_tree": true
+  },
+  "playerbots_reconstruction": {
+    "previously_fetched_public_pin": true,
+    "base": "619a06fc795a7220fd5c27d5a5aa4a2fbe383b72",
+    "result_tree": "38597398a5842492f78366165fa4ebfb658b300f",
+    "verified_files": 1563,
+    "content_or_mode_mismatches": 0,
+    "extra_files": 0
+  },
+  "reference_settings": {
+    "assignments_compared": 121,
+    "differences": 0,
+    "deployment_game_service_timezone": "America/Phoenix",
+    "database_timezone": "UTC"
+  },
+  "reference_binary_sha256_matches": true,
+  "public_payload_review": {
+    "core_and_playerbots_patch_binary_payloads": false,
+    "raw_private_operational_receipts_published": false
+  },
+  "client_companion": {
+    "manifest_sha256_matches_deployment": true,
+    "addon_and_fixture_hashes_match_manifest": true
+  },
+  "fresh_install": "not qualified",
+  "rendered_gameplay": "December 20 gameplay acceptance pending",
+  "snapshot_tests": {
+    "command": "python3 -B tests/test_g1_snapshot.py",
+    "tests": 40,
+    "passed": 40,
+    "status": "passed"
+  }
+}

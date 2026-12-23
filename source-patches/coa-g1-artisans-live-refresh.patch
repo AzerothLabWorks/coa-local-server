@@ -1,0 +1,1068 @@
+diff --git a/apps/coa-gameplay-test/scenarios/g1-artisans-live-refresh.json b/apps/coa-gameplay-test/scenarios/g1-artisans-live-refresh.json
+new file mode 100644
+index 0000000000..a4ee81ee4f
+--- /dev/null
++++ b/apps/coa-gameplay-test/scenarios/g1-artisans-live-refresh.json
+@@ -0,0 +1,961 @@
++{
++  "schema": 1,
++  "name": "G1 Artisans refresh requests from the open book use real profession skill",
++  "contract": [
++    "Requires G1 SkillGain.Crafting=4. Three orange Minor Healing Potion crafts (2330, reagents 2447/765/3371, product 118) on the Book owner yield Alchemy 40, 50 and 54. No skill change sends an unsolicited trainer list.",
++    "Only a valid self addon request COA_ARTISANS Q|1|nonce while the actor owns the summoned Book produces its refreshed native trainer list and R|1|nonce|guid acknowledgement. Recipe 2332 opens at 40 and rank 2280 opens at 50. Mixology belongs to ordinary Alchemy trainers in the deployed G1 data and remains absent from the Book.",
++    "Wrong prefix, malformed version/nonce/format, throttled duplicate requests, foreign recipient, no summoned book and dismissed companion cause no refresh or acknowledgement.",
++    "Ordinary Alchemy trainer Mallory (1215) continues to send unfiltered trainer states on explicit native list requests, and the standard Book recipe purchase remains functional. The standalone client tests separately verify open-window tracking, not observable by the server."
++  ],
++  "timeout_ms": 180000,
++  "players": [
++    {
++      "id": "artisan",
++      "name": "Artischeck",
++      "race": 11,
++      "class": 30,
++      "level": 60,
++      "expansion": 2,
++      "bot": false
++    },
++    {
++      "id": "normal",
++      "name": "Normalcheck",
++      "race": 1,
++      "class": 1,
++      "level": 60,
++      "expansion": 2,
++      "bot": false
++    }
++  ],
++  "creatures": [
++    {
++      "id": "mallory",
++      "owner": "normal",
++      "entry": 1215,
++      "distance": 2,
++      "faction": 35
++    }
++  ],
++  "steps": [
++    {
++      "action": "wait",
++      "ms": 5000
++    },
++    {
++      "action": "learn",
++      "actor": "artisan",
++      "spell": 2259
++    },
++    {
++      "action": "learn",
++      "actor": "artisan",
++      "spell": 2330
++    },
++    {
++      "action": "set_skill",
++      "actor": "artisan",
++      "skill": 171,
++      "value": 36,
++      "maximum": 75
++    },
++    {
++      "action": "money",
++      "actor": "artisan",
++      "copper": 100000
++    },
++    {
++      "action": "add_item",
++      "actor": "artisan",
++      "item": 2447,
++      "count": 3
++    },
++    {
++      "action": "add_item",
++      "actor": "artisan",
++      "item": 765,
++      "count": 3
++    },
++    {
++      "action": "add_item",
++      "actor": "artisan",
++      "item": 3371,
++      "count": 3
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "skill_value",
++      "skill": 171,
++      "equals": 36
++    },
++    {
++      "action": "learn",
++      "actor": "artisan",
++      "spell": 750750
++    },
++    {
++      "action": "snapshot",
++      "actor": "artisan",
++      "metric": "trainer_list_packets",
++      "save_as": "without_book"
++    },
++    {
++      "action": "addon_message",
++      "actor": "artisan",
++      "prefix": "COA_ARTISANS",
++      "text": "Q|1|100"
++    },
++    {
++      "action": "wait",
++      "ms": 600
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "addon_messages",
++      "from": "artisan",
++      "text": "COA_ARTISANS\tR|1|100|",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "trainer_list_packets",
++      "relative_to": "without_book",
++      "equals": 0
++    },
++    {
++      "action": "cast",
++      "actor": "artisan",
++      "spell": 750750,
++      "label": "Summon the real owned Book of Artisans"
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "pet_entry",
++      "equals": 57500,
++      "within_ms": 3000
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "owned_creature_count",
++      "entry": 57500,
++      "equals": 1
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "trainer_list_packets",
++      "relative_to": "without_book",
++      "equals": 1,
++      "within_ms": 3000
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "trainer_window_state",
++      "spell": 2332,
++      "equals": -1,
++      "label": "Recipe 2332 requires Alchemy 40"
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "trainer_window_state",
++      "spell": 2280,
++      "equals": -1,
++      "label": "Journeyman Alchemist requires Alchemy 50"
++    },
++    {
++      "action": "snapshot",
++      "actor": "artisan",
++      "metric": "trainer_list_packets",
++      "save_as": "before_recipe_craft"
++    },
++    {
++      "action": "snapshot",
++      "actor": "artisan",
++      "metric": "item_count",
++      "save_as": "recipe_potions",
++      "item": 118
++    },
++    {
++      "action": "cast",
++      "actor": "artisan",
++      "spell": 2330,
++      "label": "Craft a real Minor Healing Potion while below its orange threshold"
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "item_count",
++      "item": 118,
++      "relative_to": "recipe_potions",
++      "equals": 1,
++      "within_ms": 5000
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "skill_value",
++      "skill": 171,
++      "equals": 40,
++      "label": "The completed craft raises Alchemy by four on G1"
++    },
++    {
++      "action": "wait",
++      "ms": 600
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "trainer_list_packets",
++      "relative_to": "before_recipe_craft",
++      "equals": 0,
++      "label": "Crafting does not send unsolicited trainer lists"
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "trainer_window_state",
++      "spell": 2332,
++      "equals": -1,
++      "label": "The old book window remains unchanged until a refresh request"
++    },
++    {
++      "action": "addon_message",
++      "actor": "artisan",
++      "prefix": "COA_ARTISAN",
++      "text": "Q|1|101"
++    },
++    {
++      "action": "wait",
++      "ms": 600
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "addon_messages",
++      "from": "artisan",
++      "text": "COA_ARTISANS\tR|1|101|",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "trainer_list_packets",
++      "relative_to": "before_recipe_craft",
++      "equals": 0
++    },
++    {
++      "action": "addon_message",
++      "actor": "artisan",
++      "prefix": "COA_ARTISANS",
++      "text": "Q|2|102"
++    },
++    {
++      "action": "wait",
++      "ms": 600
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "addon_messages",
++      "from": "artisan",
++      "text": "COA_ARTISANS\tR|1|102|",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "trainer_list_packets",
++      "relative_to": "before_recipe_craft",
++      "equals": 0
++    },
++    {
++      "action": "addon_message",
++      "actor": "artisan",
++      "prefix": "COA_ARTISANS",
++      "text": "Q|1|0"
++    },
++    {
++      "action": "wait",
++      "ms": 600
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "addon_messages",
++      "from": "artisan",
++      "text": "COA_ARTISANS\tR|1|0|",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "trainer_list_packets",
++      "relative_to": "before_recipe_craft",
++      "equals": 0
++    },
++    {
++      "action": "addon_message",
++      "actor": "artisan",
++      "prefix": "COA_ARTISANS",
++      "text": "Q|1|2147483648"
++    },
++    {
++      "action": "wait",
++      "ms": 600
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "addon_messages",
++      "from": "artisan",
++      "text": "COA_ARTISANS\tR|1|2147483648|",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "trainer_list_packets",
++      "relative_to": "before_recipe_craft",
++      "equals": 0
++    },
++    {
++      "action": "addon_message",
++      "actor": "artisan",
++      "prefix": "COA_ARTISANS",
++      "text": "Q|1|oops"
++    },
++    {
++      "action": "wait",
++      "ms": 600
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "addon_messages",
++      "from": "artisan",
++      "text": "COA_ARTISANS\tR|1|oops|",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "trainer_list_packets",
++      "relative_to": "before_recipe_craft",
++      "equals": 0
++    },
++    {
++      "action": "addon_message",
++      "actor": "artisan",
++      "prefix": "COA_ARTISANS",
++      "text": "Q|1|103|extra"
++    },
++    {
++      "action": "wait",
++      "ms": 600
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "addon_messages",
++      "from": "artisan",
++      "text": "COA_ARTISANS\tR|1|103|",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "trainer_list_packets",
++      "relative_to": "before_recipe_craft",
++      "equals": 0
++    },
++    {
++      "action": "addon_message",
++      "actor": "artisan",
++      "prefix": "COA_ARTISANS",
++      "text": "Q|1|201"
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "addon_messages",
++      "from": "artisan",
++      "text": "COA_ARTISANS\tR|1|201|",
++      "equals": 1,
++      "within_ms": 1000
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "trainer_list_packets",
++      "relative_to": "before_recipe_craft",
++      "equals": 1,
++      "within_ms": 1000
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "trainer_window_state",
++      "spell": 2332,
++      "equals": 0,
++      "label": "The requested fresh book list now offers the newly eligible recipe"
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "trainer_window_state",
++      "spell": 2280,
++      "equals": -1,
++      "label": "The refresh still filters ranks with unmet requirements"
++    },
++    {
++      "action": "addon_message",
++      "actor": "artisan",
++      "prefix": "COA_ARTISANS",
++      "text": "Q|1|202"
++    },
++    {
++      "action": "wait",
++      "ms": 100
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "addon_messages",
++      "from": "artisan",
++      "text": "COA_ARTISANS\tR|1|202|",
++      "equals": 0,
++      "label": "A second immediate request is throttled"
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "trainer_list_packets",
++      "relative_to": "before_recipe_craft",
++      "equals": 1
++    },
++    {
++      "action": "wait",
++      "ms": 600
++    },
++    {
++      "action": "trainer_buy",
++      "actor": "artisan",
++      "spell": 2332
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "spellbook_buy_succeeded",
++      "spell": 2332,
++      "equals": 1,
++      "within_ms": 1000
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "knows_spell",
++      "spell": 2332,
++      "equals": 1
++    },
++    {
++      "action": "set_skill",
++      "actor": "artisan",
++      "skill": 171,
++      "value": 46,
++      "maximum": 75
++    },
++    {
++      "action": "wait",
++      "ms": 600
++    },
++    {
++      "action": "snapshot",
++      "actor": "artisan",
++      "metric": "trainer_list_packets",
++      "save_as": "before_rank_setup_refresh"
++    },
++    {
++      "action": "addon_message",
++      "actor": "artisan",
++      "prefix": "COA_ARTISANS",
++      "text": "Q|1|301"
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "addon_messages",
++      "from": "artisan",
++      "text": "COA_ARTISANS\tR|1|301|",
++      "equals": 1,
++      "within_ms": 1000
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "trainer_list_packets",
++      "relative_to": "before_rank_setup_refresh",
++      "equals": 1,
++      "within_ms": 1000
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "trainer_window_state",
++      "spell": 2280,
++      "equals": -1
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "trainer_window_state",
++      "spell": 53042,
++      "equals": -1,
++      "label": "Mixology is not part of the deployed Book trainer"
++    },
++    {
++      "action": "snapshot",
++      "actor": "artisan",
++      "metric": "trainer_list_packets",
++      "save_as": "before_rank_craft"
++    },
++    {
++      "action": "snapshot",
++      "actor": "artisan",
++      "metric": "item_count",
++      "save_as": "rank_potions",
++      "item": 118
++    },
++    {
++      "action": "cast",
++      "actor": "artisan",
++      "spell": 2330,
++      "label": "Craft a real Minor Healing Potion while below its orange threshold"
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "item_count",
++      "item": 118,
++      "relative_to": "rank_potions",
++      "equals": 1,
++      "within_ms": 5000
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "skill_value",
++      "skill": 171,
++      "equals": 50,
++      "label": "The completed craft raises Alchemy by four on G1"
++    },
++    {
++      "action": "wait",
++      "ms": 600
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "trainer_list_packets",
++      "relative_to": "before_rank_craft",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "trainer_window_state",
++      "spell": 2280,
++      "equals": -1
++    },
++    {
++      "action": "addon_message",
++      "actor": "artisan",
++      "prefix": "COA_ARTISANS",
++      "text": "Q|1|302"
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "addon_messages",
++      "from": "artisan",
++      "text": "COA_ARTISANS\tR|1|302|",
++      "equals": 1,
++      "within_ms": 1000
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "trainer_list_packets",
++      "relative_to": "before_rank_craft",
++      "equals": 1,
++      "within_ms": 1000
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "trainer_window_state",
++      "spell": 2280,
++      "equals": 0,
++      "label": "Journeyman Alchemist is offered after the live skill threshold and requested refresh"
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "trainer_window_state",
++      "spell": 53042,
++      "equals": -1,
++      "label": "Mixology is not part of the deployed Book trainer"
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "skill_maximum",
++      "skill": 171,
++      "equals": 75,
++      "label": "Refreshing is not a rank purchase"
++    },
++    {
++      "action": "learn",
++      "actor": "normal",
++      "spell": 2259
++    },
++    {
++      "action": "learn",
++      "actor": "normal",
++      "spell": 2330
++    },
++    {
++      "action": "set_skill",
++      "actor": "normal",
++      "skill": 171,
++      "value": 36,
++      "maximum": 75
++    },
++    {
++      "action": "money",
++      "actor": "normal",
++      "copper": 100000
++    },
++    {
++      "action": "add_item",
++      "actor": "normal",
++      "item": 2447,
++      "count": 1
++    },
++    {
++      "action": "add_item",
++      "actor": "normal",
++      "item": 765,
++      "count": 1
++    },
++    {
++      "action": "add_item",
++      "actor": "normal",
++      "item": 3371,
++      "count": 1
++    },
++    {
++      "action": "assert",
++      "actor": "normal",
++      "metric": "skill_value",
++      "skill": 171,
++      "equals": 36
++    },
++    {
++      "action": "snapshot",
++      "actor": "normal",
++      "metric": "trainer_list_packets",
++      "save_as": "before_normal_window"
++    },
++    {
++      "action": "client_packet",
++      "actor": "normal",
++      "opcode": 432,
++      "fields": [
++        {
++          "actor_guid": "mallory"
++        }
++      ],
++      "consumed": false
++    },
++    {
++      "action": "assert",
++      "actor": "normal",
++      "metric": "trainer_list_packets",
++      "relative_to": "before_normal_window",
++      "equals": 1,
++      "within_ms": 1000
++    },
++    {
++      "action": "assert",
++      "actor": "normal",
++      "metric": "trainer_window_state",
++      "spell": 2332,
++      "equals": 1
++    },
++    {
++      "action": "assert",
++      "actor": "normal",
++      "metric": "trainer_window_state",
++      "spell": 2280,
++      "equals": 1
++    },
++    {
++      "action": "snapshot",
++      "actor": "normal",
++      "metric": "trainer_list_packets",
++      "save_as": "normal_open_window"
++    },
++    {
++      "action": "addon_message",
++      "actor": "normal",
++      "prefix": "COA_ARTISANS",
++      "text": "Q|1|401"
++    },
++    {
++      "action": "wait",
++      "ms": 600
++    },
++    {
++      "action": "assert",
++      "actor": "normal",
++      "metric": "addon_messages",
++      "from": "normal",
++      "text": "COA_ARTISANS\tR|1|401|",
++      "equals": 0,
++      "label": "An ordinary trainer is not an owned Book"
++    },
++    {
++      "action": "assert",
++      "actor": "normal",
++      "metric": "trainer_list_packets",
++      "relative_to": "normal_open_window",
++      "equals": 0
++    },
++    {
++      "action": "snapshot",
++      "actor": "artisan",
++      "metric": "trainer_list_packets",
++      "save_as": "before_foreign_whisper"
++    },
++    {
++      "action": "whisper",
++      "actor": "artisan",
++      "to": "Normalcheck",
++      "language": 4294967295,
++      "text": "COA_ARTISANS\tQ|1|402",
++      "label": "Send an otherwise valid request to someone else"
++    },
++    {
++      "action": "wait",
++      "ms": 600
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "addon_messages",
++      "from": "artisan",
++      "text": "COA_ARTISANS\tR|1|402|",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "normal",
++      "metric": "addon_messages",
++      "from": "normal",
++      "text": "COA_ARTISANS\tR|1|402|",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "trainer_list_packets",
++      "relative_to": "before_foreign_whisper",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "normal",
++      "metric": "trainer_list_packets",
++      "relative_to": "normal_open_window",
++      "equals": 0
++    },
++    {
++      "action": "snapshot",
++      "actor": "normal",
++      "metric": "item_count",
++      "save_as": "normal_potions",
++      "item": 118
++    },
++    {
++      "action": "cast",
++      "actor": "normal",
++      "spell": 2330,
++      "label": "Craft a real Minor Healing Potion while below its orange threshold"
++    },
++    {
++      "action": "assert",
++      "actor": "normal",
++      "metric": "item_count",
++      "item": 118,
++      "relative_to": "normal_potions",
++      "equals": 1,
++      "within_ms": 5000
++    },
++    {
++      "action": "assert",
++      "actor": "normal",
++      "metric": "skill_value",
++      "skill": 171,
++      "equals": 40,
++      "label": "The completed craft raises Alchemy by four on G1"
++    },
++    {
++      "action": "wait",
++      "ms": 600
++    },
++    {
++      "action": "assert",
++      "actor": "normal",
++      "metric": "trainer_list_packets",
++      "relative_to": "normal_open_window",
++      "equals": 0,
++      "label": "An ordinary trainer is not implicitly refreshed"
++    },
++    {
++      "action": "assert",
++      "actor": "normal",
++      "metric": "trainer_window_state",
++      "spell": 2332,
++      "equals": 1
++    },
++    {
++      "action": "client_packet",
++      "actor": "normal",
++      "opcode": 432,
++      "fields": [
++        {
++          "actor_guid": "mallory"
++        }
++      ],
++      "consumed": false
++    },
++    {
++      "action": "assert",
++      "actor": "normal",
++      "metric": "trainer_list_packets",
++      "relative_to": "normal_open_window",
++      "equals": 1,
++      "within_ms": 1000
++    },
++    {
++      "action": "assert",
++      "actor": "normal",
++      "metric": "trainer_window_state",
++      "spell": 2332,
++      "equals": 0,
++      "label": "An explicit standard request still refreshes the normal trainer"
++    },
++    {
++      "action": "client_packet",
++      "actor": "artisan",
++      "opcode": 1165,
++      "fields": [
++        {
++          "nearest_creature_guid": 57500
++        }
++      ],
++      "consumed": false,
++      "process_queued": true,
++      "label": "Dismiss the actual summoned companion using CMSG_DISMISS_CRITTER"
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "owned_creature_count",
++      "entry": 57500,
++      "equals": 0,
++      "within_ms": 3000
++    },
++    {
++      "action": "snapshot",
++      "actor": "artisan",
++      "metric": "trainer_list_packets",
++      "save_as": "dismissed_book"
++    },
++    {
++      "action": "snapshot",
++      "actor": "artisan",
++      "metric": "item_count",
++      "save_as": "dismissed_potions",
++      "item": 118
++    },
++    {
++      "action": "cast",
++      "actor": "artisan",
++      "spell": 2330,
++      "label": "Craft a real Minor Healing Potion while below its orange threshold"
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "item_count",
++      "item": 118,
++      "relative_to": "dismissed_potions",
++      "equals": 1,
++      "within_ms": 5000
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "skill_value",
++      "skill": 171,
++      "equals": 54,
++      "label": "The completed craft raises Alchemy by four on G1"
++    },
++    {
++      "action": "wait",
++      "ms": 600
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "trainer_list_packets",
++      "relative_to": "dismissed_book",
++      "equals": 0,
++      "label": "Skill gains without the book do not open trainer windows"
++    },
++    {
++      "action": "addon_message",
++      "actor": "artisan",
++      "prefix": "COA_ARTISANS",
++      "text": "Q|1|501"
++    },
++    {
++      "action": "wait",
++      "ms": 600
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "addon_messages",
++      "from": "artisan",
++      "text": "COA_ARTISANS\tR|1|501|",
++      "equals": 0,
++      "label": "A stale refresh request after book dismissal is refused"
++    },
++    {
++      "action": "assert",
++      "actor": "artisan",
++      "metric": "trainer_list_packets",
++      "relative_to": "dismissed_book",
++      "equals": 0
++    }
++  ]
++}
+diff --git a/modules/mod-local-profession-tools/src/LocalProfessionTools.cpp b/modules/mod-local-profession-tools/src/LocalProfessionTools.cpp
+index baafa90d91..fd8ccba31a 100755
+--- a/modules/mod-local-profession-tools/src/LocalProfessionTools.cpp
++++ b/modules/mod-local-profession-tools/src/LocalProfessionTools.cpp
+@@ -1,12 +1,20 @@
+ #include "Bag.h"
+ #include "Chat.h"
++#include "Creature.h"
++#include "DataMap.h"
++#include "GameTime.h"
+ #include "Item.h"
+ #include "ObjectMgr.h"
+ #include "Player.h"
+ #include "PlayerScript.h"
++#include "StringFormat.h"
++#include "Trainer.h"
++#include "WorldPacket.h"
+ #include "WorldSession.h"
+ 
+ #include <array>
++#include <charconv>
++#include <string_view>
+ 
+ namespace
+ {
+@@ -108,6 +116,68 @@ void GrantMissingProfessionTools(Player* player, uint32 learnedSkill = 0)
+     }
+ }
+ 
++constexpr std::string_view ArtisansRefreshPrefix = "COA_ARTISANS\t";
++constexpr std::string_view ArtisansRefreshRequest = "Q|1|";
++constexpr char ArtisansRefreshStateKey[] = "LocalArtisansRefresh";
++constexpr Milliseconds ArtisansRefreshInterval{500};
++
++struct ArtisansRefreshState final : DataMap::Base
++{
++    Milliseconds NextRequest = Milliseconds::zero();
++};
++
++class LocalArtisansRefresh final : public PlayerScript
++{
++public:
++    LocalArtisansRefresh() : PlayerScript("LocalArtisansRefresh",
++        {PLAYERHOOK_CAN_PLAYER_USE_PRIVATE_CHAT}) { }
++
++    bool OnPlayerCanUseChat(Player* player, uint32 type, uint32 language, std::string& message,
++        Player* receiver) override
++    {
++        if (type != CHAT_MSG_WHISPER || language != LANG_ADDON ||
++            !std::string_view(message).starts_with(ArtisansRefreshPrefix))
++            return true;
++
++        if (!IsEligiblePlayer(player) || receiver != player || !player->FindMap() || player->IsBeingTeleported() ||
++            !player->IsAlive())
++            return false;
++
++        std::string_view request = std::string_view(message).substr(ArtisansRefreshPrefix.size());
++        if (!request.starts_with(ArtisansRefreshRequest))
++            return false;
++        request.remove_prefix(ArtisansRefreshRequest.size());
++        if (request.empty() || request.size() > 10 || request.front() == '0')
++            return false;
++
++        uint32 nonce = 0;
++        auto const parsed = std::from_chars(request.data(), request.data() + request.size(), nonce);
++        if (parsed.ec != std::errc{} || parsed.ptr != request.data() + request.size() || nonce > 2147483647)
++            return false;
++
++        Creature* book = player->GetNPCIfCanInteractWith(player->GetCritterGUID(), UNIT_NPC_FLAG_TRAINER);
++        if (!book || !book->IsAlive() || book->GetOwnerGUID() != player->GetGUID() ||
++            (book->GetEntry() != 57500 && book->GetEntry() != 57524))
++            return false;
++        Trainer::Trainer const* trainer = Trainer::GetTrainerFor(book, player);
++        if (!trainer || !trainer->IsTrainerValidForPlayer(player))
++            return false;
++
++        ArtisansRefreshState* state = player->CustomData.GetDefault<ArtisansRefreshState>(ArtisansRefreshStateKey);
++        Milliseconds const now = GameTime::GetGameTimeMS();
++        if (now < state->NextRequest)
++            return false;
++        state->NextRequest = now + ArtisansRefreshInterval;
++
++        WorldPacket reply;
++        ChatHandler::BuildChatPacket(reply, CHAT_MSG_WHISPER, LANG_ADDON, player, player,
++            Acore::StringFormat("{}R|1|{}|{:016x}", ArtisansRefreshPrefix, nonce, book->GetGUID().GetRawValue()));
++        player->SendDirectMessage(&reply);
++        player->GetSession()->SendTrainerList(book);
++        return false;
++    }
++};
++
+ class LocalProfessionTools : public PlayerScript
+ {
+ public:
+@@ -134,5 +204,6 @@ void AddLocalGatheringAlertsScripts();
+ void Addmod_local_profession_toolsScripts()
+ {
+     new LocalProfessionTools();
++    new LocalArtisansRefresh();
+     AddLocalGatheringAlertsScripts();
+ }
