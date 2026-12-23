@@ -65,6 +65,23 @@ class Patches(unittest.TestCase):
             REPAIR.relative(member)
             self.assertRegex(item["after"], r"^[0-9a-f]{64}$")
 
+    def test_character_creation_archive_remains_compatible(self):
+        baseline = REPAIR.read_json(REPAIR.MANIFEST)
+        creation = REPAIR.read_json(REPAIR.PATCHES / "coa-character-creation/manifest.json")
+        self.assertIn(creation["original_sha256"], baseline["accepted_archive_sha256"])
+        self.assertIn(creation["patched_sha256"], baseline["accepted_archive_sha256"])
+        for field in ("archive", "archive_members", "protected_identity", "mpqcli"):
+            self.assertEqual(creation[field], baseline[field])
+        package = REPAIR.PATCHES / "coa-character-creation"
+        for file_key, hash_key in (("patch", "patch_sha256"), ("test", "test_sha256")):
+            self.assertEqual(hash_bytes((package / creation[file_key]).read_bytes()),
+                             creation[hash_key])
+        creation_members = {member["path"] for member in creation["members"]}
+        patch_members = set(REPAIR.patch_sections((package / creation["patch"]).read_text()))
+        self.assertEqual(creation_members, patch_members)
+        creation_members.add(creation["protected_member"]["path"])
+        self.assertTrue(creation_members.isdisjoint(baseline["members"]))
+
     def test_transform_preserves_newlines(self):
         for newline in (b"\n", b"\r\n"):
             with self.subTest(newline=newline), tempfile.TemporaryDirectory() as directory:

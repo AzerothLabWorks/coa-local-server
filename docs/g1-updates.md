@@ -153,6 +153,13 @@ roster and progression while diagnosing; do not restore an old character databas
 
 ## Client preservation check
 
+Preserve the [December 23 character creation flow repair](../client-patches/coa-character-creation/README.md)
+when reviewing compatible client archives or character-selection changes. Match all three GlueXML member
+identities and the reviewed archive fingerprint, keep the realm-card protocol and twenty-slot settings,
+and repeat the mock and manual creation checks. Review changed upstream GlueXML instead of copying an
+old archive over a new client. The player accepted direct creation entry; native crash recurrence remains
+an open observation item.
+
 Preserve the separately qualified [Venomancer incarnation appearance data](../client-patches/coa-venomancer/README.md)
 on both server and client. Its prepare-only recipe checks a recognized base and changes only the reviewed
 eligibility/form fields. Unknown newer data must be reviewed; do not overwrite a newer catalogue with this

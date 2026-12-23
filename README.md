@@ -14,8 +14,10 @@ refresh (314 upstream commits since December 3), the Phoenix/MST clock correctio
 twenty active character slots and previous local improvements. The latest deployment restores
 Jewelcrafting and Inscription, adds live Book of Artisans refresh with its companion addon, and
 introduces an opt-in World PvP pilot. The separate Bagnon inventory patch groups sellable grey items first.
+On December 23 the reference client received a [character creation flow repair](client-patches/coa-character-creation/README.md);
+the player confirmed direct entry into creation without selecting the realm again.
 See [qualification](docs/g1-verification.md#latest-deployed-source-preservation-g1-20261220) for automated
-checks and deployment health. Player acceptance of the new features is pending.
+checks and deployment health. Player acceptance of the December 20 features is pending.
 
 **Packaged fresh installer:** [`g1-20261118`](releases/g1-20261118/manifest.json), based on upstream
 `437cf5c65bbb003ae180e9239ed89756e3385579`. It retains its historical defaults and does not install the newer
@@ -55,6 +57,7 @@ and gameplay observed on the existing reference realm.
 | Professions | Four-point crafting/gathering gains; crafting, smelting, mining and skinning capped at two seconds while preserving faster casts. Fishing's channel is unchanged. Jewelcrafting/Inscription restored for CoA classes and the companion Artisans addon refreshes visible trainer recipes and ranks after skill or level changes. |
 | Character progression | Native talent persistence, the Defiance/Hellfire Imp correction, improved Book of Artisans profession filtering, quest-display resynchronization, and restored original Blood Elf/Draenei starts. |
 | Character selection | The reference realm's November 22 configuration enables 20 active characters on one account/realm using the existing scrolling client list. This is a separate [post-release configuration recipe](docs/character-slots.md), not a change to the frozen installer defaults. |
+| Character creation | [Client realm-selection repair](client-patches/coa-character-creation/README.md) resolves missing realm advertisements before opening creation, resumes on the sole eligible connected realm and protects against overlapping screen transitions. Player confirmed direct creation entry. |
 | Gathering alerts | Private minimap pings for eligible herbs, minerals and trees. Trees require Find Trees, sufficient Woodcutting, a learned gathering ability and a carried compatible axe. The snapshot includes Gathering Alerts 1.1.0. |
 | Ground-target casting | Opt-in `.casttarget` accepts spell names or IDs for eligible learned ground-target attacks, including Falcon's Call and qualifying temporary attack summons. Movement and utility summons retain manual aiming; ordinary spell buttons and `/cast` are unchanged. |
 | Outdoor escorts | Opt-in normal jogging for eligible player-bound escort travel, retaining authored pauses and combat behavior. |
@@ -132,6 +135,8 @@ release manifests retain their original ten-active-character setting.
 ## Client setup
 
 - [Client compatibility and optional graphics](docs/client-setup.md): version-aware patch preparation, backup and rollback.
+- [Character creation flow repair](client-patches/coa-character-creation/README.md): post-release, version-pinned
+  client patch for the unnecessary realm-selection loop, with 124 Lua checks and player acceptance.
 - [Wardrobe model repair](client-patches/coa-wardrobe/README.md): the November 21 client fix, successful player testing,
   and a read-only audit for preserving it through client updates and recovery.
 - [Venomancer incarnation compatibility](client-patches/coa-venomancer/README.md): a guarded recipe for the
@@ -175,8 +180,10 @@ The December 17 update passed its reviewed deployment gate, including fresh fina
 correction also passed startup and player daylight acceptance. The December 20 focused rebuild passed
 527 native gameplay assertions, 102 Artisans Lua assertions, the World PvP policy harness and an isolated
 32-bot startup test. The realm resumed with 1,500 bots and preserved progression. The independent Bagnon
-patch passed 2,198 offline Lua assertions. The verification guide records pending player acceptance, unavailable
-profiles, test-fixture corrections, remaining gameplay checks and the older shutdown assertion separately.
+patch passed 2,198 offline Lua assertions. The December 23 character creation flow repair passed 124 Lua
+assertions and the player confirmed that creation opens without selecting the realm again. The intermittent
+native customization crash remains a separate observation item. The verification guide records pending
+player acceptance, unavailable profiles, test-fixture corrections, remaining gameplay checks and the older shutdown assertion separately.
 
 Original release tooling is provided under GPL-2.0-or-later. Existing components retain their own notices and
 terms; see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

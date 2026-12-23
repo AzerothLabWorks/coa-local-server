@@ -92,9 +92,23 @@ characters, ordering, and the creation boundary at twenty. Do not delete existin
 these boundaries. A fresh login with more than ten characters also checks native metadata/event ordering,
 which mocked Lua tests cannot establish.
 
+## December 23 creation flow follow-up
+
+The [separate client patch](../client-patches/coa-character-creation/README.md) fetches missing realm
+advertisements while the character list is visible and enters creation directly when the connected
+realm is the sole eligible realm. It guards deferred entry with the current connection, roster readiness,
+active-list view and character capacity. It also prevents an outer screen transition from overwriting
+a nested redirect's state.
+
+The installed patch passed 124 offline Lua checks, and the player confirmed opening character creation
+without selecting the realm again. This acceptance covers the redundant realm-selection flow;
+the intermittent native customization reset crash and the full twenty-slot client boundary remain
+separate gameplay validation items. The existing server-side roster settings continue to apply.
+
 ## Preserve through updates and recovery
 
-Run the audit before and after maintenance and keep these values in the candidate's effective configuration.
+Preserve the version-pinned creation flow patch through client updates. Run the audit before and after
+maintenance and keep these values in the candidate's effective configuration.
 Treat a return to the old ten-active-character advertisement as a regression for an opted-in G1 realm.
 When upstream changes the character-list protocol, enumeration, creation limits or client selection UI,
 repeat the focused native and client checks rather than assuming the configuration alone remains sufficient.

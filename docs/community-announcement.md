@@ -22,6 +22,7 @@ been testing through ordinary questing and dungeon runs:
 - Restored Jewelcrafting and Inscription for CoA classes and live Book of Artisans trainer refresh as skills increase.
 - An opt-in World PvP pilot with autonomous bots using native War Mode, level balancing and repeat-attack limits.
 - A separate Bagnon sorting patch that groups sellable grey items first.
+- A client character creation flow repair, confirmed in game to open creation without asking the player to choose the same realm twice.
 - Native Worldforged sparkles that disappear after collection, a reusable duration-stacking experience potion,
   and character-specific Gelkis/Magram choices, alongside the talent, appearance and dungeon fixes.
 - Companion GM tools, resource display and dungeon tracker addons; a separate Ascension WeakAuras compatibility

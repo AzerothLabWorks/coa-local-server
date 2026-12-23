@@ -20,6 +20,7 @@ and its matching client-tool compatibility update do not advance the frozen serv
 | Deployed; partial player acceptance | Three-zone weather pilot | Tanaris sandstorm visuals accepted. Stranglethorn rain, Winterspring snow, audio, cycle timing and measured performance remain follow-ups. |
 | Deployed; partial player acceptance | Outdoor escort jogging and tree alerts | Escort jogging confirmed during gameplay. Tree alerts, escort pauses/combat and broader completion coverage remain follow-ups. Final native checks passed 211 assertions; the optional custom-map control remains unavailable. |
 | Deployed; player accepted | Phoenix server time | Preserve America/Phoenix in world and auth services through updates and recovery. Player confirmed daytime scene after restart. |
+| Deployed; creation flow player accepted | Character creation realm-selection repair | Direct entry confirmed. Continue observing repeated creation/back transitions for recurrence of the native customization reset crash. |
 | Deployed; player acceptance pending | World PvP pilot | Observe natural War Mode enrollment, safe-town behavior, repeat attack limits and open-world encounters. |
 | Deployed; player acceptance pending | Profession restoration and live Book of Artisans refresh | Test Jewelcrafting and Inscription on CoA characters, including recipe and rank availability while the Book is open. |
 | Client patch installed; player acceptance pending | Bagnon inventory ordering | Verify grey vendor-trash grouping, specialty bags and normal sorting in-game. |

@@ -3,6 +3,24 @@
 This records the maintained reference realm and published preservation recipes, not a claim that all
 upstream CoA content is complete. The reference realm and community installer have separate verification records.
 
+## December 23 character creation flow repair
+
+On a remembered realm the previous client GlueXML compatibility guard opened the creation screen,
+then redirected to the realm list when its realm advertisement was missing. The outer screen
+transition could subsequently mark character creation as active while the character list was visible.
+
+The [client repair](../client-patches/coa-character-creation/README.md) requests the advertisement
+before opening creation and resumes on the connected realm if it is the sole eligible realm.
+Normal realm selection, incomplete or mismatched advertisements, explicit realm changes, paid
+customization, and the character-slot boundary retain guarded behavior. Overlapping transitions
+cannot overwrite the newer screen state.
+
+The prepared archive preserved all 1,406 member identities and 1,401 unrelated compressed payloads.
+All 124 Lua 5.1 flow assertions passed. On December 23 the player confirmed that Create Character
+opens directly without choosing the realm again. The earlier intermittent native customization reset
+crash remains a separate validation item. This is an independent client repair; the December 20
+server source and settings continue to describe the maintained realm.
+
 ## December 20 focused profession and World PvP deployment
 
 G1 restored Jewelcrafting and Inscription for custom CoA classes through the native trainer and recipe rules.
