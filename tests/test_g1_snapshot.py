@@ -13,6 +13,7 @@ SNAPSHOTS = {
     "g1-20261203": "168e64e0baa718f3aa03faa748746f4fb62d1599",
     "g1-20261217": "e49fef4279e96d0de5ea087411461df7e432da7b",
     "g1-20261220": "e49fef4279e96d0de5ea087411461df7e432da7b",
+    "g1-20261224": "e49fef4279e96d0de5ea087411461df7e432da7b",
 }
 
 
@@ -55,7 +56,7 @@ class SnapshotPackage:
         self.assertEqual(self.manifest["core"]["base_revision"],
                          SNAPSHOTS[self.snapshot_id])
         self.assertEqual(self.manifest["playerbots"]["source_files_verified"],
-                         1563 if self.snapshot_id == "g1-20261220" else 1559)
+                         1563 if self.snapshot_id in ("g1-20261220", "g1-20261224") else 1559)
 
     def test_installer_not_silently_promoted(self):
         self.assertFalse(self.manifest["installer_default"])
@@ -87,11 +88,11 @@ class SnapshotPackage:
         self.assertEqual(self.reference["inherited_defaults"]["Local.GatheringAlerts.Enable"]["value"], "1")
         self.assertEqual(settings["worldserver.conf"]["Updates.EnableDatabases"], "0")
         self.assertEqual(settings["modules/playerbots.conf"]["Playerbots.Updates.EnableDatabases"], "0")
-        if self.snapshot_id in ("g1-20261217", "g1-20261220"):
+        if self.snapshot_id in ("g1-20261217", "g1-20261220", "g1-20261224"):
             for role in ("worldserver", "authserver"):
                 self.assertEqual(self.reference["container_environment"][role]["TZ"], "America/Phoenix")
             self.assertEqual(self.reference["database_timezone"]["system_time_zone"], "UTC")
-        if self.snapshot_id == "g1-20261220":
+        if self.snapshot_id in ("g1-20261220", "g1-20261224"):
             professions = settings["modules/coa.conf"]
             self.assertEqual(professions["CoA.Professions.AllowJewelcraftingAndInscription"], "1")
             bots = settings["modules/playerbots.conf"]
@@ -122,7 +123,7 @@ class SnapshotPackage:
         self.assertIn("1.1.0", toc)
         for name in ("Core.lua", "CoAGatheringAlerts.lua"):
             self.assertIn(name, toc)
-        if self.snapshot_id == "g1-20261220":
+        if self.snapshot_id in ("g1-20261220", "g1-20261224"):
             artisans = self.manifest["artisans_companion"]
             self.assertFalse(artisans["included_in_core_tree"])
             package = (self.snapshot / artisans["manifest"]).resolve()
@@ -149,6 +150,33 @@ class SnapshotPackage:
         for relative in self.manifest["files"]:
             self.assertNotIn(Path(relative).suffix.lower(),
                              {".dbc", ".mpq", ".m2", ".skin", ".exe", ".dll", ".sql", ".gz", ".dmp"})
+
+
+class WarpdaggerUpdate(unittest.TestCase):
+    def test_focused_patch_matches_snapshot_chain(self):
+        def manifest(snapshot_id):
+            path = ROOT / "snapshots" / snapshot_id / "manifest.json"
+            return json.loads(path.read_text())
+
+        current = manifest("g1-20261224")
+        update = current["incremental_core_update"]
+        self.assertEqual(update["previous_snapshot"], "g1-20261220")
+        previous = manifest(update["previous_snapshot"])
+        self.assertEqual(update["previous_core_tree"], previous["core"]["expected_tree"])
+        self.assertEqual(update["expected_tree"], current["core"]["expected_tree"])
+        self.assertTrue(update["included_in_core_patch"])
+        self.assertEqual(current["playerbots"], previous["playerbots"])
+        patch = (ROOT / "snapshots" / current["snapshot_id"] / update["patch"]).resolve()
+        self.assertEqual(patch, ROOT / "source-patches" / "coa-g1-warpdagger.patch")
+        self.assertEqual(hashlib.sha256(patch.read_bytes()).hexdigest(), update["sha256"])
+        self.assertEqual(patch.stat().st_size, update["bytes"])
+        changes = subprocess.check_output(["git", "apply", "--numstat", str(patch)], text=True)
+        self.assertEqual(len(changes.splitlines()), 3)
+        self.assertEqual({line.split("\t")[-1] for line in changes.splitlines()}, {
+            "src/server/coa/AscensionRunemasterTravel.cpp",
+            "apps/coa-gameplay-test/scenarios/runemaster-echo-rune-silent-swap.json",
+            "apps/coa-gameplay-test/scenarios/runemaster-warpdagger-swaps-place-no-button-6875.json",
+        })
 
 
 for snapshot_id in SNAPSHOTS:

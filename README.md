@@ -8,22 +8,27 @@ This project builds on [Conquest-of-AzerothCore/azerothcore-wotlk-coa](https://g
 reviewable version of the integration used by AzerothLabWorks. You supply the compatible game client
 and extracted data; this repository does not contain a full client, character database, or game-data download.
 
-**Latest deployed reference:** the [December 20 preservation snapshot](snapshots/g1-20261220/README.md),
-based on upstream `e49fef4279e96d0de5ea087411461df7e432da7b`. It retains the December 17 upstream
-refresh (314 upstream commits since December 3), the Phoenix/MST clock correction, 1,500 bots,
-twenty active character slots and previous local improvements. The latest deployment restores
-Jewelcrafting and Inscription, adds live Book of Artisans refresh with its companion addon, and
-introduces an opt-in World PvP pilot. The separate Bagnon inventory patch groups sellable grey items first.
+**Latest deployed reference:** the [December 24 source snapshot](snapshots/g1-20261224/README.md)
+includes the [Runemaster Warpdagger fix](source-patches/coa-g1-warpdagger.patch). Throwing Warpdagger now
+swaps its button to Warp. Using Warp or letting it expire brings Warpdagger back in the same slot.
+Echo Rune and Echo Return use the same fix. If you already have a duplicate, drag the extra copy off
+your bar once while Warp is inactive.
+
+Six focused gameplay scenarios passed 98 assertions. In-game confirmation is pending.
+[See the before-and-after results and four outstanding checks](docs/g1-verification.md#latest-deployed-source-preservation-g1-20261224).
+
+The snapshot retains the [December 17 upstream refresh](snapshots/g1-20261217/README.md), Phoenix time,
+1,500 bots and twenty active character slots. The December 20 update restored
+Jewelcrafting and Inscription, added live Book of Artisans refresh with its companion addon, and
+introduced an opt-in World PvP pilot. The separate Bagnon inventory patch groups sellable grey items first.
+
 On December 23 the reference client received a [character creation flow repair](client-patches/coa-character-creation/README.md);
 the player confirmed direct entry into creation without selecting the realm again. The reference client also now has
 [CoA Gear Advisor 1.0.1](https://github.com/AzerothLabWorks/addons/releases/tag/gear-advisor-1.0.1), a standalone specialization and gear comparison addon.
-See [qualification](docs/g1-verification.md#latest-deployed-source-preservation-g1-20261220) for automated
-checks and deployment health. Player acceptance of the December 20 features is pending.
-
 **Packaged fresh installer:** [`g1-20261118`](releases/g1-20261118/manifest.json), based on upstream
 `437cf5c65bbb003ae180e9239ed89756e3385579`. It retains its historical defaults and does not install the newer
 snapshot automatically. The cumulative snapshot reconstructs the maintained source from public pins. A fresh
-installation of the December 20 source still needs qualification. See [changes and acceptance](docs/g1-improvements.md).
+installation of the December 24 source still needs qualification. See [changes and acceptance](docs/g1-improvements.md).
 
 The recipe freezes source and patches rather than following upstream `main` during installation.
 [Verification](docs/g1-verification.md) distinguishes source/package checks, the deployed realm's tests,
@@ -56,6 +61,7 @@ and gameplay observed on the existing reference realm.
 | Dungeon groups | Tank/healer/DPS recruitment and LFG queues; Classic, Burning Crusade and Wrath enabled with entrance-level checks, completion/reward repairs and an optional objective tracker. |
 | Bot interaction | Non-LLM ambient replies and party status messages, including recovery and resurrection callouts, with pacing limits. |
 | Professions | Four-point crafting/gathering gains; crafting, smelting, mining and skinning capped at two seconds while preserving faster casts. Fishing's channel is unchanged. Jewelcrafting/Inscription restored for CoA classes and the companion Artisans addon refreshes visible trainer recipes and ranks after skill or level changes. |
+| Runemaster action bars | Warpdagger and Echo Rune use their original buttons for Warp and Echo Return. [Update from December 20](snapshots/g1-20261224/README.md#update-a-december-20-source-tree) or use the cumulative snapshot. |
 | Character progression | Native talent persistence, the Defiance/Hellfire Imp correction, improved Book of Artisans profession filtering, quest-display resynchronization, and restored original Blood Elf/Draenei starts. |
 | Character selection | The reference realm's November 22 configuration enables 20 active characters on one account/realm using the existing scrolling client list. This is a separate [post-release configuration recipe](docs/character-slots.md), not a change to the frozen installer defaults. |
 | Character creation | [Client realm-selection repair](client-patches/coa-character-creation/README.md) resolves missing realm advertisements before opening creation, resumes on the sole eligible connected realm and protects against overlapping screen transitions. Player confirmed direct creation entry. |
@@ -147,7 +153,7 @@ release manifests retain their original ten-active-character setting.
   and a read-only audit for preserving it through client updates and recovery.
 - [Venomancer incarnation compatibility](client-patches/coa-venomancer/README.md): a guarded recipe for the
   matching appearance data, using your own compatible client files.
-- [Gathering Alerts 1.1.0](snapshots/g1-20261220/companion-gathering/addon/CoAGatheringAlerts): the three
+- [Gathering Alerts 1.1.0](snapshots/g1-20261224/companion-gathering/addon/CoAGatheringAlerts): the three
   updated addon files for [tree alerts](docs/travel-gathering.md). The older addon release below remains unchanged.
 - [Book of Artisans live refresh](client-patches/coa-artisans-refresh/README.md): companion addon for the December 20 server protocol.
 - [Bagnon inventory sorting](client-patches/coa-bagnon-sort/README.md): version-pinned Bagnon 2.13.4 patch and tests.
@@ -168,7 +174,7 @@ rebuild, isolated native-server tests and startup checks. On December 4 the play
 sandstorm and confirmed its immersive appearance. Stranglethorn rain, Winterspring snow, audio and measured
 performance remain separate checks. It stays separate from historical recipes and defaults off for fresh installations.
 
-The [latest snapshot manifest](snapshots/g1-20261220/manifest.json) records public source pins, cumulative patches,
+The [latest snapshot manifest](snapshots/g1-20261224/manifest.json) records public source pins, cumulative patches,
 exact source trees, companion files and reviewed reference settings. The
 [installer manifest](releases/g1-20261118/manifest.json) separately freezes its own source and data compatibility.
 [Release maintenance](docs/g1-updates.md) explains how new changes become

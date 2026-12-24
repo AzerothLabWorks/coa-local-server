@@ -38,7 +38,28 @@ December 23. Earlier native customization reset crashes shared an access violati
 the client's customization extension. The Lua patch addresses the realm detour and screen-state defect.
 Whether the intermittent native crash recurs during repeated use remains an in-game verification item.
 
-## Latest deployed source preservation: g1-20261220
+## Latest deployed source preservation: g1-20261224
+
+The [December 24 snapshot](../snapshots/g1-20261224/README.md) reproduces core `c6076df3a534ab30c9fd124e9b0da850863dea7b`.
+The [standalone patch](../source-patches/coa-g1-warpdagger.patch) changes how the server grants
+temporary Runemaster spells. Warp and Echo Return reach the client through the spell replacement alone.
+The [deployment evidence](../snapshots/g1-20261224/deployment-evidence.json) lists each result and the
+[publication checks](../snapshots/g1-20261224/publication-checks.json) record both reconstruction paths.
+
+| Check | Result |
+| --- | --- |
+| Build | 13 source checks, incremental build and one unit test passed. |
+| Before and after | Replaying the same two regression scenarios on the December 20 binary produced one extra learned-spell notification per grant. Both saw zero on the new binary. |
+| Native gameplay | The initial run passed six cases and failed four. The focused rerun passed all six selected cases with 98 assertions. It covered repeated swaps, return, aura removal, stealth interactions and saved button assignments. |
+| Four other scenarios | The same four assertions failed on the December 20 binary. They concern Warp Ready during a specialization change, Sun Ray setup, a button after relog and a specialization slot round trip. They remain open. |
+| Deployment | The deployed worldserver matched the tested binary. Backup verification, character progress, bot identities, profiles, schema and migration ledgers passed checks. The realm reopened with 1,500 bots, twenty character slots and Phoenix time. |
+
+Player confirmation of the [visible swap and expiry](../snapshots/g1-20261224/README.md#check-the-action-bar-in-game)
+is pending. The server change requires no database migration or client update. Fresh installation remains unqualified.
+
+<a id="latest-deployed-source-preservation-g1-20261220"></a>
+
+## Historical deployed source preservation: g1-20261220
 
 The [December 20 snapshot](../snapshots/g1-20261220/README.md) retains upstream
 `e49fef4279e96d0de5ea087411461df7e432da7b` and the focused core revision

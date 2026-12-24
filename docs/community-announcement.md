@@ -1,6 +1,6 @@
 # Community announcement
 
-The text below covers the frozen `g1-20261118` installer, December 20 source-preservation snapshot
+The text below covers the frozen `g1-20261118` installer, December 24 source-preservation snapshot
 and separately versioned client packages. The verification guide identifies the scope of each release.
 
 ---
@@ -21,6 +21,7 @@ been testing through ordinary questing and dungeon runs:
 - Tracked herb/mineral/tree minimap pings and sound, filtered by gathering skill and relevant tool requirements.
 - Restored Jewelcrafting and Inscription for CoA classes and live Book of Artisans trainer refresh as skills increase.
 - An opt-in World PvP pilot with autonomous bots using native War Mode, level balancing and repeat-attack limits.
+- A Runemaster action bar fix that keeps Warp on the Warpdagger button and Echo Return on Echo Rune. Both passed server tests and await in-game confirmation.
 - A separate Bagnon sorting patch that groups sellable grey items first.
 - A client character creation flow repair, confirmed in game to open creation without asking the player to choose the same realm twice.
 - CoA Gear Advisor, a client-only addon with primary stat, armor and weapon guidance covering 21 custom classes and all 70 reviewed native specializations. It includes specialization planning, gear comparison tooltips and a movable button.
@@ -32,7 +33,7 @@ been testing through ordinary questing and dungeon runs:
 My reference realm runs 1,500 bots and supports twenty active characters on one account. The population
 is an observed result on my system. More dungeon/class testing remains active, including authored bot talent
 coverage beyond level 60. Automated checks passed for the December 20 features, with player testing pending.
-The December 20 snapshot is available for source reconstruction; November 18 remains the packaged installer.
+The December 24 snapshot is available for source reconstruction; November 18 remains the packaged installer.
 
 This is a **source release with setup tools** for local play. You'll need Ubuntu/Linux or WSL2, Docker, and
 your own compatible CoA client and matching extracted data. Data preparation still requires a separate
@@ -41,7 +42,7 @@ WeakAuras and environmental graphics have their own setup instructions.
 
 - [Current server source and installation guide](https://github.com/AzerothLabWorks/coa-local-server)
 - [Pinned November 18 source recipe](https://github.com/AzerothLabWorks/coa-local-server/blob/main/releases/g1-20261118/manifest.json)
-- [Latest maintained source snapshot](https://github.com/AzerothLabWorks/coa-local-server/blob/main/snapshots/g1-20261220/README.md)
+- [Latest maintained source snapshot](https://github.com/AzerothLabWorks/coa-local-server/blob/main/snapshots/g1-20261224/README.md)
 - [Four companion addon downloads](https://github.com/AzerothLabWorks/addons/releases/tag/g1-20261029)
 - [CoA Gear Advisor 1.0.1 download](https://github.com/AzerothLabWorks/addons/releases/download/gear-advisor-1.0.1/CoAGearAdvisor-1.0.1.zip) and [release notes](https://github.com/AzerothLabWorks/addons/releases/tag/gear-advisor-1.0.1)
 - [WeakAuras for CoA download and setup](https://github.com/AzerothLabWorks/addons/blob/main/docs/weakauras-coa.md)

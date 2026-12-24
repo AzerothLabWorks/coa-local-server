@@ -20,12 +20,16 @@ using the existing binaries and database schema follows the maintenance authoriz
 
 ## Preserve the current G1 snapshot
 
-Read `snapshots/g1-20261220/README.md` and `reference-settings.json` when preparing an update or recovery.
+Read `snapshots/g1-20261224/README.md` and `reference-settings.json` when preparing an update or recovery.
 The reference realm now uses 1,500 bots, additive bot population preservation, twenty active character slots,
 spell-name/ID ground-target casting including eligible temporary attack summons, original Blood Elf/Draenei
 starts, the opted-in three-zone weather pilot,
 outdoor escort jogging and skill/tool-aware tree alerts. Retain the earlier profession, dungeon and client work.
 Compare the actual active runtime and deployment records; a newer qualified snapshot may supersede this one.
+Retain the December 24 silent temporary grants for Warpdagger and Echo Rune, including both native
+regression scenarios. Keep the comparison against the prior binary and pending in-game checks in the
+[verification guide](docs/g1-verification.md#latest-deployed-source-preservation-g1-20261224).
+
 Preserve the December 19 Jewelcrafting/Inscription restoration patch and opted-in profession setting
 documented in `docs/g1-updates.md` when carrying the December 20 deployed runtime forward.
 Preserve the Book of Artisans live refresh protocol and matching `CoAArtisansRefresh` addon when

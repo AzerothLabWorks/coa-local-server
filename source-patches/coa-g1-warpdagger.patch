@@ -1,0 +1,426 @@
+diff --git a/apps/coa-gameplay-test/scenarios/runemaster-echo-rune-silent-swap.json b/apps/coa-gameplay-test/scenarios/runemaster-echo-rune-silent-swap.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ed96183af5174adc1777e7cdaefe9f90b92eb24e
+--- /dev/null
++++ b/apps/coa-gameplay-test/scenarios/runemaster-echo-rune-silent-swap.json
+@@ -0,0 +1,143 @@
++{
++  "schema": 1,
++  "name": "Runemaster Echo Rune swaps without granting a separate Echo Return spell",
++  "contract": [
++    "Echo Rune 500270 grants Echo Return 500272 through StartTravel, the same temporary spell grant and",
++    "SetTemporarySpellReplacement call as Warpdagger. The client must receive the temporary spell through",
++    "the supersede packet alone, preserving a single returned spellbook row and the original action-button assignment.",
++    "Returning through the original spell id restores the original client row and removes the temporary row."
++  ],
++  "timeout_ms": 60000,
++  "location": {
++    "map": 0,
++    "x": -8949.95,
++    "y": -132.493,
++    "z": 83.5312,
++    "o": 0
++  },
++  "players": [
++    {
++      "id": "rm",
++      "race": 1,
++      "class": 32,
++      "level": 80
++    }
++  ],
++  "steps": [
++    {
++      "action": "wait",
++      "label": "Let login state settle",
++      "ms": 3000
++    },
++    {
++      "action": "learn",
++      "actor": "rm",
++      "spell": 500270
++    },
++    {
++      "action": "set_action_button",
++      "actor": "rm",
++      "button": 2,
++      "spell": 500270
++    },
++    {
++      "action": "cast",
++      "label": "Place Echo Rune",
++      "actor": "rm",
++      "spell": 500270
++    },
++    {
++      "action": "assert",
++      "label": "SETUP: Echo Rune replaces itself with Echo Return",
++      "actor": "rm",
++      "metric": "temporary_spell_replacement",
++      "spell": 500270,
++      "equals": 500272,
++      "within_ms": 2000
++    },
++    {
++      "action": "assert",
++      "label": "The Echo Return replacement reaches the client",
++      "actor": "rm",
++      "metric": "spellbook_superseded_for",
++      "spell": 500272,
++      "equals": 1
++    },
++    {
++      "action": "assert",
++      "label": "No separate learned spell packet grants Echo Return",
++      "actor": "rm",
++      "metric": "spellbook_learned_alerts",
++      "spell": 500272,
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "label": "Echo Return has just one client spellbook entry",
++      "actor": "rm",
++      "metric": "client_spellbook_copies",
++      "spell": 500272,
++      "equals": 1
++    },
++    {
++      "action": "assert",
++      "label": "The original button remains assigned to Echo Rune",
++      "actor": "rm",
++      "metric": "persisted_action_button",
++      "button": 2,
++      "equals": 500270
++    },
++    {
++      "action": "wait",
++      "label": "Let the global cooldown pass",
++      "ms": 1600
++    },
++    {
++      "action": "cast",
++      "label": "Return through the original Echo Rune button",
++      "actor": "rm",
++      "spell": 500270
++    },
++    {
++      "action": "assert",
++      "label": "SETUP: returning restores Echo Rune",
++      "actor": "rm",
++      "metric": "temporary_spell_replacement",
++      "spell": 500270,
++      "equals": 500270,
++      "within_ms": 3000
++    },
++    {
++      "action": "assert",
++      "label": "Echo Return is removed from the client spellbook",
++      "actor": "rm",
++      "metric": "client_spellbook_copies",
++      "spell": 500272,
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "label": "Echo Rune returns as a single client spellbook entry",
++      "actor": "rm",
++      "metric": "client_spellbook_copies",
++      "spell": 500270,
++      "equals": 1
++    },
++    {
++      "action": "assert",
++      "label": "The original Echo Rune button is restored",
++      "actor": "rm",
++      "metric": "action_button",
++      "button": 2,
++      "equals": 500270
++    },
++    {
++      "action": "assert",
++      "label": "No extra learned spell packet was emitted",
++      "actor": "rm",
++      "metric": "spellbook_learned_alerts",
++      "spell": 500272,
++      "equals": 0
++    }
++  ]
++}
+diff --git a/apps/coa-gameplay-test/scenarios/runemaster-warpdagger-swaps-place-no-button-6875.json b/apps/coa-gameplay-test/scenarios/runemaster-warpdagger-swaps-place-no-button-6875.json
+index 187c9f627203d74bc6c2db0024619670a75e935c..284ec2b4a79f2a96eeb9abb8509b3a63e7352112 100644
+--- a/apps/coa-gameplay-test/scenarios/runemaster-warpdagger-swaps-place-no-button-6875.json
++++ b/apps/coa-gameplay-test/scenarios/runemaster-warpdagger-swaps-place-no-button-6875.json
+@@ -5,9 +5,15 @@
+     "Throwing Warpdagger 500287 teaches Warp 500587 as a temporary spell and swaps it in through",
+     "SMSG_SUPERCEDED_SPELL; warping back swaps Warpdagger back and removes Warp. Up to level 10 the client placed each",
+     "spell a learn or swap added on an empty action button, so every throw left another Warpdagger or Warp button",
+-    "(#6875), and every learn, swap and removal printed a line. Expected over two throws at level 10: both swaps reach",
++    "(#6875), and every learn, swap and removal printed a line. Expected over repeated throws at level 10: each swap reaches",
+     "the client, no learn or swap places a button, no line is printed for either spell, and each row reads its own",
+-    "rank again afterwards."
++    "rank again afterwards.",
++    "The temporary grant must reach the client only through the replacement packet: a separate SMSG_LEARNED_SPELL",
++    "adds another spellbook row and can cause another action-button placement. Assert one Warp copy during each",
++    "throw, no learned-spell alerts, a single Warpdagger row after return, and survival of the original action-button",
++    "assignment. The second return casts through the original Warpdagger spell ID to exercise that button.",
++    "Removing Warp Ready also clears the replacement through the same cleanup path used at expiry.",
++    "An unrelated Runeshroud button must remain assigned throughout these swaps."
+   ],
+   "timeout_ms": 60000,
+   "location": {
+@@ -52,6 +58,41 @@
+       "actor": "rm",
+       "spell": 500287
+     },
++    {
++      "action": "set_action_button",
++      "label": "Place Warpdagger on its original action button",
++      "actor": "rm",
++      "button": 2,
++      "spell": 500287
++    },
++    {
++      "action": "assert",
++      "label": "The placed Warpdagger button exists before the throw",
++      "actor": "rm",
++      "metric": "action_button",
++      "button": 2,
++      "equals": 500287
++    },
++    {
++      "action": "learn",
++      "actor": "rm",
++      "spell": 500288
++    },
++    {
++      "action": "set_action_button",
++      "label": "Place Runeshroud on an adjacent button",
++      "actor": "rm",
++      "button": 3,
++      "spell": 500288
++    },
++    {
++      "action": "assert",
++      "label": "The unrelated Runeshroud button is assigned",
++      "actor": "rm",
++      "metric": "action_button",
++      "button": 3,
++      "equals": 500288
++    },
+     {
+       "action": "wait",
+       "ms": 1200
+@@ -86,6 +127,30 @@
+       "spell": 500587,
+       "equals": 1
+     },
++    {
++      "action": "assert",
++      "label": "No separate learned spell packet grants Warp",
++      "actor": "rm",
++      "metric": "spellbook_learned_alerts",
++      "spell": 500587,
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "label": "The replacement is the only copy of Warp in the client spellbook",
++      "actor": "rm",
++      "metric": "client_spellbook_copies",
++      "spell": 500587,
++      "equals": 1
++    },
++    {
++      "action": "assert",
++      "label": "The original action-button placement persists during the swap",
++      "actor": "rm",
++      "metric": "persisted_action_button",
++      "button": 2,
++      "equals": 500287
++    },
+     {
+       "action": "wait",
+       "label": "Let the global cooldown pass",
+@@ -106,6 +171,30 @@
+       "equals": 500287,
+       "within_ms": 3000
+     },
++    {
++      "action": "assert",
++      "label": "Warpdagger returns as a single client spellbook entry",
++      "actor": "rm",
++      "metric": "client_spellbook_copies",
++      "spell": 500287,
++      "equals": 1
++    },
++    {
++      "action": "assert",
++      "label": "The temporary Warp entry is removed",
++      "actor": "rm",
++      "metric": "client_spellbook_copies",
++      "spell": 500587,
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "label": "The Warpdagger button is restored",
++      "actor": "rm",
++      "metric": "action_button",
++      "button": 2,
++      "equals": 500287
++    },
+     {
+       "action": "reset_cooldown",
+       "actor": "rm",
+@@ -130,6 +219,30 @@
+       "equals": 500587,
+       "within_ms": 2000
+     },
++    {
++      "action": "assert",
++      "label": "The repeat grant sends no learned spell packet",
++      "actor": "rm",
++      "metric": "spellbook_learned_alerts",
++      "spell": 500587,
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "label": "The repeat grant still has one Warp entry",
++      "actor": "rm",
++      "metric": "client_spellbook_copies",
++      "spell": 500587,
++      "equals": 1
++    },
++    {
++      "action": "assert",
++      "label": "The original button remains assigned to Warpdagger",
++      "actor": "rm",
++      "metric": "persisted_action_button",
++      "button": 2,
++      "equals": 500287
++    },
+     {
+       "action": "wait",
+       "label": "Let the global cooldown pass",
+@@ -137,9 +250,9 @@
+     },
+     {
+       "action": "cast",
+-      "label": "Warp back a second time",
++      "label": "Warp back a second time through the original Warpdagger button",
+       "actor": "rm",
+-      "spell": 500587
++      "spell": 500287
+     },
+     {
+       "action": "assert",
+@@ -150,6 +263,94 @@
+       "equals": 500287,
+       "within_ms": 3000
+     },
++    {
++      "action": "assert",
++      "label": "Returning through Warpdagger clears the temporary client entry",
++      "actor": "rm",
++      "metric": "client_spellbook_copies",
++      "spell": 500587,
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "label": "Warpdagger remains assigned to its original button",
++      "actor": "rm",
++      "metric": "action_button",
++      "button": 2,
++      "equals": 500287
++    },
++    {
++      "action": "reset_cooldown",
++      "actor": "rm",
++      "spell": 500287
++    },
++    {
++      "action": "wait",
++      "ms": 1600
++    },
++    {
++      "action": "cast",
++      "label": "Throw Warpdagger for the aura-removal cleanup case",
++      "actor": "rm",
++      "spell": 500287
++    },
++    {
++      "action": "assert",
++      "label": "The third throw swaps in Warp",
++      "actor": "rm",
++      "metric": "temporary_spell_replacement",
++      "spell": 500287,
++      "equals": 500587,
++      "within_ms": 2000
++    },
++    {
++      "action": "set_aura",
++      "label": "Remove Warp Ready to exercise expiry cleanup",
++      "actor": "rm",
++      "spell": 500289,
++      "stacks": 0
++    },
++    {
++      "action": "assert",
++      "label": "Warp Ready removal restores Warpdagger",
++      "actor": "rm",
++      "metric": "temporary_spell_replacement",
++      "spell": 500287,
++      "equals": 500287,
++      "within_ms": 3000
++    },
++    {
++      "action": "assert",
++      "label": "No Warp entry remains after cleanup",
++      "actor": "rm",
++      "metric": "client_spellbook_copies",
++      "spell": 500587,
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "label": "Warpdagger remains on the original button after cleanup",
++      "actor": "rm",
++      "metric": "action_button",
++      "button": 2,
++      "equals": 500287
++    },
++    {
++      "action": "assert",
++      "label": "The unrelated Runeshroud button is unaffected by each swap",
++      "actor": "rm",
++      "metric": "action_button",
++      "button": 3,
++      "equals": 500288
++    },
++    {
++      "action": "assert",
++      "label": "No separate Warp learn was sent in any cycle",
++      "actor": "rm",
++      "metric": "spellbook_learned_alerts",
++      "spell": 500587,
++      "equals": 0
++    },
+     {
+       "action": "assert",
+       "label": "No learn of Warp placed a button",
+diff --git a/src/server/coa/AscensionRunemasterTravel.cpp b/src/server/coa/AscensionRunemasterTravel.cpp
+index 0cc8873365c88d38a45dfa703de85946b3d140dd..87d7e92128bdd1f5aedad338297dac8e899dc7ce 100644
+--- a/src/server/coa/AscensionRunemasterTravel.cpp
++++ b/src/server/coa/AscensionRunemasterTravel.cpp
+@@ -144,7 +144,7 @@ bool StartTravel(Player* player, uint32 spell)
+     }
+     uint32 child = ReturnSpell(spell);
+     if (player->GetSpellMap().find(child) == player->GetSpellMap().end())
+-        player->learnSpell(child, true);
++        player->learnSpellWithoutAnnouncement(child);
+     player->SetTemporarySpellReplacement(spell, child);
+     if (player->GetTemporarySpellReplacement(spell) != child)
+     {

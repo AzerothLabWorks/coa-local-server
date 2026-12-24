@@ -4,10 +4,9 @@ G1 installs a frozen source recipe. Updating a repository checkout or discoverin
 not upgrade an installed realm. The current tooling provides a fresh installer and backups, not an
 automatic live migration tool. `g1-20261118` is a new source recipe; `g1-20261029` remains immutable.
 
-The [December 20 preservation snapshot](../snapshots/g1-20261220/README.md) captures the complete deployed
-local source delta against public upstream `e49fef4`, the retained Playerbots integration, World PvP pilot,
-profession restoration, Artisans live refresh and earlier local improvements, with matching client companions
-and reviewed settings. Use it to reconstruct the current reference source from public pins.
+The [December 24 snapshot](../snapshots/g1-20261224/README.md) reconstructs the deployed core and
+Playerbots source from public pins. It includes the Runemaster Warpdagger fix, the World PvP pilot,
+profession restoration, live Book of Artisans refresh, earlier local improvements and reviewed settings.
 Fresh installation needs separate qualification. The November 18 installer recipe stays frozen.
 The December 17 snapshot and associated migration evidence remain available for historical comparisons.
 
@@ -35,7 +34,14 @@ Blood Elf/Draenei starts, and all earlier gameplay/client compatibility improvem
 `reference-settings.json` is a comparison aid, not a complete replacement configuration. Gathering alerts
 also depend on their module's enabled setting; weather requires global weather enabled as well as the pilot flag.
 
-The December 20 cumulative patches already include the following focused changes. The separate patches
+For a core tree matching the December 20 snapshot, apply the
+[Warpdagger patch](../source-patches/coa-g1-warpdagger.patch) once using the
+[tree checks](../snapshots/g1-20261224/README.md#update-a-december-20-source-tree). The December 24
+cumulative core patch already includes it. The change requires a worldserver rebuild and preserves
+the existing Playerbots tree, database schema and client. Carry both Runemaster regression scenarios
+forward when merging later upstream changes.
+
+The December 20 and 24 cumulative patches include the following earlier changes. The separate patches
 document an incremental porting path from the December 17 source. Apply either the cumulative or the
 incremental recipe.
 
