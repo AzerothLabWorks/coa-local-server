@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "scope": "December 24 server deployment. Player confirmation of the visible button swap is pending.",
+  "upstream_revision": "e49fef4279e96d0de5ea087411461df7e432da7b",
+  "local_source_revision": "c6076df3a534ab30c9fd124e9b0da850863dea7b",
+  "previous_snapshot": "g1-20261220",
+  "previous_source_revision": "6eeac317cf1d9d304c77ad3624eae99cbd9b0f43",
+  "deployed_utc": "2026-12-24T15:23:45.618174+00:00",
+  "deployed_phoenix": "2026-12-24T08:23:45.506971-07:00",
+  "status": "deployed-healthy",
+  "binary_sha256": {
+    "worldserver": "a7d5dd9e4000f7b523625221fc8d07211c7288085acadbcc48c94f15617ac3b3",
+    "authserver": "345c57aaf015d1075ea4ef35efb328244724169cacfbfde3903eab44abf83218",
+    "dbimport": "f36c7afeaff68b514f2c0be9aefbf4566c41a5abd29560f609ea970143bd990e"
+  },
+  "qualification": {
+    "source_checks": {
+      "passed": 13,
+      "failed": 0
+    },
+    "incremental_build": "passed",
+    "unit": {
+      "tests": 1,
+      "failed": 0
+    },
+    "native_gameplay": {
+      "initial_run": {
+        "passed": 6,
+        "failed": 4
+      },
+      "failures_reproduced_on_previous_binary": {
+        "runemaster-specialization-switch-keeps-warp-button-6945": "Assertion failed: The Warp Ready travel aura is still up",
+        "sun-cleric-sun-ray-silent-grant-4288": "Assertion failed: SETUP: the buff replaces Sunflare with Sun Ray",
+        "temporary-replacement-button-survives-relog": "Assertion failed: The button survives the relog",
+        "temporary-replacement-specialization-slot-round-trip": "Assertion failed: DISCRIMINATING: the button comes back as Makeshift Dynamite"
+      },
+      "temporary_spell_learn_notifications": {
+        "runemaster-warpdagger-swaps-place-no-button-6875": {
+          "metric": "spellbook_learned_alerts",
+          "before": 1,
+          "after": 0
+        },
+        "runemaster-echo-rune-silent-swap": {
+          "metric": "spellbook_learned_alerts",
+          "before": 1,
+          "after": 0
+        }
+      },
+      "focused_rerun": {
+        "passed": 6,
+        "failed": 0,
+        "assertions": 98,
+        "assertions_by_scenario": {
+          "runemaster-echo-rune-silent-swap": 10,
+          "runemaster-fracture-warp-break-stealth-14927": 30,
+          "runemaster-warpdagger-no-auto-reactivation-15439": 19,
+          "runemaster-warpdagger-swaps-place-no-button-6875": 31,
+          "temporary-replacement-action-button-saved-as-original-5469": 4,
+          "temporary-replacement-runemaster-warpdagger": 4
+        }
+      }
+    }
+  },
+  "preserved_reference": {
+    "backup_copies_checked": true,
+    "schema_and_ledgers_unchanged": true,
+    "database_migrations": 0,
+    "client_changes": false,
+    "human_progress_preserved_before_auth_open": true,
+    "bot_identities_preserved": true,
+    "playerbot_profiles_preserved": true,
+    "worldforged_claims_preserved_before_auth_open": true,
+    "characters_per_realm": 20,
+    "characters_per_account": 128,
+    "bots_online": 1500,
+    "realm_flag": 0,
+    "timezone": "America/Phoenix"
+  },
+  "limits": [
+    "The six focused scenarios verify server behavior and client packet handling. The rendered action bar still needs in-game confirmation.",
+    "The four matched failures remain open. The focused run omits them.",
+    "Fresh installation remains unqualified."
+  ]
+}

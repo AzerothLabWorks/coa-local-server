@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "publication_date": "2026-12-24",
+  "scope": "Source reconstruction using the retained public pins and comparison against the deployed files.",
+  "core_reconstruction": {
+    "previously_fetched_public_pin": true,
+    "base": "e49fef4279e96d0de5ea087411461df7e432da7b",
+    "result_tree": "a6a950c9f6082d3d5aebbad40577c1bc47253fa2",
+    "matches_qualified_source": true,
+    "previous_snapshot_plus_focused_patch_matches": true,
+    "focused_patch": {
+      "previous_snapshot": "g1-20261220",
+      "previous_core_tree": "fb2350dac8683e97f15568377708daca60a0da77",
+      "patch": "../../source-patches/coa-g1-warpdagger.patch",
+      "sha256": "1820da984737010b68cdd88134c81cefaee6280c615d1a80327e3108472b969d",
+      "bytes": 12925,
+      "included_in_core_patch": true,
+      "expected_tree": "a6a950c9f6082d3d5aebbad40577c1bc47253fa2"
+    }
+  },
+  "playerbots_reconstruction": {
+    "previously_fetched_public_pin": true,
+    "base": "619a06fc795a7220fd5c27d5a5aa4a2fbe383b72",
+    "result_tree": "38597398a5842492f78366165fa4ebfb658b300f",
+    "verified_files": 1563,
+    "content_or_mode_mismatches": 0,
+    "extra_files": 0
+  },
+  "reference_settings": {
+    "assignments_compared": 121,
+    "differences": 0,
+    "deployed_game_service_timezone": "America/Phoenix",
+    "database_timezone": "UTC"
+  },
+  "reference_binary_sha256_matches": true,
+  "public_payload_review": {
+    "core_and_playerbots_patch_binary_payloads": false,
+    "raw_private_operational_records_published": false
+  },
+  "client_companion": {
+    "manifest_sha256_matches_deployment": true,
+    "addon_and_fixture_hashes_match_manifest": true
+  },
+  "fresh_install": "not qualified",
+  "rendered_gameplay": "Warpdagger and Echo Rune action bar checks pending",
+  "snapshot_tests": {
+    "command": "python3 -B tests/test_g1_snapshot.py",
+    "tests": 51,
+    "passed": 51,
+    "status": "passed"
+  }
+}

@@ -3,6 +3,17 @@
 This records the maintained reference realm and published preservation recipes, not a claim that all
 upstream CoA content is complete. The reference realm and community installer have separate verification records.
 
+## December 24 Runemaster action bars
+
+Throwing Warpdagger could leave a second Warp button in the next empty slot. The server now grants
+Warp silently and sends a single replacement. Warpdagger returns to its original slot when you warp
+back or the effect expires. Echo Rune uses the same path for Echo Return.
+
+The [focused patch](../source-patches/coa-g1-warpdagger.patch) includes a level-10 Warpdagger scenario
+and an Echo Rune scenario. Both reproduced the extra notification on the previous build and passed on
+the deployed build. See [test results](g1-verification.md#latest-deployed-source-preservation-g1-20261224)
+and the [pending in-game check](../snapshots/g1-20261224/README.md#check-the-action-bar-in-game).
+
 ## December 23 CoA Gear Advisor 1.0.1
 
 The [standalone addon](https://github.com/AzerothLabWorks/addons/releases/tag/gear-advisor-1.0.1) covers 21 custom classes and 70 native specialization IDs,
@@ -41,8 +52,7 @@ cannot overwrite the newer screen state.
 The prepared archive preserved all 1,406 member identities and 1,401 unrelated compressed payloads.
 All 124 Lua 5.1 flow assertions passed. On December 23 the player confirmed that Create Character
 opens directly without choosing the realm again. The earlier intermittent native customization reset
-crash remains a separate validation item. This is an independent client repair; the December 20
-server source and settings continue to describe the maintained realm.
+crash remains a separate validation item. The repair shipped independently of the server source and settings.
 
 ## December 20 focused profession and World PvP deployment
 

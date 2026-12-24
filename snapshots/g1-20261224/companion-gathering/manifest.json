@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "purpose": "Retain gathering companion outside upstream server-only source; never installed by this audit",
+  "source_commit": "c00cd8fcec2e3d9317115fc4fb8acd65b68a3871",
+  "source_tree": "a238aa350c366549b2e6fd50afcc10d3d670c78f",
+  "files": {
+    "addon/CoAGatheringAlerts/CoAGatheringAlerts.lua": {
+      "sha256": "5f739d8d521772ef14dcd49145059748d6e874415f0f511d8ff053d6c1f3cff3",
+      "source_path": "modules/mod-local-profession-tools/client/CoAGatheringAlerts/CoAGatheringAlerts.lua",
+      "bytes": 9143
+    },
+    "addon/CoAGatheringAlerts/CoAGatheringAlerts.toc": {
+      "sha256": "dd7494c61f899a18116cc8f56768ee536a73260d554abfb116c7e4d165c3c1d9",
+      "source_path": "modules/mod-local-profession-tools/client/CoAGatheringAlerts/CoAGatheringAlerts.toc",
+      "bytes": 268
+    },
+    "addon/CoAGatheringAlerts/Core.lua": {
+      "sha256": "189b1c9ec07586dc359a555aa9b733297568472c46dfe781b11b22b54e003d73",
+      "source_path": "modules/mod-local-profession-tools/client/CoAGatheringAlerts/Core.lua",
+      "bytes": 4126
+    },
+    "tests/cases.lua": {
+      "sha256": "f61f1905f799fd3bd9498861ab51b4d50d2f26c24164281785fedd94c83d7df2",
+      "source_path": "apps/coa-tests/g1_gathering_addon/cases.lua",
+      "bytes": 12027
+    },
+    "docs/gathering-alerts.md": {
+      "sha256": "67627eb43d3cc7425ac2ab5e14775d07936a5e5fdd14098d036370a1e677ad06",
+      "source_path": "modules/mod-local-profession-tools/README.md#Gathering-alerts",
+      "extraction": "section only; heading renamed"
+    }
+  },
+  "original_history_retained": true,
+  "installed_client_modified": false,
+  "source_snapshot": "../../g1-20261203"
+}
