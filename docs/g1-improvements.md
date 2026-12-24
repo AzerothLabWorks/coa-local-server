@@ -11,8 +11,9 @@ back or the effect expires. Echo Rune uses the same path for Echo Return.
 
 The [focused patch](../source-patches/coa-g1-warpdagger.patch) includes a level-10 Warpdagger scenario
 and an Echo Rune scenario. Both reproduced the extra notification on the previous build and passed on
-the deployed build. See [test results](g1-verification.md#latest-deployed-source-preservation-g1-20261224)
-and the [pending in-game check](../snapshots/g1-20261224/README.md#check-the-action-bar-in-game).
+the deployed build. The player confirmed in game that Warp used the original Warpdagger button
+without creating a duplicate. See the [server results](g1-verification.md#latest-deployed-source-preservation-g1-20261224)
+and the [remaining Echo Rune check](../snapshots/g1-20261224/README.md#check-the-action-bar-in-game).
 
 ## December 23 CoA Gear Advisor 1.0.1
 

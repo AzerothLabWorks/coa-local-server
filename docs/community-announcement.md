@@ -21,7 +21,7 @@ been testing through ordinary questing and dungeon runs:
 - Tracked herb/mineral/tree minimap pings and sound, filtered by gathering skill and relevant tool requirements.
 - Restored Jewelcrafting and Inscription for CoA classes and live Book of Artisans trainer refresh as skills increase.
 - An opt-in World PvP pilot with autonomous bots using native War Mode, level balancing and repeat-attack limits.
-- A Runemaster action bar fix that keeps Warp on the Warpdagger button and Echo Return on Echo Rune. Both passed server tests and await in-game confirmation.
+- I confirmed in game that Warp replaces Warpdagger on the same button without adding a duplicate. Echo Rune and Echo Return passed server tests and still need an in-game check.
 - A separate Bagnon sorting patch that groups sellable grey items first.
 - A client character creation flow repair, confirmed in game to open creation without asking the player to choose the same realm twice.
 - CoA Gear Advisor, a client-only addon with primary stat, armor and weapon guidance covering 21 custom classes and all 70 reviewed native specializations. It includes specialization planning, gear comparison tooltips and a movable button.

@@ -54,8 +54,9 @@ The [deployment evidence](../snapshots/g1-20261224/deployment-evidence.json) lis
 | Four other scenarios | The same four assertions failed on the December 20 binary. They concern Warp Ready during a specialization change, Sun Ray setup, a button after relog and a specialization slot round trip. They remain open. |
 | Deployment | The deployed worldserver matched the tested binary. Backup verification, character progress, bot identities, profiles, schema and migration ledgers passed checks. The realm reopened with 1,500 bots, twenty character slots and Phoenix time. |
 
-Player confirmation of the [visible swap and expiry](../snapshots/g1-20261224/README.md#check-the-action-bar-in-game)
-is pending. The server change requires no database migration or client update. Fresh installation remains unqualified.
+After deployment, the player confirmed that Warp appeared in Warpdagger's original slot without
+adding another button. The [Echo Rune check](../snapshots/g1-20261224/README.md#check-the-action-bar-in-game)
+is still pending. The server change requires no database migration or client update. Fresh installation remains unqualified.
 
 <a id="latest-deployed-source-preservation-g1-20261220"></a>
 
