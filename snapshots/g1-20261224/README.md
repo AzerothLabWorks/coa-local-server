@@ -74,9 +74,10 @@ Both updated scenarios reproduced the extra spell notification on the previous b
 each showed zero extra notifications. The focused run passed six scenarios with 98 assertions, including
 repeated throws, return through the original button, cleanup when Warp Ready ends and preservation of a neighboring button.
 Four other checks failed at the same assertions on both builds. See the [test results](deployment-evidence.json)
-and [verification guide](../../docs/g1-verification.md#latest-deployed-source preservation-g1-20261224).
+and [verification guide](../../docs/g1-verification.md#latest-deployed-source-preservation-g1-20261224).
 
 The reference realm reopened with 1,500 bots. Character progress and saved action bars passed preservation
-checks. The visible swap still awaits in-game confirmation. Fresh installation requires separate qualification.
+checks. The player has since confirmed that Warp replaced Warpdagger on the same button
+without creating a duplicate. Echo Rune still awaits in-game confirmation. Fresh installation requires separate qualification.
 Follow the [update guide](../../docs/g1-updates.md) for rebuilds and backups. Review historical SQL against
 the current database before any migration.

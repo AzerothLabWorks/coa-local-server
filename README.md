@@ -14,7 +14,10 @@ swaps its button to Warp. Using Warp or letting it expire brings Warpdagger back
 Echo Rune and Echo Return use the same fix. If you already have a duplicate, drag the extra copy off
 your bar once while Warp is inactive.
 
-Six focused gameplay scenarios passed 98 assertions. In-game confirmation is pending.
+**Warpdagger confirmed in game.** The player verified that Warp appeared on the original button
+without creating a duplicate. Echo Rune still awaits in-game confirmation.
+
+Six focused server scenarios passed 98 assertions.
 [See the before-and-after results and four outstanding checks](docs/g1-verification.md#latest-deployed-source-preservation-g1-20261224).
 
 The snapshot retains the [December 17 upstream refresh](snapshots/g1-20261217/README.md), Phoenix time,
