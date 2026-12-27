@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "scope": "December 26 G1 server refresh and Prospecting follow-up. Aggregate verification only.",
+  "upstream_revision": "76b79e2f65f17607a70eb545a22bc74f2eadddb3",
+  "local_source_revision": "4773305c555258130637bf6a260ec03c3d8d2e3b",
+  "previous_snapshot": "g1-20261224",
+  "previous_source_revision": "c6076df3a534ab30c9fd124e9b0da850863dea7b",
+  "deployed_utc": "2026-12-27T02:49:22+00:00",
+  "deployed_phoenix": "2026-12-26T19:49:22-07:00",
+  "status": "deployed-healthy",
+  "binary_sha256": {
+    "authserver": "89b684716df9274b524d8cfba612067349951fdd746dc681aa156b0076d17c15",
+    "dbimport": "c0f3bba570a86de7f12322cfae6b31035e25879948e7ba751111b821ecf8d66b",
+    "worldserver": "517e6e96a7b617d8b5b8003efda81095ef3a811f9ccc7ceed4e1c38b9179926c"
+  },
+  "qualification": {
+    "upstream_commits": 146,
+    "core_files_changed_from_pin": 368,
+    "refresh_before_prospecting": {
+      "revision": "1a996c681cbedd49883b3167caacf9b0262f94d6",
+      "accelerated_run": {
+        "passed": 138,
+        "total": 145
+      },
+      "matched_prior_control_failures": [
+        "pyromancer-dragon-leap-climb-limit",
+        "ragefire-chasm-retreat-both-factions-6763",
+        "scroll-of-retreat-faction-gate",
+        "stockade-retreat-both-factions-5284",
+        "stone-of-retreat-faction-and-reputation"
+      ],
+      "constraints": [
+        "Runemaster PvE Power scaling requires the optional PvE Power setting, disabled on G1.",
+        "Reaper cast observation was intermittent even at normal speed. The cause remains open.",
+        "Seasonal Warsong Gulch climb behavior and the standalone Ranger Windows harness still need coverage."
+      ]
+    },
+    "final_build": {
+      "native_assertions_passed_by_case": {
+        "g1-artisans-filtering": 59,
+        "g1-retreat-stones-catch-up": 33,
+        "g1-artisans-profession-limit": 38,
+        "g1-retreat-stones-login": 38,
+        "g1-jewelcrafting-prospecting": 38,
+        "g1-artisans-live-refresh": 136,
+        "g1-artisans-primary-upgrades": 135,
+        "g1-artisans-summon": 33,
+        "g1-groundcast-dragon-leap-rank": 14,
+        "g1-artisans-restore-jewelcrafting-inscription": 100,
+        "runemaster-warpdagger-swaps-place-no-button-6875": 53,
+        "g1-groundcast-dragon-leap-name": 14,
+        "g1-artisans-secondary-upgrades": 152,
+        "jc-crafting": 11,
+        "g1-prospecting-optout": 6,
+        "g1-coa-book-optout": 11
+      },
+      "focused_cases_passed": 14,
+      "opt_out_cases_passed": 2,
+      "scope": "Focused profession, travel, targeted leap and action bar checks. The broader accelerated results describe the preceding refresh build.",
+      "private_login": true,
+      "private_realm_online": true,
+      "synthetic_login_removed": true,
+      "assertions_passed": 871,
+      "exploratory_setup_limits": "Two legacy trainer fixtures could not start. Their unsupported console command and trainer setup are outside the focused pass counts."
+    }
+  },
+  "preserved_reference": {
+    "backup_restore_verified": true,
+    "tables_before": 671,
+    "database_migrations": 207,
+    "migrations_by_schema": {
+      "acore_auth": 1,
+      "acore_characters": 1,
+      "acore_world": 205,
+      "acore_playerbots": 0
+    },
+    "schema_and_ledgers_unchanged": false,
+    "repeat_import_unchanged": true,
+    "tables_after": 678,
+    "schema_compatible_binary_rollback": false,
+    "client_changes": false,
+    "human_progress_preserved_before_auth_open": true,
+    "bot_identities_preserved": true,
+    "playerbot_profiles_preserved": true,
+    "original_worldforged_claims_preserved_before_auth_open": true,
+    "characters_per_realm": 20,
+    "characters_per_account": 128,
+    "bots_online": 1500,
+    "bot_stability_seconds": 120,
+    "realm_flag": 0,
+    "both_listeners_ready": true,
+    "ready_seconds": 30,
+    "timezone": "America/Phoenix"
+  },
+  "limits": [
+    "No rendered-client acceptance yet for the December 26 features.",
+    "The private login check exercised the protocol. No synthetic account was created on the live realm.",
+    "The historical SQL selection and its guarded supplement require independent review. Fresh installation is unqualified."
+  ]
+}

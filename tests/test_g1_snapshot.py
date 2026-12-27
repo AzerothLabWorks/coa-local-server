@@ -14,6 +14,7 @@ SNAPSHOTS = {
     "g1-20261217": "e49fef4279e96d0de5ea087411461df7e432da7b",
     "g1-20261220": "e49fef4279e96d0de5ea087411461df7e432da7b",
     "g1-20261224": "e49fef4279e96d0de5ea087411461df7e432da7b",
+    "g1-20261226": "76b79e2f65f17607a70eb545a22bc74f2eadddb3",
 }
 
 
@@ -56,7 +57,7 @@ class SnapshotPackage:
         self.assertEqual(self.manifest["core"]["base_revision"],
                          SNAPSHOTS[self.snapshot_id])
         self.assertEqual(self.manifest["playerbots"]["source_files_verified"],
-                         1563 if self.snapshot_id in ("g1-20261220", "g1-20261224") else 1559)
+                         1563 if self.snapshot_id >= "g1-20261220" else 1559)
 
     def test_installer_not_silently_promoted(self):
         self.assertFalse(self.manifest["installer_default"])
@@ -88,11 +89,11 @@ class SnapshotPackage:
         self.assertEqual(self.reference["inherited_defaults"]["Local.GatheringAlerts.Enable"]["value"], "1")
         self.assertEqual(settings["worldserver.conf"]["Updates.EnableDatabases"], "0")
         self.assertEqual(settings["modules/playerbots.conf"]["Playerbots.Updates.EnableDatabases"], "0")
-        if self.snapshot_id in ("g1-20261217", "g1-20261220", "g1-20261224"):
+        if self.snapshot_id >= "g1-20261217":
             for role in ("worldserver", "authserver"):
                 self.assertEqual(self.reference["container_environment"][role]["TZ"], "America/Phoenix")
             self.assertEqual(self.reference["database_timezone"]["system_time_zone"], "UTC")
-        if self.snapshot_id in ("g1-20261220", "g1-20261224"):
+        if self.snapshot_id >= "g1-20261220":
             professions = settings["modules/coa.conf"]
             self.assertEqual(professions["CoA.Professions.AllowJewelcraftingAndInscription"], "1")
             bots = settings["modules/playerbots.conf"]
@@ -123,7 +124,7 @@ class SnapshotPackage:
         self.assertIn("1.1.0", toc)
         for name in ("Core.lua", "CoAGatheringAlerts.lua"):
             self.assertIn(name, toc)
-        if self.snapshot_id in ("g1-20261220", "g1-20261224"):
+        if self.snapshot_id >= "g1-20261220":
             artisans = self.manifest["artisans_companion"]
             self.assertFalse(artisans["included_in_core_tree"])
             package = (self.snapshot / artisans["manifest"]).resolve()
@@ -150,6 +151,52 @@ class SnapshotPackage:
         for relative in self.manifest["files"]:
             self.assertNotIn(Path(relative).suffix.lower(),
                              {".dbc", ".mpq", ".m2", ".skin", ".exe", ".dll", ".sql", ".gz", ".dmp"})
+
+
+class DecemberRefresh(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.snapshot = ROOT / "snapshots" / "g1-20261226"
+        cls.manifest = json.loads((cls.snapshot / "manifest.json").read_text())
+
+    def test_prospecting_patch_is_for_the_refreshed_core(self):
+        profile = json.loads((self.snapshot / "reference-settings.json").read_text())
+        self.assertEqual(profile["settings"]["modules/coa.conf"]["CoA.AutoLearnRetreatStones"], "1")
+        update = self.manifest["focused_prospecting_update"]
+        self.assertEqual(update["from_tree"], "82db53c3f1bdd67720002ac44eeccbf2cda7d14b")
+        self.assertEqual(update["expected_tree"], self.manifest["core"]["expected_tree"])
+        self.assertEqual(update["expected_tree"], "e0eed68a63ced089cf4fcd257f2d584914f71393")
+        patch = (self.snapshot / update["file"]).resolve()
+        self.assertEqual(patch, ROOT / "source-patches" / "coa-g1-prospecting.patch")
+        self.assertEqual(hashlib.sha256(patch.read_bytes()).hexdigest(), update["sha256"])
+        changes = subprocess.check_output(["git", "apply", "--numstat", str(patch)], text=True)
+        self.assertCountEqual([line.split("\t")[-1] for line in changes.splitlines()], [
+            "apps/coa-gameplay-test/scenarios/g1-jewelcrafting-prospecting.json",
+            "src/server/coa/AscensionTrainerProficiency.cpp",
+        ])
+
+    def test_migration_review_and_supplement(self):
+        self.assertEqual(self.manifest["migration_review"], "migration-review.json")
+        review = json.loads((self.snapshot / self.manifest["migration_review"]).read_text())
+        selected = review["selected"]
+        self.assertEqual(len(selected), 207)
+        self.assertEqual(len({item["path"] for item in selected}), len(selected))
+        self.assertEqual(len(review["excluded"]), 22)
+        self.assertEqual(len(set(review["excluded"])), 22)
+        supplement = review["supplement"]
+        self.assertEqual(supplement, "../../sql/zzzzzz_20261226_01_g1_retain_ubrs_and_worldforged.sql")
+        self.assertEqual((self.snapshot / supplement).resolve(), ROOT / "sql" / Path(supplement).name)
+        self.assertTrue(set(review["excluded"]).isdisjoint(item["path"] for item in selected))
+        self.assertEqual(review["counts"], {
+            "acore_auth": 1, "acore_characters": 1, "acore_world": 205, "acore_playerbots": 0,
+        })
+        for schema, count in review["counts"].items():
+            self.assertEqual(sum(item["schema"] == schema for item in selected), count)
+        for item in selected:
+            self.assertTrue(item["schema"])
+            self.assertRegex(item["sha256"], r"^[a-f0-9]{64}$")
+        digest = next(item["sha256"] for item in selected if item["path"] == supplement)
+        self.assertEqual(hashlib.sha256((self.snapshot / supplement).read_bytes()).hexdigest(), digest)
 
 
 class WarpdaggerUpdate(unittest.TestCase):

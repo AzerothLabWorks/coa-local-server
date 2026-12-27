@@ -1,0 +1,1074 @@
+{
+  "schema_version": 1,
+  "scope": "Historical G1 selection against the December 24 update ledgers. Review against a restored copy of your database. Never run this list as an import script.",
+  "source_tree": "e0eed68a63ced089cf4fcd257f2d584914f71393",
+  "path_roots": "data/ paths refer to the reconstructed core. ../../sql/ refers to the repository SQL directory, relative to this snapshot. The supplemental migration must keep its reviewed filename and order after the upstream changes. It checks preconditions and is not independently repeatable.",
+  "supplement": "../../sql/zzzzzz_20261226_01_g1_retain_ubrs_and_worldforged.sql",
+  "counts": {
+    "acore_auth": 1,
+    "acore_characters": 1,
+    "acore_world": 205,
+    "acore_playerbots": 0
+  },
+  "selected": [
+    {
+      "schema": "acore_auth",
+      "path": "data/sql/updates/pending_db_auth/rev_20261218_01_realid_account_email_index.sql",
+      "sha256": "962d2e8f1af11bdc1ea6064d1a840929665c309e01877ebd8510bb9081fa8f42"
+    },
+    {
+      "schema": "acore_characters",
+      "path": "data/sql/updates/pending_db_characters/rev_20261218_01_realid_friends.sql",
+      "sha256": "bcfd0c0278ba3bb1ad9ad7cd263935f0b66228e90cd8f5ea2aab6c31d709e422"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_1797594548828790255.sql",
+      "sha256": "3dd549bf6f595cec27a93c43a81fe110b0a983f228e63484d268fe5c4dc0b570"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_1797721975612362386.sql",
+      "sha256": "c0dbade9a3174cdd4f29f44e03d6f2a57e05ae21ec12bcfa20fd7a2fec2077e4"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261217_00_greench_blizzard_ring_and_damage.sql",
+      "sha256": "f5453545da3f50f549d456450045edce770b1e05aef61dca16bcb0346c87d8c2"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261217_00_high_risk_hive_ashi_altar.sql",
+      "sha256": "82b620d56a10e96e1c26d1fdd7156b7b169794affba5c9a31053ed5e8a0548c8"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261217_00_yuletide_candle_damage.sql",
+      "sha256": "9bdaf3f4c71fc04185c962ecac668ca84a303606c6641e9d262748c28f8b5216"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261217_02_high_risk_shattered_strand_altar.sql",
+      "sha256": "0978108e1d36b911c2edd0d1ad310f1fb28052147ad6dc1ebd2f021bb58786c1"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261217_03_high_risk_chosen_of_arkkoran_spells.sql",
+      "sha256": "df911f70b47d102ee614d1a2c574f1c765eb7ed983abc5fd1d24ed5204252e1f"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261217_04_high_risk_hive_zora_altar_lower_chamber.sql",
+      "sha256": "95d022957ad97b96d977576b436a4a67a5b0e121f56709439d0ae99093360593"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261217_05_high_risk_goblin_tanner_spells.sql",
+      "sha256": "37bdc5423ee7db59940acc660099ae86a0d68b67a69c792f059e591b538b9ac3"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261217_06_high_risk_plaguewood_scourgethorn.sql",
+      "sha256": "b0351182721d34e33ae761c221ff8da393ed4ef4d2edeeac71fba864988b7450"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261217_07_high_risk_tyrs_hand_smithy_forge.sql",
+      "sha256": "43eedcae13a86edfbc08a9459a4a463a6b18d9d0bffcefd570a704f0921dd7e0"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261217_08_high_risk_altar_of_bones_forward.sql",
+      "sha256": "1938144a7fa57f15c7f6b5393e785b1a994c271a9b91480bab6a2d85dfdbba8e"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261217_09_high_risk_western_plaguelands_bone_altars.sql",
+      "sha256": "bd0c4a880a2df4d3b074baeccc72af44b75e93c390abd14dd40764c443b89c29"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261217_10_high_risk_dark_enchantress_spells.sql",
+      "sha256": "61f3de44b5a0e1efd37b2237a01838c74645379183f6672ec86c1817dc949ce9"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261217_11_high_risk_vile_butcher.sql",
+      "sha256": "77d05c2d3c5854f35fc80092948713767b9fa29d0225bc01951cb9fec1f51fb7"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261217_12_high_risk_winterfall_brewer.sql",
+      "sha256": "815afc42ead973b4d0506ec5550c7f81e5d45dec46e51fde5f56a0a9a64ad5c2"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261217_13_high_risk_ice_forged_elemental.sql",
+      "sha256": "8eaca45c99aed26e1486dc17ecf7119b740a1d66bb737b1631a15ac9df90e674"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261217_14_high_risk_starving_cultist.sql",
+      "sha256": "0a9a6d65f77630f42369ae37ab9fab732beb5f5753fc2cfb421183e67b53dccd"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261217_15_high_risk_fashionable_necromancer.sql",
+      "sha256": "ca6cc058d16762e6e0f45ddd0b3fa056a41d12d8e0f28f9c3b67edf9b927ef7c"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261217_16_high_risk_highborne_tailor.sql",
+      "sha256": "82d080111d9aa94d1a8fe6e8a962e44aba78d042161cf6968a4e4b64db040d0b"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261217_17_high_risk_ghost_touched_loom_circle.sql",
+      "sha256": "896b826fb8227babe533d5c9f86d35c857fc472776278918508f704ade6ea62f"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261217_18_high_risk_hell_touched_warlock_yell.sql",
+      "sha256": "524dcb2265855efe35695cf69873a2724ecda9cb7fb9d45f23a5daf3d953b19f"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261217_20_mythic_moldar_duel_and_leash.sql",
+      "sha256": "3a93f4f3d65da34c8d8410d646fa56ab9bd30a44349a311670ce4203fe94e25e"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261217_31_coa_world_boss_normal_label.sql",
+      "sha256": "62edeecc7636555fa62701fa1090012503de30a1aebf53c36e23826684602d7a"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261217_90_winterfall_runner_not_civilian.sql",
+      "sha256": "7223751794282ecd5f6f75fa4e54e1dd0c2ba675fa87075f44c33c7777cc363a"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261217_91_coa_galgosh_other_bone_duplicate.sql",
+      "sha256": "7bce7102b22454bfae4264cb9dab48c950acefee43307c6c27fabd96c0e7ca2d"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261217_92_coa_fungal_axe_out_of_mushroom.sql",
+      "sha256": "51a9adb1a1b67f0429c259cb4388be1f81b34a60c87e08c1b1b6a6f5e20b9032"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261217_93_coa_crude_bluegill_totem_ground.sql",
+      "sha256": "5cdcd091fe31116c82249e1fd03a15746114a292c27f1809d59abc518aba6f17"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261217_94_chronomancer_fabric_of_time_timeblender_skill_line.sql",
+      "sha256": "b3b3dd4f023c56978435910293b5e512c0a03fa6d03f13c02318299c30606794"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261217_95_insignia_shared_cooldown.sql",
+      "sha256": "154ffbb678ce61e0f75c6ea1ecb3154efbade775f47531b3bd43220b2fa59951"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261217_96_venomancer_mending_mist_targeting.sql",
+      "sha256": "e6be007fd6f33ba3a4501f99770dba6c4c0684a9c067ce516bf2a6a37dc25cad"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261218_01_coa_spec_loot_profile.sql",
+      "sha256": "f532639a2252d3709bbcc02b1a6858a342f10c8dc78e49cfb89831ecf17df4e8"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261218_01_stormbringer_conductive_aura_visibility.sql",
+      "sha256": "f300ee47687f56094890ef0d9e2ed44f1e440fbb1929853884747c19f25d31a7"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261218_02_witch_doctor_godslayer_single_target_tooltip.sql",
+      "sha256": "49085db86a05a00d71d00abc9981e431439a0cbd96ee1549f78267e4de251835"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261218_15239_starcaller_mount_client_rows.sql",
+      "sha256": "faf9d01323d196afb58e08f5f41031d346a4bd017fc432729152d95d969bd86d"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261218_40_mythic_dm_north_ironaya_damage_tooltips.sql",
+      "sha256": "5dca9c55797affb9831d97829c1721c5a30aef579b3cf4dcbe44b260e74f3cb3"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261218_60_stratholme_timmy_stays_visible_in_combat.sql",
+      "sha256": "1c0c243e7880415a928fb80e3d46407f5d4d42f889e3caaefdab06fed94e1f54"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261218_61_stratholme_one_unforgiven_on_mythic.sql",
+      "sha256": "ab7049383650cce87e740b2ba04eda4e7e29fc51062e161d5e489ab8e92971fd"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261218_62_dire_maul_kreeg_no_classic_whirlwind.sql",
+      "sha256": "1cdaff56e517eb579979572a4c33cece5cbb99d7af623ebe603811ab652ffc03"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261218_63_road_to_de_other_side_entrance_triggers.sql",
+      "sha256": "50f9e0df76cb776a3a2a8b1cc9f64c9f8edcccde33594721af644265f9666258"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261218_64_brd_heroic_panzor_off_emperor_bit.sql",
+      "sha256": "2fc976ffbb28db9f187007c5acfdfae4924b879da660f03bf80221252a2420df"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261218_9475_coa_owner_approved_world_batch5.sql",
+      "sha256": "ba85ad63fdd6609ca373b773f6ca5f8838396f89a0a25ddba1b37d60cd51b794"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261218_9600_coa_shadewell_murloc_sanders_map.sql",
+      "sha256": "9562f8fe4de4248afac3ca68eb94898d000dc830e3a515909c10188c40e37a33"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261219_00_witch_doctor_shadowhunting_parity.sql",
+      "sha256": "77ced5fffca7a1e880dd97bab17a1c536c0a122557927a73cc057964f6821b66"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261219_01_primalist_grovekeeper_live_parity.sql",
+      "sha256": "6f6780f5d5c3ede5c7e611f77de36d87bae9952847cfbe0cc17cd253da948a76"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261219_01_venomancer_cloud_of_rot_target_cap.sql",
+      "sha256": "6d719548672f34eda6b375bc14486754ca9dd582d8d7ae19a6e0d64501f9be2e"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261219_02_coa_class_buff_healing_taken_same_effect.sql",
+      "sha256": "c2517f74c0e4d6b82093d8900214a91115c802e1704e7299e92993f75b7a303b"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261219_10_ubrs_health_as_mythic_dungeon.sql",
+      "sha256": "e071e737adadf9eec95cd3b8c648a35361f96d17b824398becda9b5022330e10"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261219_11_ubrs_no_lockout_on_heroic_mythic.sql",
+      "sha256": "cd28d96673c83730f781a6349ec13b3d1c0e973a92d24494f234d73d8bf6b9a7"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261219_40_coa_world_boss_classic_recipes.sql",
+      "sha256": "93bdbf3b96172ea26733fe761b682fb0242f4f4132924f9e0d846bbce87ae5c0"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261220_00_high_risk_carnivorous_clams.sql",
+      "sha256": "7b2d9f922b0d45013730f5a5d13d0adffa75228a9488017e70e75b0804359b78"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261221_10_stratholme_stonespine_no_leash.sql",
+      "sha256": "42366ace8075dc01b1721879415b18b4a7b89ca4f6907e20860e8cd9d91fa3b8"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261221_11_vaults_road_boss_health.sql",
+      "sha256": "fa43c67ef124c1226e0e087594d31bbab043f3da4f806d0458e38aaced1e5338"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261221_12_dungeon_chain_lightning.sql",
+      "sha256": "f7040048d07b427496210607c8241559511f27a29336bab6c2390a3807487ae0"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261222_40_dungeon_unavoidable_damage.sql",
+      "sha256": "df58b6dfe7c163674c44a4b5d8cf858efb33b89b227ca0b88336f04232e6f98d"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261222_41_dungeon_dot_debuffs.sql",
+      "sha256": "7cebef9095faf463f090d2159fa6e6c389cb6dfc3b125a5beabbc677090144ea"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261222_43_tsuzee_sinister_strike.sql",
+      "sha256": "ced8928a88ef34e82ea641e2484210b646eb4126ef8e2cd0ed7c8804dbedb0a1"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/rev_20261223_43_log_driven_mythic_nerfs.sql",
+      "sha256": "2b5da5324e28efd07cfda32a75a0125d8a12cf963d08b31832d0ad7f7619d039"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/z_rev_20261219_30_runemaster_unleashed_frost_glyph_sp.sql",
+      "sha256": "78ba1f6c768e1a2d35d4068cd17970a6015146c365f5696f57129792d8d49c78"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/z_rev_20261221_00_runemaster_etching_cast_amount.sql",
+      "sha256": "624d8a52f230d08fafe84d778fd58f91a3a44b3aeed6e46c32ecd590435b25ff"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261217_11509_coa_shadowglen_challenger_ildrailya.sql",
+      "sha256": "e8f3e7a3570f71a26c8ecedc660e84605588295a8734eadadcf90b383f698d76"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261217_11793_coa_chapel_of_final_grace_flower_bed.sql",
+      "sha256": "984c2dd6be2115e90ced710bb9e88c2ebd1bfe99f2b2ac0453404c46e77c9436"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261217_12095_coa_worldforged_warders_cache_altar_of_zul.sql",
+      "sha256": "1397ea0b4ba4ce6d09c2fa8a92478b373a8a5fa40662331f15b995934cb90eda"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261217_12800_gordunni_ogre_mage_los_chase.sql",
+      "sha256": "84a91997d32489f3dafe831573bdfa33b4611baeea4f3a9ec76c570802221ec2"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261217_13810_coa_darrowshire_black_lotus_under_chapel.sql",
+      "sha256": "cd2e8b7bad92fb215cc096ee4bd53c793384c00a8aae639b24d93d1465d837d2"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261217_13932_coa_worldforged_stashed_shoulderpads_floor.sql",
+      "sha256": "d5090b8244bbffccc5a4cd1b1dc46162ea91775593c190e744249897e8cd45c4"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261217_13940_coa_worldforged_dusty_sack_badlands_tree.sql",
+      "sha256": "11c17445a89d1be42404ea7717957fd287204fab12fb5cc9a344ae1bbb7efe91"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261217_14343_coa_worldforged_dusted_sword_position.sql",
+      "sha256": "03184512d631fbb2c7b3fd6518bbe8af64571a1ccab1e3a83cd403eace4231ee"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261217_14347_coa_worldforged_overlook_cache_position.sql",
+      "sha256": "2620f4faae389f61cb714688f342eb64bef5a048db745c329d58dae7e3a83d60"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261217_14359_coa_worldforged_executioners_axe_height.sql",
+      "sha256": "2f6292531d864cf5dda66e508a1bbd3d111ad04464309500682a4641d63269c1"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261217_14366_coa_worldforged_mutated_threshadon_heart_position.sql",
+      "sha256": "eac46d97530732d06764260182aa3ba52db7bcfe37dddaff43a2eef2ed7465a0"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261217_14367_coa_worldforged_hexed_staff_height.sql",
+      "sha256": "fb1af7afbf4b91fba7dc2a71b926eafc99211ea1dfa2d0ed16d008d914b6242c"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261217_14369_coa_worldforged_steel_helmet_height.sql",
+      "sha256": "2b1b31dcbd177970679d9f532cb1b93de43a4c9e08cd057c33b0efd10239f287"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261217_14570_hearthglen_food_crate_ground.sql",
+      "sha256": "c13f006a6cf098fd697cdd428930fe6233ddc155d78d8b77c112290191a758f0"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261217_14572_coa_worldforged_brightflame_codex_ground.sql",
+      "sha256": "052dca9f3f20e70f04d0fb7433eb22df4ab4c2b282420a6bd0dfda21dba1a8f0"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261217_14577_coa_worldforged_defense_crossbow_ground.sql",
+      "sha256": "16dc6644ebd5bab9e34b6df580a4ac149a864c285347b1cfd070b792cb6d8959"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261217_14656_hillsbrad_copper_vein_ground.sql",
+      "sha256": "c018d9d3be06c341e6c92e914d02e19bb0c14de593e88144dcae60cd7699d61c"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261217_14762_barrens_caravan_pack_kodo.sql",
+      "sha256": "eac84b3f9eb2ecbb373f4ebcc933725101c3b43929a39a8daa51da47eb4d2754"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261217_14935_coa_worldforged_brewing_gear_shelf.sql",
+      "sha256": "5068d03da8399b00d19e31664816d91c0f6e77e5e2fe1c692988865935f0b391"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261217_15106_hunt_begins_witch_immune_to_npc.sql",
+      "sha256": "23a123a150b3c138273488be607c0e54f18620fed877f1a4859b2d9abdb5bdfb"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261217_15230_rot_hide_stash_table_height.sql",
+      "sha256": "91bc6a471dfa4984333c447a05d18b0864216a07391f6281f9a788fdc088bec7"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261217_15963_coa_worldforged_zulfarrak_mace_wand_position.sql",
+      "sha256": "5a3be8c2033a4d3783ed51e3363cef2677700bffbac5b778fab5b8d1c8fb2038"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261217_16068_coa_worldforged_grunts_old_knife_position.sql",
+      "sha256": "fdb4416f9fbbb931218a680679ec7ce7de3a4f73068462537aaffce8c7e899c7"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261217_16077_coa_worldforged_quilbow_catalogue_spot.sql",
+      "sha256": "c8ef4f47dd3084efa7707583a751a820675a9314efb0140d4f3e7816fd79ab79"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261217_30_coa_kaldros_raid_map.sql",
+      "sha256": "84bd3561e89885287a359eb500470f59b9ef7d3680a5a285585f53d422ee0df1"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261218_00_coa_worldforged_desolace_batch.sql",
+      "sha256": "b2d0b809f97487c5d196a7205c17f5ed1a098cac407424bb0ab46824160f3e21"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261218_01_coa_items_transmog_wave1.sql",
+      "sha256": "a43d9b212f63757b58d8da26d20c30161217f1f916196c6b1cfb75a38cf81bd3"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261218_02_coa_quests_wave1.sql",
+      "sha256": "73a6ead510475f0cd7328c93a69ef4de5109727584c2eed25a53ab7ec7011a97"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261218_10_mythic_dungeon_missing_sets_and_loot.sql",
+      "sha256": "07ee494172e29d37122fee24333ed91ac14a4c2a8a8d66803b54458c3cf6bac5"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261218_11_custom_d1_tier_set_bonuses.sql",
+      "sha256": "f4a1a9a64fe0600e2800787ee5474777e84a8eaa5243eb6a6832286082574ae1"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261218_20_dm_north_fengus_mythic_damage.sql",
+      "sha256": "c18690612fdeeebf5e0c13f2fad709b374aca9a16a2d4b5e3e1653a3cec29b0e"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261218_30_mythic_soak_indicator_spells.sql",
+      "sha256": "068b8f12fb27c383a6d3fc2293b972649209cd45029d4361686907287117e064"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261218_40_herod_single_enrage.sql",
+      "sha256": "d8eefa1f6ec52ef765494e5c07a46daf8e1642a61e19eaef1c8d973c99a20855"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261218_50_dungeon_mark_boss_pairs.sql",
+      "sha256": "d4fdd47e18fde1bad644d79b8672288d43f1d32a6bea1d37b812dd0e017f3164"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261218_50_legacy_heroic_mythic_item_stats.sql",
+      "sha256": "3b4b2eb36991682c68ee0485122a1e8fe4a7537ce328688b55dbc7f5d4d9817c"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261218_60_fierce_blow_sai_next_swing.sql",
+      "sha256": "85cf517eb3ca59ecd24ca40b4474244bcf344f60887986c6a007445ad1fb5b51"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261218_60_ragglesnout_heroic_mythic_loot.sql",
+      "sha256": "69ab387864e42b45473ef01b5ef9c906552ba6a3751c7ce0f77213d03baa8b78"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261218_61_mythic_maleki_epics_only.sql",
+      "sha256": "1bc67b9b92464c63776a634235883c4bc2a29e5dfb22374f1d3bbbc5725c596b"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261218_62_heroic_eranikus_damage.sql",
+      "sha256": "9f67a17c0bd738d516e0cb598bde6896667eb93520bc63b982be7c90b89ee938"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261218_63_heroic_mythic_dungeons_level_60.sql",
+      "sha256": "23364c538993941aa6a98919152c569a5f9ddeb3db8be7f1ffea4f1a9bece504"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261218_64_scholomance_scholars_no_gossip_in_combat.sql",
+      "sha256": "ae1806b6bc0d198130c4aacbfee001380ed95ee72f2ef27eb3b6b18954ecb6a6"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261219_10_lbrs_wyrmthalak_leash_room_outline.sql",
+      "sha256": "aa600b2c6f6ee2aaf2c81fa5b9dacf61ec63e40c409e9e016e6329e48d42b3bf"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261219_20_zf_velratha_interruptible.sql",
+      "sha256": "211f993820ab1242a726a28f7635de6382c501dafefd7e38fecb508ed0a3d617"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261219_30_dire_maul_athenaeum_books_all_classes.sql",
+      "sha256": "73686097a02fee9602614d9d79f6d9ad5be413263df2798a6c6363f8ec67328e"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261219_40_coa_world_boss_hologram_inside_shrines.sql",
+      "sha256": "3981283607e43ccd8e109f07eefbd52f3450447b886d0790ca8a999a96a30efc"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261219_40_jandice_barov_illusions.sql",
+      "sha256": "ca980b87461d28d621068c79292f0bdde4a6f6624d54dbb7d618ebcdc5595c66"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_01_barbarian_live_parity.sql",
+      "sha256": "bab4b0a61481469d04002b2ef4a9f27b8ad6bc4227086c95c477ebdf02da99f3"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_02_primalist_live_parity.sql",
+      "sha256": "4019e21a17eca3be5dabb98db374d51d398a3ef912104b08e4f2308aca7d58ff"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_02_ranger_live_parity.sql",
+      "sha256": "67f5416a98e6a76bbd2445fa1e4fcbcc59139893a17b07dcd57c98431c1810b9"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_20_runemaster_live_parity.sql",
+      "sha256": "1b05106f2de98d95626c6241802bd625ed0420bcd85c8e337b6b0c495d0f85d8"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_20_zul_gurub_flex_loot.sql",
+      "sha256": "7b0198c674756e5e3d8df7c2368e7711459f3e9caafaa6ede37b8ffb30595f33"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_50_000_sepulcher_and_silverpine.sql",
+      "sha256": "157b25208c294ae26aadf086b5fe90c513f24b988a61d753e5e6bd25a7f34074"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_50_001_sepulcher_crypt_and_services.sql",
+      "sha256": "b3ea5cd2fb8d3d265b20e524301fb620e93e75335af4df28ad01098189ed80d3"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_50_002_sepulcher_routes.sql",
+      "sha256": "e732c6c7a415f0d19125d03c9e6d679499ec5538d4ec69501b2f9c7f5beec897"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_50_003_silverpine_spirits_and_eclipse.sql",
+      "sha256": "b25d83c311ff397dcc9bb9efedb59eca73639728fad0c0b7214f422e039e0915"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_50_004_leveling_quests.sql",
+      "sha256": "773512d635c32db5fb5fc9b59b913bed3ca0858c7b95ad5fb3b6dbafe9f7f354"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_50_005_highwind_and_ashenvale.sql",
+      "sha256": "598501c1c9d97b2df29e5df611f6d8a1865031d4b7737a4c5ff441dcc8c2be51"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_50_006_mirage_raceway.sql",
+      "sha256": "ddfcb86471b74ea46466dad6e55dcd2aba6aa4c4cd67518bd763037ab0a32611"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_50_007_swamp_of_sorrows.sql",
+      "sha256": "d2e49228df45a56977fb4e366b5593f98f5acc63aaf0d4722d1aa7b26b2ad357"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_50_008_stranglethorn.sql",
+      "sha256": "2b5eaf961beed5096ec3649fbec4b32e4580ff89483395285ef580f34fb23a80"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_50_009_searing_gorge.sql",
+      "sha256": "bd4327f13d4583ed046b6c3f5f8e670f862b5972247af1607b0759f58573d389"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_50_010_feralas.sql",
+      "sha256": "e8b9615474646ebdf948bdb8a8e78d0f7acd580a0c9a59d62c86fef453fd1167"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_50_011_arathi.sql",
+      "sha256": "6c58b9b85861faba9364dc990614019b94dd8967604aceac76d91bbbba02e7da"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_50_012_burning_steppes.sql",
+      "sha256": "e9d917b497fb105d486a072efa16c4721520d8cf4399920db0d3dcc27c6c8927"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_50_013_loch_modan.sql",
+      "sha256": "a8394e8786122ced5f4ffad1f39314f7eae56120f4db8f7e29c50e3612a44b11"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_50_014_plaguewood.sql",
+      "sha256": "378a0b87446471f39f5ec452019350ce8e518d41715533ce574517864cbddbed"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_50_015_wetlands.sql",
+      "sha256": "ab13a563151beb3ba42d523e359287256f44b329846821ebf501684e63c068c2"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_50_016_winterspring.sql",
+      "sha256": "db90ffca03f3a3ecf0c79401b4c96e92e663730f0503ceea94da1e1817347b85"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_50_017_stardust.sql",
+      "sha256": "90156b9ddf7dd867d9da40645da7276004a5fb3915eed6c7bcdc706cb5b99104"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_50_018_arathi_stromgarde.sql",
+      "sha256": "04ee996587783bc99ec576275bd09eb0918de06dcffeed2ccc3725d97d260300"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_50_019_azshara_coast.sql",
+      "sha256": "2112784e24f4c111c182d8e979ba9f7738d9eb8871ccc117727cb383791ae538"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_50_020_alestone.sql",
+      "sha256": "1feed01494519f6b6891a0c10a957dcb6ecc0bfb87e6a807ed03d20db879c475"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_50_021_feralas_tamsin.sql",
+      "sha256": "83550dbbc93efabe5868a8d71cb168065d662a27ec89925686b07f8ba33b20e8"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_50_022_leveling_item_queries.sql",
+      "sha256": "55ed4a1e49e4b4296c7942576b6d7e0e41457df6cf008b9f9de0ce69c2fb04b3"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_50_023_azshara_theldralor.sql",
+      "sha256": "5560513957c6b979d9f20d09e19636cbcb9a9bb23ad18baf2bc555ff6d2ac51b"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_50_024_ungoro.sql",
+      "sha256": "5d0d4298977327d973f1f9a5cb55111681f16a4176a425f621718a8c29e08a93"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_50_025_stranglethorn_venture_co.sql",
+      "sha256": "d4d7a9e0fbdb2f51ee0058c3640c3f39710c777fe987202f94b235228b454c83"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_50_026_wetlands_flamecrest.sql",
+      "sha256": "21b9e8de9822ca6faea44a727691bf33803bcf8701833989d457cc4a59c89a72"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_50_027_westfall_treasure.sql",
+      "sha256": "a1b6f262ff1b8da2b24d6b19fa012184dce5cea5cc3b26f6633e575a4ce79396"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_50_028_salt_flat_speedster.sql",
+      "sha256": "e11473df75dc49333fe9094d22c7e13d80c2579454db766e51bacddc727cc8f7"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_50_029_westfall_reports.sql",
+      "sha256": "ac9d0f5e7656c4e1ae7446e6e19c6682c705dde5035f69baa2bb3fc1b2bb426f"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_50_030_felwood_sprint.sql",
+      "sha256": "b86487a3ef7f8bcd6bccd7abac104614465477769eaa9d59febbd829d21ef85d"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_50_031_mirage_raceway_speech.sql",
+      "sha256": "eb9a33a811b02de7345773af5f345cca7817b80d9260fc1d24a10615f3e66b5d"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_50_032_return_the_fishing_pole.sql",
+      "sha256": "932bced83b5ed48c580817d790a219f94cd072388fec7d3544fa3f2f5bd6448a"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_50_033_tarren_mill.sql",
+      "sha256": "b008edaa0cccd7cd8f5f4990048a3348fc066eaebb1d1b6faa13ef25d20daf96"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_50_034_leveling_hunt_regions.sql",
+      "sha256": "968c7ff50722795f538fcfc30f5580ecb81def1d78a398fc28f3530b49a3c622"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261220_60_vaults_road_turn_in_texts.sql",
+      "sha256": "37a8056f39c189698115189c9f61ebb94bdf1bf209b210054a69238ae2db68db"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261221_10_stormwind_winter_veil_wagon.sql",
+      "sha256": "b58f57534cdac595e5421da0e23e56360ecbb691ebf65a11a1c38566f204afe4"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261221_20_heart_of_hakkar_tier_quests.sql",
+      "sha256": "3f35da7e2201df5cdc984d836923ddfb96413cc11ded5343bc0883c8e227d060"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261221_60_prestige_quest_texts.sql",
+      "sha256": "64b490a12f3eb5fc1bf22a6df03ba8b569bd43efd6b56590a8c1ec78af9d09e1"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261221_620_scarlet_mograine_dies_after_resurrection.sql",
+      "sha256": "f6b56eea22f71004ca603525d10d25c2481d963981d576da9cf477c85ae5d893"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261221_640_ishthel_falesh_rotation.sql",
+      "sha256": "66a0e78bebc67ed8ad45f6aa9fa3f55a001fd7fa3ca2ef68011bc803c12138ad"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261221_641_magical_surge_set_bonus.sql",
+      "sha256": "f5fe37189c85f9ee7425a213f0aef624f880f6558690b85a132f8927c143baba"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261221_642_barman_shanker_scaling.sql",
+      "sha256": "597525b0ae99bcc3b4e59583e48fafcf2d147642160b8f5e2d7cab54bef8fc23"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261221_643_weapon_bleed_tooltips.sql",
+      "sha256": "00567930a3cd6edbdb40c34875ad6a3c08cca2b07efd10d5c14b04ccc64ca50e"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261221_644_ninjas_focus_two_hander.sql",
+      "sha256": "cb718a1e441a5ad698f10ddee8923c262b1328af4420e91f726e932d8676a90c"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261221_645_draconic_infused_emblem_tooltip.sql",
+      "sha256": "be55ae991aa4683cdc1c4b9f365ca5482321a85fe847751bf9b54714cf36ba62"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261221_646_poison_unguent_scaling.sql",
+      "sha256": "3118b4c163fe83e43578cb649bbd3e7d1cfc31af0cb7e29c1b81e55225aec991"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261221_650_decaying_poison_shared_stack.sql",
+      "sha256": "c665946df164f614a1f5b6e050cc3903c044b8f60fe34c9dc42b1e8ab8f07b3b"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261221_651_spirit_of_life_melee.sql",
+      "sha256": "7272a4df278d3bd1ef139178ee43076f44fdb2cccffd50d861bf2579a5f8c07e"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261221_660_stormbringer_raging_storm_ends.sql",
+      "sha256": "5610fb52feed613e181074eb3b1df18e7cc366af6834884d24fd866f0fb5c570"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261221_711_glass_shards_quest_interaction.sql",
+      "sha256": "cf7eb81ba1f9b0576e3fda689bc58339929e73c800abbe2bd70f173423f56fae"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261221_730_sunken_temple_eranikus_leash_covers_his_room.sql",
+      "sha256": "e26d6d59344c8bff581aa9c2f1ec1e985fbe687bac4360b324342f247097a91c"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261221_731_sepulcher_smithing_corner_forge_anvil.sql",
+      "sha256": "814b24c73d775d12b9790b0c385245fb11c837f074c6cdbd12271e5696a0a9b1"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261221_732_tarren_mill_cook_cauldron_focus.sql",
+      "sha256": "ed3e9c51f2e35e40a9c28c261a7c55373300dbb0003d102798b9621af759820e"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261221_750_skulltaker_rank_links.sql",
+      "sha256": "b572dbb2b39976b3aa4fb1d4e997020f3357af21d036c51cec088a72f0b7b440"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261221_770_savory_deviate_delight.sql",
+      "sha256": "65dc66813f54dd48ed018286960a79ea1d788e7b81d140cfc47f929724c672ad"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261221_771_windshaper_wraps_no_self_stun.sql",
+      "sha256": "3a976766181d67e7bb319d3c85f6935c6cca5521e04c7bad51c220af71bef515"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261221_772_deadmans_hand_no_self_freeze.sql",
+      "sha256": "97490d52935c783c504f518413de9aff5f7b90500fe3e0854f2486eef2b197a1"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261221_773_scorching_lodepebble_fire_elemental.sql",
+      "sha256": "5613d38518f8ce1847505ac616edc7cb85cc23ee22c2be7ad49c25d1d99b6760"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261221_774_charblaze_rifle_fire_damage.sql",
+      "sha256": "4a6c6da46d97b2de781ff343dd22043429000b585aa0e5fdafcd1c6e011e00f3"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261221_775_bonespike_shoulder_proc.sql",
+      "sha256": "eeff8454a09bcc674831cfc0f94f67c6d4babef75782b13b58e714b52ed205d4"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261221_790_stormbringer_blessing_of_lei_shen.sql",
+      "sha256": "92ebb285de7c758777158c8c2af9431546a41f6621f2062ad6004ede75d15a25"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261221_810_time_means_nothing_time_loop.sql",
+      "sha256": "944d92c41b8a9626ce96108422eb8e4e67ca8555007376587e2227e82d81a39b"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261222_10_high_risk_weapon_enchant_cooldown.sql",
+      "sha256": "f241d916beaab47ed0cd46777bb56e12e6314ae812ca4e7b21298a391695770f"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261222_10_stormwind_winter_veil_tree.sql",
+      "sha256": "67beee06b958fafd6525d3bb7ad4d83ab1114c7fc147172a90a3b962b38f8999"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261222_20_stormwind_winter_veil_remove_present.sql",
+      "sha256": "fafd8e80ad7bad195b00a0f5f4de8a89bea1ab6102679dbac710264873db6a34"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261223_10_wonka_snack_achievement_criteria.sql",
+      "sha256": "0ae1db6c373d99e57953ca8773bad254c37cd8ebda33ac96cd3308741b989d3b"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261223_11_saving_christmas_achievement_criteria.sql",
+      "sha256": "fdc6fa70245478b7cd23717af6beecf733bf6acb52d5cb7642a6f6913348396f"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261223_12_let_it_snow_any_class.sql",
+      "sha256": "3e59927bf2b8e3affca05cf2662db2a99a25c86281726ad4aa36be33d38f7788"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261223_13_vaults_road_achievement_criteria.sql",
+      "sha256": "57224df4a020c8d87dc70142c0be41f9304066de4efdd3d49f292e0a7b09817e"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261223_14_vaults_road_heroic_mythic_achievement_criteria.sql",
+      "sha256": "91e9f829b9df47a7a2fa9a255ed9cbeeb9cebfe6911c15a9243d8dd1e0de5b55"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261223_15_classic_dungeon_boss_achievement_criteria.sql",
+      "sha256": "5c9ee4c9898080875ddbeca21d6acbaed581a0e4bf310560158e6139a37a5398"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261223_16_vaults_road_mount_rewards.sql",
+      "sha256": "7b689acdd8ff5c5a43e673b861454e5c017d3f095b688f028beaeef0d6f537ba"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261223_17_vaults_kobold_treasure_chest.sql",
+      "sha256": "636a22f6b7c2dd926b8888058e5a8f4d3d55517f0fdd9e8df380f9dd68a646cb"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261223_18_road_troll_treasure_chest.sql",
+      "sha256": "87cdf1249f4c163bb125453a97afbc8ae77485458a91a3d2fe1fb60d148847b0"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261224_10_classic_heroic_mythic_boss_achievement_criteria.sql",
+      "sha256": "6287a4b48bce8acaf1380d8256e91e3d7176fc08248e604d6e19bb5560551a7d"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261224_11_stratholme_heroic_baron_achievement_criterion.sql",
+      "sha256": "c7834beefb6d33c6041963f4452fb50d8434efb610835564c5ad6487f31a707a"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261224_12_azurelode_azurite_ore.sql",
+      "sha256": "9667c401330e32846ca936cc741555e0843027355947d3ed5ce95403675908b3"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261224_12_ubrs_the_beast_leash_line.sql",
+      "sha256": "e8fe7f3a2b261b8ecc07e2fa713364c5656c279abe3d75db4217209abf740ba8"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261224_15_blackrock_caverns_entrance.sql",
+      "sha256": "e07f43bbdc230d30db0c08a2c07d1abf58977a07d194836eda6584c5ab4a9304"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261224_16064_coa_worldforged_denrunner_tomahawk.sql",
+      "sha256": "aefa56f4c7ac558b23dd2202a680565080132eecef9245dc8032d1d738de98a7"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261224_16207_coa_worldforged_silithid_bug_blaster.sql",
+      "sha256": "8757a0d9b0d7723ce4be821f52d10d9aa4145d096cd628e1f308b0fdc65531f9"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261224_16217_coa_worldforged_noons_shade_relic.sql",
+      "sha256": "909ad62b60835019142aa791656c3f66c7ae534b5d1f00c0c0fead018822711c"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261224_16255_coa_worldforged_icebeards_furled_finger.sql",
+      "sha256": "94ccc59b2433338d24aaf7649b63bcc7af9bfbbefc82dfec3ab6f3a090c6cf68"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261224_16356_coa_worldforged_abomination_hook.sql",
+      "sha256": "a3820eeaec6ab2a5cce6c3e798d440bb3e360fb048958e7b09982279263dffd6"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261224_16358_coa_worldforged_stormwitch_staff.sql",
+      "sha256": "c4953f58281d3e4c3e4306380f1ca23df7afd403668c52039a7d06f64f3b4080"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261224_16_burden_of_stone_dispel.sql",
+      "sha256": "9d6821629861bd07b249840a6ea166aacaca6938721d0507ced38bae774fce1e"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261224_54_ukorz_ruuzlu_cleave_target.sql",
+      "sha256": "a6cfe5929ccea9b70620554c647448ee0a3bc5ef91d61bf8529a069bf455cb7e"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261224_55_julie_addle_stead_visibility.sql",
+      "sha256": "aa82fd838487419ddd31d4c28c9d3b370505152c6999a37181d98f6e571ce422"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261224_56_frostmane_novice_hostile.sql",
+      "sha256": "58c89157b670900975c88b02b602a50e3c108c22c7027cff24e87c1c1ac2d199"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261224_57_southshore_guard_fountain_detour.sql",
+      "sha256": "3946a2504a6820f278a3a120b1372947b6ceb38ab0b4af07fc9a4591e89e5a1c"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261225_10_lfg_gnomeregan_engineering_labs_start.sql",
+      "sha256": "d1c70b449c2cb5497822cc2ac5f67407fecb173dd35d13b95950b24977bb6e0a"
+    },
+    {
+      "schema": "acore_world",
+      "path": "data/sql/updates/pending_db_world/zzzz_rev_20261225_11_eranikus_deep_slumber_manastorm_lone_player.sql",
+      "sha256": "c167eeb9360a3094218c809e1f076bc5326c1132f534453ec31aa8f784820b1b"
+    },
+    {
+      "schema": "acore_world",
+      "path": "../../sql/zzzzzz_20261226_01_g1_retain_ubrs_and_worldforged.sql",
+      "sha256": "5464c22ba82aa2c88c62637fd82d346b2d6e80736ea974e59c7e00115699a403"
+    }
+  ],
+  "excluded": [
+    "data/sql/updates/pending_db_world/zzzz_rev_20261211_00_azzar_faire.sql",
+    "data/sql/updates/pending_db_world/zzzz_rev_20261211_01_azzar_faire_scripts.sql",
+    "data/sql/updates/pending_db_world/zzzz_rev_20261211_02_azzar_faire_commands.sql",
+    "data/sql/updates/pending_db_world/zzzz_rev_20261211_03_azzar_faire_duck_hunt.sql",
+    "data/sql/updates/pending_db_world/zzzz_rev_20261211_04_azzar_faire_minigame_shared.sql",
+    "data/sql/updates/pending_db_world/zzzz_rev_20261211_05_azzar_faire_vertical_ascent.sql",
+    "data/sql/updates/pending_db_world/zzzz_rev_20261211_06_azzar_faire_wonka_wonka.sql",
+    "data/sql/updates/pending_db_world/zzzz_rev_20261211_07_azzar_faire_rainbow_race.sql",
+    "data/sql/updates/pending_db_world/zzzz_rev_20261211_08_azzar_faire_bullet_romper.sql",
+    "data/sql/updates/pending_db_world/zzzz_rev_20261211_09_azzar_faire_shadow_eye.sql",
+    "data/sql/updates/pending_db_world/zzzz_rev_20261211_10_azzar_faire_abyss.sql",
+    "data/sql/updates/pending_db_world/zzzz_rev_20261213_00_azzar_faire_old_reelix_display.sql",
+    "data/sql/updates/pending_db_world/zzzz_rev_20261216_00_azzar_faire_remove_outside_portals.sql",
+    "data/sql/updates/pending_db_world/zzzz_rev_20261217_00_azzar_faire_close_broken_dreams.sql",
+    "data/sql/updates/pending_db_world/zzzz_rev_20261217_52_azzar_faire_quest_log_headers.sql",
+    "data/sql/updates/pending_db_world/zzzz_rev_20261218_60_azzar_faire_lucky_box_loot.sql",
+    "data/sql/updates/pending_db_world/zzzz_rev_20261218_61_azzar_faire_remove_portal_copies.sql",
+    "data/sql/updates/pending_db_world/zzzz_rev_20261220_10_azzar_crawler_quest_item.sql",
+    "data/sql/updates/pending_db_world/zzzz_rev_20261221_610_azzar_faire_daily_quest_objects.sql",
+    "data/sql/updates/pending_db_world/zzzz_rev_20261221_612_azzar_faire_achievement_criteria.sql",
+    "data/sql/updates/pending_db_world/zzzz_rev_20261221_613_azzar_faire_barkeep_beer.sql",
+    "data/sql/updates/pending_db_world/zzzz_rev_20261221_710_goblin_security_screening_range.sql"
+  ]
+}

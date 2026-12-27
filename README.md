@@ -8,30 +8,33 @@ This project builds on [Conquest-of-AzerothCore/azerothcore-wotlk-coa](https://g
 reviewable version of the integration used by AzerothLabWorks. You supply the compatible game client
 and extracted data; this repository does not contain a full client, character database, or game-data download.
 
-**Latest deployed reference:** the [December 24 source snapshot](snapshots/g1-20261224/README.md)
-includes the [Runemaster Warpdagger fix](source-patches/coa-g1-warpdagger.patch). Throwing Warpdagger now
-swaps its button to Warp. Using Warp or letting it expire brings Warpdagger back in the same slot.
-Echo Rune and Echo Return use the same fix. If you already have a duplicate, drag the extra copy off
-your bar once while Warp is inactive.
+**December 26 G1 update** · [Get the deployed source](snapshots/g1-20261226/README.md) · [Server test results](docs/g1-verification.md#latest-deployed-source-preservation-g1-20261226)
 
-**Warpdagger confirmed in game.** The player verified that Warp appeared on the original button
-without creating a duplicate. Echo Rune still awaits in-game confirmation.
+- **Jewelcrafting.** At level 5 with 20 base Jewelcrafting, CoA characters automatically learn
+  **Prospecting**. Already past that point? Log back in to recover the missing spell without
+  relearning the profession.
+- **Stones of Retreat.** New characters learn their faction's destinations and shared hubs on first
+  login. Existing characters learn any missing destinations once. Your saved buttons stay in place.
+- **Dragon Leap.** Select a living enemy in view and use `/s .casttarget Dragon Leap` to aim at its
+  position. The usual range and cooldown rules apply.
 
-Six focused server scenarios passed 98 assertions.
-[See the before-and-after results and four outstanding checks](docs/g1-verification.md#latest-deployed-source-preservation-g1-20261224).
+The server checks passed for all three changes. [In-game checks are pending](snapshots/g1-20261226/README.md#check-in-game).
+Players have already confirmed the Book of Artisans refresh and [Warpdagger's same-button swap](snapshots/g1-20261224/README.md#check-the-action-bar-in-game).
+Echo Rune still awaits in-game confirmation.
 
-The snapshot retains the [December 17 upstream refresh](snapshots/g1-20261217/README.md), Phoenix time,
+The refresh includes 146 upstream commits and retains Phoenix time,
 1,500 bots and twenty active character slots. The December 20 update restored
 Jewelcrafting and Inscription, added live Book of Artisans refresh with its companion addon, and
 introduced an opt-in World PvP pilot. The separate Bagnon inventory patch groups sellable grey items first.
 
 On December 23 the reference client received a [character creation flow repair](client-patches/coa-character-creation/README.md);
-the player confirmed direct entry into creation without selecting the realm again. The reference client also now has
+the player confirmed direct entry into creation without selecting the realm again. The reference client also has
 [CoA Gear Advisor 1.0.1](https://github.com/AzerothLabWorks/addons/releases/tag/gear-advisor-1.0.1), a standalone specialization and gear comparison addon.
+
 **Packaged fresh installer:** [`g1-20261118`](releases/g1-20261118/manifest.json), based on upstream
 `437cf5c65bbb003ae180e9239ed89756e3385579`. It retains its historical defaults and does not install the newer
 snapshot automatically. The cumulative snapshot reconstructs the maintained source from public pins. A fresh
-installation of the December 24 source still needs qualification. See [changes and acceptance](docs/g1-improvements.md).
+installation of the December 26 source still needs qualification. See [changes and acceptance](docs/g1-improvements.md).
 
 The recipe freezes source and patches rather than following upstream `main` during installation.
 [Verification](docs/g1-verification.md) distinguishes source/package checks, the deployed realm's tests,
@@ -63,14 +66,15 @@ and gameplay observed on the existing reference realm.
 | Bot mount matching | Followers try the player's selected mount, including supported flying mounts such as Blossomback Arboon for Azeroth travel. |
 | Dungeon groups | Tank/healer/DPS recruitment and LFG queues; Classic, Burning Crusade and Wrath enabled with entrance-level checks, completion/reward repairs and an optional objective tracker. |
 | Bot interaction | Non-LLM ambient replies and party status messages, including recovery and resurrection callouts, with pacing limits. |
-| Professions | Four-point crafting/gathering gains; crafting, smelting, mining and skinning capped at two seconds while preserving faster casts. Fishing's channel is unchanged. Jewelcrafting/Inscription restored for CoA classes and the companion Artisans addon refreshes visible trainer recipes and ranks after skill or level changes. |
-| Runemaster action bars | Warpdagger and Echo Rune use their original buttons for Warp and Echo Return. [Update from December 20](snapshots/g1-20261224/README.md#update-a-december-20-source-tree) or use the cumulative snapshot. |
+| Professions | Four-point crafting/gathering gains; crafting, smelting, mining and skinning capped at two seconds while preserving faster casts. Fishing's channel is unchanged. CoA characters can train Jewelcrafting and Inscription. [Prospecting](source-patches/coa-g1-prospecting.patch) unlocks at level 5 with 20 base Jewelcrafting. The companion Artisans addon refreshes visible trainer recipes and ranks after skill or level changes. |
+| Runemaster action bars | Warpdagger and Echo Rune use their original buttons for Warp and Echo Return. [Update from December 20](snapshots/g1-20261224/README.md#update-a-december-20-source-tree) or use the [current cumulative snapshot](snapshots/g1-20261226/README.md). |
+| Stones of Retreat | On first login or one-time catch-up, player characters learn their faction's stones and shared destinations. [Eligibility and settings](snapshots/g1-20261226/README.md#reference-settings). |
 | Character progression | Native talent persistence, the Defiance/Hellfire Imp correction, improved Book of Artisans profession filtering, quest-display resynchronization, and restored original Blood Elf/Draenei starts. |
 | Character selection | The reference realm's November 22 configuration enables 20 active characters on one account/realm using the existing scrolling client list. This is a separate [post-release configuration recipe](docs/character-slots.md), not a change to the frozen installer defaults. |
 | Character creation | [Client realm-selection repair](client-patches/coa-character-creation/README.md) resolves missing realm advertisements before opening creation, resumes on the sole eligible connected realm and protects against overlapping screen transitions. Player confirmed direct creation entry. |
 | Gear guidance | [CoA Gear Advisor 1.0.1](https://github.com/AzerothLabWorks/addons/releases/tag/gear-advisor-1.0.1) covers 21 custom classes and 70 native specializations, with primary attributes, stat priority tiers, armor and weapon advice, specialization planning, equipped-item tooltips and a movable launcher. |
 | Gathering alerts | Private minimap pings for eligible herbs, minerals and trees. Trees require Find Trees, sufficient Woodcutting, a learned gathering ability and a carried compatible axe. The snapshot includes Gathering Alerts 1.1.0. |
-| Ground-target casting | Opt-in `.casttarget` accepts spell names or IDs for eligible learned ground-target attacks, including Falcon's Call and qualifying temporary attack summons. Movement and utility summons retain manual aiming; ordinary spell buttons and `/cast` are unchanged. |
+| Ground-target casting | Opt-in `.casttarget` accepts spell names or IDs for eligible learned ground-target attacks, including Falcon's Call and qualifying temporary attack summons. Dragon Leap supports a selected enemy. Other movement spells and utility summons retain manual aiming; ordinary spell buttons and `/cast` are unchanged. |
 | Outdoor escorts | Opt-in normal jogging for eligible player-bound escort travel, retaining authored pauses and combat behavior. |
 | Weather pilot | Gradual rain in Stranglethorn, snow in Winterspring and sandstorms in Tanaris; other zones keep their normal weather. No new client effects or scripted thunder are added. |
 | Server time | The reference realm uses [Phoenix/MST](docs/server-time.md) year-round, aligning daytime and nighttime with the player’s local clock. Daylight was confirmed in-game on December 18. |
@@ -156,7 +160,7 @@ release manifests retain their original ten-active-character setting.
   and a read-only audit for preserving it through client updates and recovery.
 - [Venomancer incarnation compatibility](client-patches/coa-venomancer/README.md): a guarded recipe for the
   matching appearance data, using your own compatible client files.
-- [Gathering Alerts 1.1.0](snapshots/g1-20261224/companion-gathering/addon/CoAGatheringAlerts): the three
+- [Gathering Alerts 1.1.0](snapshots/g1-20261226/companion-gathering/addon/CoAGatheringAlerts): the three
   updated addon files for [tree alerts](docs/travel-gathering.md). The older addon release below remains unchanged.
 - [Book of Artisans live refresh](client-patches/coa-artisans-refresh/README.md): companion addon for the December 20 server protocol.
 - [Bagnon inventory sorting](client-patches/coa-bagnon-sort/README.md): version-pinned Bagnon 2.13.4 patch and tests.
@@ -177,20 +181,21 @@ rebuild, isolated native-server tests and startup checks. On December 4 the play
 sandstorm and confirmed its immersive appearance. Stranglethorn rain, Winterspring snow, audio and measured
 performance remain separate checks. It stays separate from historical recipes and defaults off for fresh installations.
 
-The [latest snapshot manifest](snapshots/g1-20261224/manifest.json) records public source pins, cumulative patches,
+The [latest snapshot manifest](snapshots/g1-20261226/manifest.json) records public source pins, cumulative patches,
 exact source trees, companion files and reviewed reference settings. The
 [installer manifest](releases/g1-20261118/manifest.json) separately freezes its own source and data compatibility.
 [Release maintenance](docs/g1-updates.md) explains how new changes become
 repeatable releases. Keep fixes small, include relevant tests and report the exact release and reproduction steps.
 Do not attach passwords, account dumps, saved variables or a complete client to bug reports.
 
-Starting with the next G1 rebuild, [live deployment requires a fresh user credit check](docs/g1-updates.md#credit-checkpoint-before-live-deployment).
-Prepare and test separately while G1 remains playable; wait for credit-check confirmation before live shutdown,
-migrations or cutover, with reserve for startup, verification and recovery.
+[Prepare and test G1 updates](docs/g1-updates.md#before-live-deployment) while the realm stays playable.
+Wait for the agreed maintenance window and check for active players before taking G1 offline.
 
 Read [verification](docs/g1-verification.md) before claiming a change is tested. Native server checks use
 the upstream `tools/verify_all.py` entry point. Installer and addon checks have separate scopes.
-The December 17 update passed its reviewed deployment gate, including fresh final-save recovery rehearsal,
+The [December 26 deployment](snapshots/g1-20261226/deployment-evidence.json) passed backup restoration, repeat import,
+character preservation and realm readiness checks. The December 17 update passed its reviewed deployment gate,
+including fresh final-save recovery rehearsal,
 188 qualified migrations, 1,500-bot startup and retained progression checks. The December 18 timezone
 correction also passed startup and player daylight acceptance. The December 20 focused rebuild passed
 527 native gameplay assertions, 102 Artisans Lua assertions, the World PvP policy harness and an isolated

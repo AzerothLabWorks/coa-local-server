@@ -6,9 +6,8 @@ The current packaged installer recipe is **`g1-20261118`**. It incorporates the 
 experience-potion and centaur-reputation repairs, skill-aware gathering alerts, and native Worldforged pickups.
 The earlier `g1-20261029` release stays frozen. New work still requires recorded source, migration handling
 and qualification before it becomes part of another installer recipe. The newer
-[December 24 preservation snapshot](../snapshots/g1-20261224/README.md) records the latest focused deployment,
-based on upstream `e49fef4279e96d0de5ea087411461df7e432da7b`, and its retained customizations. It is not qualified as a
-fresh-install release and does not change the installer default.
+[December 26 snapshot](../snapshots/g1-20261226/README.md) includes 146 upstream commits, the retained
+local changes and the Prospecting repair. Fresh installation from that source still needs qualification.
 Optional client tools can have separate versions: the
 [WeakAuras 5.21.2-alw.1 package](https://github.com/AzerothLabWorks/addons/blob/main/docs/weakauras-coa.md)
 and its matching client-tool compatibility update do not advance the frozen server baseline.
@@ -16,7 +15,7 @@ and its matching client-tool compatibility update do not advance the frozen serv
 | Status | Work | Acceptance target |
 | --- | --- | --- |
 | Packaged installer | CoA bot integration, dungeon fixes, professions, potion reuse, character-specific centaur choices, skill-aware gathering alerts and Worldforged pickups | See [observed results](g1-improvements.md) and [verification](g1-verification.md). |
-| Deployed reference | 1,500 bots, twenty active characters, restored Blood Elf/Draenei starts, spell-name ground attacks and retained client repairs | Source and settings are preserved in the December 24 snapshot, including the local December compatibility repairs. Broader performance, character-list and class/race acceptance remain separate from automated checks. |
+| Deployed reference | 1,500 bots, twenty active characters, restored Blood Elf/Draenei starts, spell-name ground attacks and retained client repairs | The December 26 snapshot preserves the current source and settings. Broader performance, character-list and class/race acceptance remain separate from automated checks. |
 | Deployed; partial player acceptance | Three-zone weather pilot | Tanaris sandstorm visuals accepted. Stranglethorn rain, Winterspring snow, audio, cycle timing and measured performance remain follow-ups. |
 | Deployed; partial player acceptance | Outdoor escort jogging and tree alerts | Escort jogging confirmed during gameplay. Tree alerts, escort pauses/combat and broader completion coverage remain follow-ups. Final native checks passed 211 assertions; the optional custom-map control remains unavailable. |
 | Deployed; player accepted | Phoenix server time | Preserve America/Phoenix in world and auth services through updates and recovery. Player confirmed daytime scene after restart. |
@@ -24,7 +23,8 @@ and its matching client-tool compatibility update do not advance the frozen serv
 | Client addon packaged; initial tooltip accepted | [CoA Gear Advisor 1.0.1](https://github.com/AzerothLabWorks/addons/releases/tag/gear-advisor-1.0.1) | Confirm movable launcher in game, test gear comparisons across classes and review stat profiles whenever the native specialization data changes. 760 mock assertions passed. |
 | Deployed; Warpdagger confirmed in game | [Runemaster action bars](../snapshots/g1-20261224/README.md#check-the-action-bar-in-game) | The player confirmed that Warp used the original Warpdagger button without adding a duplicate. Check Echo Rune and Echo Return in game. |
 | Deployed; player acceptance pending | World PvP pilot | Observe natural War Mode enrollment, safe-town behavior, repeat attack limits and open-world encounters. |
-| Deployed; player acceptance pending | Profession restoration and live Book of Artisans refresh | Test Jewelcrafting and Inscription on CoA characters, including recipe and rank availability while the Book is open. |
+| Deployed; live refresh confirmed in game | Profession restoration and Book of Artisans | The player saw new recipes appear as skill increased with the Book open. Check Jewelcrafting and Inscription ranks separately. |
+| Deployed; player acceptance pending | [December 26 gameplay checks](g1-improvements.md#december-26-jewelcrafting-travel-and-dragon-leap) | Check Prospecting on a returning Jewelcrafter, both factions' Stones of Retreat and the Dragon Leap macro against a selected enemy. |
 | Client patch installed; player acceptance pending | Bagnon inventory ordering | Verify grey vendor-trash grouping, specialty bags and normal sorting in-game. |
 | Active | Community onboarding and fresh-install acceptance | A clean build and complete new-user walkthrough from compatible client/data through account creation, login and a bot dungeon. The current recipe's isolated empty-database/native startup probe passed using qualified binaries; full installer and client acceptance remain separate. |
 | Active | Playerbot reliability and dungeon feedback | More level ranges, classes, tank/healer/DPS combinations, deaths, reconnects and full dungeon completion; review authored talent coverage beyond level 60. |

@@ -3,6 +3,22 @@
 This records the maintained reference realm and published preservation recipes, not a claim that all
 upstream CoA content is complete. The reference realm and community installer have separate verification records.
 
+## December 26 Jewelcrafting, travel and Dragon Leap
+
+- **Prospecting.** CoA Jewelcrafters learn Prospecting at character level 5 or higher with at least
+  20 base Jewelcrafting. If you already qualify and the spell is missing, log back in and check your
+  spellbook. You keep your skill, ranks and profession slots.
+- **Stones of Retreat.** New characters learn their faction's destinations and shared hubs on first
+  login. Existing characters get a one-time catch-up for missing destinations. Previously learned
+  spells and action buttons stay in place. Bots skip this grant.
+- **Dragon Leap.** Select a visible, living enemy within range and use `/s .casttarget Dragon Leap`.
+  The leap aims at the enemy's position and keeps the usual cooldown. The command still rejects other
+  movement spells.
+
+These changes are live on G1. The [December 26 snapshot](../snapshots/g1-20261226/README.md) includes
+the server source and settings. The [server checks](g1-verification.md#latest-deployed-source-preservation-g1-20261226)
+passed for these features. In-game checks of all three, including the complete macro, are pending.
+
 ## December 24 Runemaster action bars
 
 Throwing Warpdagger could leave a second Warp button in the next empty slot. The server now grants
@@ -68,9 +84,11 @@ five-minute repeat-attack cooldown, natural questing and normal self-defense. En
 The combined rebuild passed 527 native gameplay assertions, 102 client Lua checks, the World PvP policy harness,
 and an isolated 32-random-bot startup test. Five of six cohort-selected test bots adopted and saved genuine War Mode;
 no nonparticipant did. The deployed realm passed a fresh backup, human progression and bot identity checks,
-realm readiness and all 1,500 bots online. There were no schema migrations. In-game acceptance of the new features
-remains pending. Preserve the focused patches and settings in the [update guide](g1-updates.md#prepare-the-next-release)
-in the [December 20 cumulative snapshot](../snapshots/g1-20261220/README.md).
+realm readiness and all 1,500 bots online. There were no schema migrations in that deployment.
+The player later confirmed that new recipes appeared as skill increased with the Book open.
+Profession rank coverage and natural World PvP encounters still need in-game checks. Preserve the
+focused patches and settings in the [update guide](g1-updates.md#prepare-the-next-release) and
+the [December 20 cumulative snapshot](../snapshots/g1-20261220/README.md).
 See [verification](g1-verification.md#latest-deployed-source-preservation-g1-20261220) for the test scope.
 
 ## December 18 Bagnon inventory sorting

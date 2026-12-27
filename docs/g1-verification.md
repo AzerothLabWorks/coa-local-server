@@ -38,7 +38,36 @@ December 23. Earlier native customization reset crashes shared an access violati
 the client's customization extension. The Lua patch addresses the realm detour and screen-state defect.
 Whether the intermittent native crash recurs during repeated use remains an in-game verification item.
 
-## Latest deployed source preservation: g1-20261224
+## Latest deployed source preservation: g1-20261226
+
+The [December 26 snapshot](../snapshots/g1-20261226/README.md) preserves deployed core `4773305c555258130637bf6a260ec03c3d8d2e3b`.
+The refresh incorporated 146 upstream commits and retained the existing Playerbots revision and local
+changes. The [manifest](../snapshots/g1-20261226/manifest.json) records the revisions and file hashes.
+The [deployment evidence](../snapshots/g1-20261226/deployment-evidence.json) covers the final build and cutover.
+
+| Check | Result |
+| --- | --- |
+| Prospecting | Native checks covered the level 5 and base skill 20 thresholds, login repair, skill and rank preservation, unlearning and disabled settings. The live trainer data matched both thresholds. |
+| Stones of Retreat | Both faction lists and the one-time catch-up passed server checks. The tests covered shared hubs, existing spells, saved action buttons, repeat logins and bot exclusion. |
+| Dragon Leap | All six ranks passed selected-enemy jump, landing and cooldown checks. The test sent the server command directly. The client macro remains untested. |
+| Recovery and SQL | A private restore matched all 671 original tables. The reviewed import applied 207 updates. A repeat import left all 678 resulting tables unchanged. The migration list is specific to the reference database. |
+| Before opening logins | All active characters kept their progress. Bot identities and profiles matched the backup, and every existing Worldforged claim was preserved. |
+| Readiness | The isolated login test saw the realm and expected character count. All 1,500 bots stayed online for two minutes on G1. After authentication started, the realm flag, both listeners and bot count remained healthy for 30 seconds. |
+
+The final build passed 871 assertions across 14 focused cases and two disabled-setting checks.
+Two additional legacy trainer fixtures could not start. The earlier refresh build passed 138 of 145
+accelerated scenarios. Five failures also reproduced on the prior build, including four older travel
+checks and the battleground setup. The Runemaster scaling check passed with PvE Power enabled
+in isolation. G1 keeps it disabled. The remaining intermittent case is described below.
+
+**In-game acceptance is pending** for the [three new features](g1-improvements.md#december-26-jewelcrafting-travel-and-dragon-leap).
+The Reaper cast check passed on one normal-speed run and failed on another. The cause remains open.
+The battleground climb check passed on the standard Warsong Gulch map. The winter variant and the
+standalone Windows Ranger harness still need coverage. The packaged installer remains `g1-20261118`.
+
+<a id="latest-deployed-source-preservation-g1-20261224"></a>
+
+## Historical deployed source preservation: g1-20261224
 
 The [December 24 snapshot](../snapshots/g1-20261224/README.md) reproduces core `c6076df3a534ab30c9fd124e9b0da850863dea7b`.
 The [standalone patch](../source-patches/coa-g1-warpdagger.patch) changes how the server grants

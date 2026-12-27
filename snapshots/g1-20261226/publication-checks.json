@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "publication_date": "2026-12-27",
+  "scope": "Offline reconstruction and deployed artifact comparisons for the December 26 reference build.",
+  "core_reconstruction": {
+    "previously_fetched_public_pin": true,
+    "base": "76b79e2f65f17607a70eb545a22bc74f2eadddb3",
+    "result_tree": "e0eed68a63ced089cf4fcd257f2d584914f71393",
+    "matches_qualified_source": true,
+    "refreshed_core_plus_prospecting_matches": true,
+    "focused_patch": {
+      "file": "../../source-patches/coa-g1-prospecting.patch",
+      "from_tree": "82db53c3f1bdd67720002ac44eeccbf2cda7d14b",
+      "expected_tree": "e0eed68a63ced089cf4fcd257f2d584914f71393",
+      "sha256": "b1a8a8abe33a26517b6c9a1a424ae7e591b8658ee5207ba0c722a66fd008f4fe",
+      "bytes": 9114,
+      "included_in_core_patch": true
+    }
+  },
+  "playerbots_reconstruction": {
+    "previously_fetched_public_pin": true,
+    "base": "619a06fc795a7220fd5c27d5a5aa4a2fbe383b72",
+    "result_tree": "38597398a5842492f78366165fa4ebfb658b300f",
+    "verified_files": 1563,
+    "content_or_mode_mismatches": 0,
+    "extra_files": 0
+  },
+  "reference_settings": {
+    "assignments_compared": 122,
+    "differences": 0,
+    "deployed_service_timezone": "America/Phoenix",
+    "database_timezone": "UTC"
+  },
+  "reference_binary_sha256_matches": true,
+  "sql_selection": {
+    "files_verified": 207,
+    "supplement_verified": true,
+    "excluded": 22
+  },
+  "fresh_install": "not qualified",
+  "rendered_gameplay": "December 26 client checks pending",
+  "public_payload_review": {
+    "source_patches_contain_binary_payload": false,
+    "contains_live_database_or_private_reports": false,
+    "credential_and_local_path_scan": "Reviewed added lines and the SQL supplement. Bundled management templates, companion and module copies match the previous public snapshot."
+  },
+  "snapshot_tests": {
+    "command": "python3 -B tests/test_g1_snapshot.py",
+    "tests": 63,
+    "passed": 63,
+    "status": "passed"
+  },
+  "reconstruction_checks": {
+    "clean_checkout_index_apply": true,
+    "core_and_playerbots_commits_visible_on_github": true,
+    "verified_paths": [
+      "cumulative core",
+      "focused Prospecting",
+      "retained Playerbots"
+    ]
+  },
+  "reference_binary_hashes": {
+    "authserver": true,
+    "dbimport": true,
+    "worldserver": true
+  }
+}
