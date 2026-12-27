@@ -3,6 +3,7 @@
 *.log
 *.sql
 !sql/rev_20260926_00_local_artisans_model_fallback.sql
+!sql/zzzzzz_20261226_01_g1_retain_ubrs_and_worldforged.sql
 *.sql.gz
 *.zip
 client/

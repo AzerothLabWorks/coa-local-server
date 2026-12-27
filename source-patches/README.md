@@ -1,11 +1,20 @@
 # COA source patch recipes
 
-> Historical checkpoint. The current public G1 source release is
+> Historical checkpoint. The packaged G1 installer uses
 > [g1-20261118](../releases/g1-20261118/manifest.json), installed with
 > [scripts/g1.py](../scripts/g1.py). Do not combine the historical patch sequences below
 > with that release. See [legacy builds](../docs/legacy-builds.md).
 
-The current recipe reconstructs the deployed G1 source from pinned public core and Playerbots commits,
+## December 26 deployed source
+
+Start with the [cumulative snapshot](../snapshots/g1-20261226/README.md) to reproduce the December 26 build.
+The [Prospecting patch](coa-g1-prospecting.patch) is for the [refreshed tree before Prospecting](../snapshots/g1-20261226/README.md#apply-only-the-prospecting-fix).
+It contains the login and training repair and its native scenario. Both reconstruction paths yield the
+same core tree. The [December 24 Warpdagger patch](coa-g1-warpdagger.patch) is already included.
+
+## November 18 installer
+
+The November 18 recipe reconstructs its original G1 source from pinned public core and Playerbots commits,
 two complete patches, and the profession-tools overlay. It includes the skill-aware gathering alerts,
 experience-potion reuse repair, character-specific centaur reputation policy, and native Worldforged
 pickup collection. Its four compiled modules use a separate three-module SQL allowlist; Worldforged

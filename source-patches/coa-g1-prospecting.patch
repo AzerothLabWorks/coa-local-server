@@ -1,0 +1,359 @@
+diff --git a/apps/coa-gameplay-test/scenarios/g1-jewelcrafting-prospecting.json b/apps/coa-gameplay-test/scenarios/g1-jewelcrafting-prospecting.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..23ec66f40a37fed79857e03576073c00df092490
+--- /dev/null
++++ b/apps/coa-gameplay-test/scenarios/g1-jewelcrafting-prospecting.json
+@@ -0,0 +1,292 @@
++{
++  "schema": 1,
++  "name": "G1 Jewelcrafting restores Prospecting at 20 and on login",
++  "contract": [
++    "The G1 profession restoration is enabled. Prospecting requires player level 5 and 20 Jewelcrafting as recorded in the trainer data.",
++    "A returning level 35 Runemaster at 117/150 regains a missing Prospecting spell on login. Forgetting Jewelcrafting also removes Prospecting.",
++    "The profession slot count, level and known ranks must survive the repair. A miner without Jewelcrafting never receives Prospecting."
++  ],
++  "timeout_ms": 150000,
++  "players": [
++    {
++      "id": "student",
++      "level": 8,
++      "race": 1,
++      "class": 32,
++      "expansion": 2,
++      "bot": false
++    },
++    {
++      "id": "returning",
++      "level": 35,
++      "race": 3,
++      "class": 32,
++      "expansion": 2,
++      "bot": false
++    },
++    {
++      "id": "miner",
++      "level": 16,
++      "race": 1,
++      "class": 32,
++      "expansion": 2,
++      "bot": false
++    },
++    {
++      "id": "young",
++      "level": 4,
++      "race": 1,
++      "class": 32,
++      "expansion": 2,
++      "bot": false
++    }
++  ],
++  "steps": [
++    {
++      "action": "wait",
++      "ms": 3500
++    },
++    {
++      "action": "assert",
++      "actor": "student",
++      "metric": "knows_spell",
++      "spell": 31252,
++      "equals": 0,
++      "label": "New character starts without Prospecting"
++    },
++    {
++      "action": "learn",
++      "actor": "student",
++      "spell": 25229
++    },
++    {
++      "action": "set_skill",
++      "actor": "student",
++      "skill": 755,
++      "value": 19,
++      "maximum": 75
++    },
++    {
++      "action": "assert",
++      "actor": "student",
++      "metric": "knows_spell",
++      "spell": 31252,
++      "equals": 0,
++      "label": "Apprentice below 20 does not get Prospecting"
++    },
++    {
++      "action": "set_skill",
++      "actor": "student",
++      "skill": 755,
++      "value": 20,
++      "maximum": 75
++    },
++    {
++      "action": "assert",
++      "actor": "student",
++      "metric": "knows_spell",
++      "spell": 31252,
++      "equals": 1,
++      "label": "At 20 Jewelcrafting Prospecting is learned"
++    },
++    {
++      "action": "assert",
++      "metric": "skill_value",
++      "actor": "student",
++      "skill": 755,
++      "equals": 20
++    },
++    {
++      "action": "relog",
++      "actor": "student"
++    },
++    {
++      "action": "assert",
++      "actor": "student",
++      "metric": "knows_spell",
++      "spell": 31252,
++      "equals": 1,
++      "label": "The spell survives relog"
++    },
++    {
++      "action": "unlearn",
++      "actor": "student",
++      "spell": 25229,
++      "all_specs": true
++    },
++    {
++      "action": "assert",
++      "metric": "skill_value",
++      "actor": "student",
++      "skill": 755,
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "student",
++      "metric": "knows_spell",
++      "spell": 31252,
++      "equals": 0,
++      "label": "Unlearning Jewelcrafting removes Prospecting"
++    },
++    {
++      "action": "relog",
++      "actor": "student"
++    },
++    {
++      "action": "assert",
++      "actor": "student",
++      "metric": "knows_spell",
++      "spell": 31252,
++      "equals": 0,
++      "label": "Unlearned profession stays unlearned"
++    },
++    {
++      "action": "learn",
++      "actor": "returning",
++      "spell": 25229
++    },
++    {
++      "action": "set_skill",
++      "actor": "returning",
++      "skill": 755,
++      "value": 50,
++      "maximum": 75
++    },
++    {
++      "action": "learn",
++      "actor": "returning",
++      "spell": 25230
++    },
++    {
++      "action": "set_skill",
++      "actor": "returning",
++      "skill": 755,
++      "value": 117,
++      "maximum": 150
++    },
++    {
++      "action": "unlearn",
++      "actor": "returning",
++      "spell": 31252,
++      "all_specs": true
++    },
++    {
++      "action": "assert",
++      "actor": "returning",
++      "metric": "knows_spell",
++      "spell": 31252,
++      "equals": 0,
++      "label": "Returning player lacks Prospecting before relog"
++    },
++    {
++      "action": "relog",
++      "actor": "returning"
++    },
++    {
++      "action": "assert",
++      "actor": "returning",
++      "metric": "knows_spell",
++      "spell": 31252,
++      "equals": 1,
++      "label": "Existing Jewelcrafter receives Prospecting on login"
++    },
++    {
++      "action": "assert",
++      "metric": "skill_value",
++      "actor": "returning",
++      "skill": 755,
++      "equals": 117
++    },
++    {
++      "action": "assert",
++      "actor": "returning",
++      "metric": "skill_maximum",
++      "skill": 755,
++      "equals": 150
++    },
++    {
++      "action": "assert",
++      "actor": "returning",
++      "metric": "knows_spell",
++      "spell": 25230,
++      "equals": 1
++    },
++    {
++      "action": "relog",
++      "actor": "returning"
++    },
++    {
++      "action": "assert",
++      "actor": "returning",
++      "metric": "knows_spell",
++      "spell": 31252,
++      "equals": 1,
++      "label": "Second login retains Prospecting"
++    },
++    {
++      "action": "assert",
++      "metric": "skill_value",
++      "actor": "returning",
++      "skill": 755,
++      "equals": 117
++    },
++    {
++      "action": "learn",
++      "actor": "miner",
++      "spell": 2575
++    },
++    {
++      "action": "relog",
++      "actor": "miner"
++    },
++    {
++      "action": "assert",
++      "actor": "miner",
++      "metric": "knows_spell",
++      "spell": 31252,
++      "equals": 0,
++      "label": "Mining alone is insufficient"
++    },
++    {
++      "action": "assert",
++      "metric": "skill_value",
++      "actor": "miner",
++      "skill": 755,
++      "equals": 0
++    },
++    {
++      "action": "learn",
++      "actor": "young",
++      "spell": 25229
++    },
++    {
++      "action": "set_skill",
++      "actor": "young",
++      "skill": 755,
++      "value": 20,
++      "maximum": 75
++    },
++    {
++      "action": "assert",
++      "actor": "young",
++      "metric": "knows_spell",
++      "spell": 31252,
++      "equals": 0,
++      "label": "Player below level five cannot prospect"
++    },
++    {
++      "action": "set_level",
++      "actor": "young",
++      "value": 5
++    },
++    {
++      "action": "assert",
++      "actor": "young",
++      "metric": "knows_spell",
++      "spell": 31252,
++      "equals": 1,
++      "label": "Player reaches level five with enough Jewelcrafting skill"
++    }
++  ]
++}
+diff --git a/src/server/coa/AscensionTrainerProficiency.cpp b/src/server/coa/AscensionTrainerProficiency.cpp
+index 2a7520f63863204b2742cf590ecc63cf42685fe3..f1a523e18337bbd0c442dd07e210aea223f263c2 100644
+--- a/src/server/coa/AscensionTrainerProficiency.cpp
++++ b/src/server/coa/AscensionTrainerProficiency.cpp
+@@ -83,6 +83,50 @@ bool WithholdsRecipeItem(Player const* player, ItemTemplate const* item)
+ 
+ namespace
+ {
++constexpr uint32 Prospecting = 31252;
++constexpr uint16 ProspectingSkill = 20;
++constexpr uint8 ProspectingLevel = 5;
++
++void TeachProspecting(Player* player)
++{
++    if (!AllowJewelcraftingAndInscription.load(std::memory_order_relaxed) ||
++        !IsAscensionCustomClassId(player->getClass()) || player->GetLevel() < ProspectingLevel ||
++        player->GetBaseSkillValue(SKILL_JEWELCRAFTING) < ProspectingSkill || player->HasSpell(Prospecting))
++        return;
++
++    player->learnSpell(Prospecting);
++}
++
++class AscensionJewelcraftingProspecting final : public PlayerScript
++{
++public:
++    AscensionJewelcraftingProspecting() : PlayerScript("AscensionJewelcraftingProspecting",
++        { PLAYERHOOK_ON_LOGIN, PLAYERHOOK_ON_LEVEL_CHANGED, PLAYERHOOK_ON_SET_SKILL, PLAYERHOOK_ON_UPDATE_SKILL }) { }
++
++    void OnPlayerLogin(Player* player) override
++    {
++        TeachProspecting(player);
++    }
++
++    void OnPlayerLevelChanged(Player* player, uint8 oldLevel) override
++    {
++        if (oldLevel < ProspectingLevel)
++            TeachProspecting(player);
++    }
++
++    void OnPlayerSetSkill(Player* player, uint32 skillId, uint32, uint32, uint32, uint32 newValue) override
++    {
++        if (skillId == SKILL_JEWELCRAFTING && newValue)
++            TeachProspecting(player);
++    }
++
++    void OnPlayerUpdateSkill(Player* player, uint32 skillId, uint32, uint32, uint32, uint32) override
++    {
++        if (skillId == SKILL_JEWELCRAFTING)
++            TeachProspecting(player);
++    }
++};
++
+ class AscensionWithheldRecipeItems final : public PlayerScript
+ {
+ public:
+@@ -104,4 +148,5 @@ void AddSC_AscensionTrainerProficiency()
+     TrainerProficiencyFilter::Owner.store(&AscensionTrainerProficiency::RefusesRow, std::memory_order_relaxed);
+     new ProfessionConfiguration();
+     new AscensionWithheldRecipeItems();
++    new AscensionJewelcraftingProspecting();
+ }

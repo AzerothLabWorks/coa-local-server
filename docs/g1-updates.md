@@ -4,11 +4,9 @@ G1 installs a frozen source recipe. Updating a repository checkout or discoverin
 not upgrade an installed realm. The current tooling provides a fresh installer and backups, not an
 automatic live migration tool. `g1-20261118` is a new source recipe; `g1-20261029` remains immutable.
 
-The [December 24 snapshot](../snapshots/g1-20261224/README.md) reconstructs the deployed core and
-Playerbots source from public pins. It includes the Runemaster Warpdagger fix, the World PvP pilot,
-profession restoration, live Book of Artisans refresh, earlier local improvements and reviewed settings.
-Fresh installation needs separate qualification. The November 18 installer recipe stays frozen.
-The December 17 snapshot and associated migration evidence remain available for historical comparisons.
+The [December 26 snapshot](../snapshots/g1-20261226/README.md) contains the deployed G1 core, the retained
+Playerbots patch and the reviewed settings. The refresh brought in 146 upstream commits. The follow-up
+added Prospecting for eligible Jewelcrafters. The November 18 fresh installer stays frozen.
 
 ## Check for upstream work
 
@@ -34,6 +32,14 @@ Blood Elf/Draenei starts, and all earlier gameplay/client compatibility improvem
 `reference-settings.json` is a comparison aid, not a complete replacement configuration. Gathering alerts
 also depend on their module's enabled setting; weather requires global weather enabled as well as the pilot flag.
 
+For the December 26 build, [reconstruct the complete source](../snapshots/g1-20261226/README.md#reconstruct-the-source)
+from its new upstream pin. The older cumulative patches use a different base. Only trees that already
+match the [pre-Prospecting tree](../snapshots/g1-20261226/README.md#apply-only-the-prospecting-fix) can
+use the [focused Prospecting patch](../source-patches/coa-g1-prospecting.patch) directly. Keep the
+Jewelcrafting login repair, the faction and shared Stone of Retreat lists and the Dragon Leap chain
+exception with their gameplay scenarios. Preserve `CoA.AutoLearnRetreatStones = 1` alongside the
+existing profession and ground-target settings on G1.
+
 For a core tree matching the December 20 snapshot, apply the
 [Warpdagger patch](../source-patches/coa-g1-warpdagger.patch) once using the
 [tree checks](../snapshots/g1-20261224/README.md#update-a-december-20-source-tree). The December 24
@@ -41,7 +47,7 @@ cumulative core patch already includes it. The change requires a worldserver reb
 the existing Playerbots tree, database schema and client. Carry both Runemaster regression scenarios
 forward when merging later upstream changes.
 
-The December 20 and 24 cumulative patches include the following earlier changes. The separate patches
+The December 20, 24 and 26 cumulative patches include the following earlier changes. The separate patches
 document an incremental porting path from the December 17 source. Apply either the cumulative or the
 incremental recipe.
 
@@ -88,8 +94,8 @@ still default to `0`, and historical release recipes remain unchanged. Rendered 
 acceptance are separate from automated qualification; do not silently enable the pilot for other realms.
 
 The November 29 ground-target extension permits qualifying temporary attack summons, including the
-player-tested Falcon's Call macro. Preserve its classification and negative controls: this is not permission
-to turn movement abilities, utility summons, pets, totems or friendly effects into hostile target casts.
+player-tested Falcon's Call macro. Preserve the December 26 exception for the Dragon Leap spell chain.
+Other movement spells, utility summons, pets, totems and friendly effects keep their usual targeting rules.
 
 The December 3, 11 and 17 refreshes retained historical migration records while qualifying and applying 395,
 207 and 188 updates respectively, against the realm's state at each cutover. These are historical migration
@@ -204,6 +210,13 @@ builds. General server qualification or a successful addon load does not replace
 
 ## Database boundaries
 
+The [December 26 SQL review](../snapshots/g1-20261226/migration-review.json) records 207 migrations and
+22 exclusions for the existing G1 database. The [supplement and recovery notes](../snapshots/g1-20261226/README.md#database-upgrade)
+explain which existing encounters and pickup records it protects. Compare your own update ledgers
+and test a complete restore first. A repeat import on G1 made no changes because the importer
+recognized the recorded migrations. Running the individual SQL statements a second time is unsafe.
+The December 24 binaries require a compatible database for rollback.
+
 Fresh bootstrap runs only against a new isolated database with no non-system tables. It verifies the core world
 baseline, applies the allowed modules through the core importer, initializes the empty Playerbots schema, and
 records the reviewed Playerbots migration checksums. Vendor custom SQL is excluded. Runtime core and Playerbots
@@ -242,37 +255,24 @@ reseed profiles over live data, reset characters, or overwrite a user's client c
 
 ## Maintenance and rollback
 
-### Credit checkpoint before live deployment
+### Before live deployment
 
-Effective December 13, 2026, each rebuilt G1 deployment requires a fresh manual credit check by the user.
-Prepare and qualify the candidate separately while leaving the working realm playable.
-Once the candidate is ready, summarize the checks completed and the remaining deployment work, then ask the
-user to check their available credits/usage and explicitly confirm proceeding with that update.
+This procedure supersedes earlier credit-check requirements. Deployment timing depends on
+maintenance authorization, player availability and recovery readiness.
 
-Do not stop the live realm, apply live migrations, change management routing or restart services for cutover
-until that confirmation arrives. Standing permission to rebuild/deploy, the weekly maintenance window,
-being logged out, and a credit reset reported before lengthy preparation are not substitutes. If preparation
-continues substantially after a credit confirmation, obtain a current check before beginning disruption.
-Record the confirmation and its timing with the private maintenance evidence; do not commit account details.
+Prepare and qualify the candidate separately while G1 stays playable. Summarize the checks and remaining
+work. Follow the user's maintenance authorization and timing. When the user reserves deployment until they
+finish playing, wait for their go-ahead even if the realm is temporarily empty.
 
-Plan for the entire remaining operation: a fresh verified backup, migration and repeat-import checks, full
-1,500-bot startup, authentication, the configured realm heartbeat and cache refresh, final verification and
-schema-aware recovery. The December 13 update used a ten-minute world heartbeat and a twenty-second auth
-cache refresh; inspect the actual source and configuration for each future update rather than assuming an
-immediate online flag. Give estimates with uncertainty, not a fixed credit-percentage threshold or a guarantee
-that usage will last. An early usage check can help plan lengthy builds; it does not authorize later cutover.
-
-If credit availability, reset timing or the user's confirmation is uncertain, retain the candidate, build
-outputs and honest qualification evidence, leave the current working G1 available, and resume after a new
-check. Do not begin live maintenance in anticipation of credits resetting partway through. Apply the same
-checkpoint to scheduled G1 rebuilds without enabling or changing any paused schedule. A separately authorized
-configuration-only restart on the same binary and schema follows the normal maintenance authorization, current
-session check, backup and readiness procedure.
+Allow time for a fresh verified backup, migrations and repeat-import checks, startup of all 1,500 bots,
+authentication, realm heartbeat and cache refresh, final verification and recovery. Check the actual source
+and settings for each update. The December 26 deployment uses a ten-minute world heartbeat and a twenty-second
+auth cache refresh. Give a downtime estimate that accounts for those delays and possible recovery.
 
 ### Backup and recovery
 
 An upgrade also requires a player-free maintenance window and a backup of the **latest** realm data before the
-switch. Standing maintenance authorization governs restarts; rebuilt deployments also require the credit checkpoint above.
+switch. Follow the current maintenance authorization for restarts.
 Check actual non-bot sessions immediately before disruption and defer if a real player is online.
 Keep the existing binary, configuration, release recipe, and database backup until acceptance completes.
 Backups must be restored and checked in isolation before being described as rollback-tested.

@@ -3,32 +3,29 @@
 Follow the user's authorized scope and the update process in `docs/g1-updates.md`.
 Repository documentation/tooling work does not require changing a running realm or client.
 
-## G1 deployment requires a credit check
+## G1 deployment timing
 
-For rebuilt G1 deployments, follow the credit checkpoint in `docs/g1-updates.md`.
-After the isolated candidate is qualified and before live shutdown, migration, routing change or restart for
-cutover, obtain the user's fresh, explicit confirmation that they checked their available credits/usage and
-want to proceed with this deployment. Standing maintenance authorization, a scheduled window, a logout confirmation,
-or an earlier credit reset does not satisfy this checkpoint.
+For manual and scheduled rebuilds, follow the
+[deployment procedure](docs/g1-updates.md#before-live-deployment) for authorization and player availability.
+When the user says they will tell you when they finish playing, wait for that message before beginning downtime.
 
-Keep the working G1 runtime available during isolated preparation. Present the remaining cutover work and
-allow for backup, migrations, full bot startup, realm heartbeat/cache delays, verification and recovery.
-If confirmation or sufficient reserve is uncertain, save the candidate and evidence and wait with G1 playable.
-Do not invent a minimum credit percentage or guarantee uninterrupted execution. Do not start a disruptive
-step expecting a later credit reset to finish it. This rule also applies to scheduled G1 rebuilds. A separately authorized configuration-only restart
-using the existing binaries and database schema follows the maintenance authorization and backup requirements.
+Keep G1 playable during isolated preparation. Before disruption, verify the candidate and active sessions.
+Allow time for backup, migrations, full bot startup, realm heartbeat and cache refresh, verification and recovery.
 
 ## Preserve the current G1 snapshot
 
-Read `snapshots/g1-20261224/README.md` and `reference-settings.json` when preparing an update or recovery.
+Read `snapshots/g1-20261226/README.md` and `reference-settings.json` when preparing an update or recovery.
 The reference realm now uses 1,500 bots, additive bot population preservation, twenty active character slots,
 spell-name/ID ground-target casting including eligible temporary attack summons, original Blood Elf/Draenei
 starts, the opted-in three-zone weather pilot,
 outdoor escort jogging and skill/tool-aware tree alerts. Retain the earlier profession, dungeon and client work.
 Compare the actual active runtime and deployment records; a newer qualified snapshot may supersede this one.
 Retain the December 24 silent temporary grants for Warpdagger and Echo Rune, including both native
-regression scenarios. Keep the comparison against the prior binary and pending in-game checks in the
-[verification guide](docs/g1-verification.md#latest-deployed-source-preservation-g1-20261224).
+regression scenarios. Preserve the December 26 Jewelcrafting login and threshold checks, faction and shared Retreat Stone
+grants, the Dragon Leap targeting exception and their native scenarios. Keep the reviewed database
+supplement with the historical SQL selection. Check the current ledger before future updates.
+Keep the comparison against the prior binary and pending in-game checks in the
+[verification guide](docs/g1-verification.md#latest-deployed-source-preservation-g1-20261226).
 
 Preserve the December 19 Jewelcrafting/Inscription restoration patch and opted-in profession setting
 documented in `docs/g1-updates.md` when carrying the December 20 deployed runtime forward.
