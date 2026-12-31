@@ -1,20 +1,36 @@
-# Three-zone weather pilot
+# Weather on G1
 
-Status on November 28, 2026: deployed and healthy on G1 after source, build, standalone and isolated
-native-server qualification. Rendered weather, sound and performance were not established by those tests.
-G1 has opted in; the source remains default-off, and historical release recipes are unchanged.
+On December 30, 2026, G1 expanded its weather pilot from **3 to 15 outdoor zones**. The update uses
+the client's existing rain, snow and sandstorm effects. No client download is required.
 
-Player follow-up on December 4: a sandstorm occurred while playing in Tanaris, and the player confirmed
-its immersive appearance. This accepts the observed Tanaris visuals only; no audio or performance
-measurements, complete cycle inspection or other-zone acceptance were reported. Stranglethorn rain and
-Winterspring snow have not yet been observed. The earlier report of roughly forty minutes in Stranglethorn
-without a heavy storm remains open; the subsequent December refreshes retained the pilot and did not diagnose or change its cadence.
+## Where to look
+
+| Effect | Original zone | Added December 30 |
+| --- | --- | --- |
+| Rain | Stranglethorn Vale | Elwynn Forest, Duskwood, Wetlands, Dustwallow Marsh, Darkshore, Feralas, Un'Goro Crater, Zangarmarsh |
+| Snow | Winterspring | Dun Morogh, Alterac Mountains |
+| Sandstorm | Tanaris | Badlands, Silithus |
+
+To sample the new effects, try **Darkshore** for rain, **Dun Morogh** for snow or
+**Badlands** for sandstorms. A newly loaded zone starts clear. Elwynn Forest and Dun Morogh have
+longer clear spells of 35–55 minutes to give starting characters more fair weather. Entering a zone
+that already has players can put you in the middle of a storm.
+
+**Seen in game.** A player confirmed a Tanaris sandstorm on December 4 and later saw a rainstorm
+in Stranglethorn Vale before the expansion. A previous visit of roughly 40 minutes passed without heavy
+rain there. The expansion kept the original zones' cadence.
+
+**Still to check.** The December 30 native scenarios covered the three original zones plus Elwynn,
+Dun Morogh, Badlands and Zangarmarsh. The standalone harness covers all 15 profiles. In the client,
+check how the new zones look, listen for changes in sound and watch visibility and frame rate as each
+storm builds and fades. Winterspring snow and complete cycles in the original zones also await player
+confirmation.
 
 ## Intended experience
 
-Use the client's existing rain, snow and sandstorm effects in three outdoor zones. Each cycle has a clear
-period, gradual buildup, a brief peak and a gradual fade. Duration and peak strength vary within these
-deliberately chosen pilot ranges; these are local design choices, not upstream or Blizzard weather values.
+The 12 added zones use the timing and strength of the original zone for their effect, with the two
+longer clear periods mentioned above. Each cycle has a clear period, gradual buildup, a brief peak and
+a gradual fade. The server draws durations and peak strength from these ranges.
 
 | Zone | Map / zone | Effect | Clear period | Buildup | Peak | Fade | Peak grade |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -22,41 +38,42 @@ deliberately chosen pilot ranges; these are local design choices, not upstream o
 | Winterspring | 1 / 618 | Snow | 25–40 min | 3–5 min | 2–4 min | 4–6 min | 0.72–0.80 |
 | Tanaris | 1 / 440 | Sandstorm | 35–55 min | 3–5 min | 1–3 min | 4–6 min | 0.70–0.76 |
 
-The native client states become visible at grade 0.27, medium at 0.40 and heavy at 0.70. The grade follows a
-smooth curve; native state boundaries still apply. Consequently the visible storm is shorter than the sum
-of buildup, peak and fade, and the strongest appearance is not held throughout those phases.
+The client shows light precipitation at grade 0.27, medium at 0.40 and heavy at 0.70. The grade changes
+gradually. A storm can be building before it becomes visible and will disappear before the fade ends.
 
-Weather starts clear when its zone weather object is created. Occupied zones retain their cycle; an unloaded
-or empty zone may start clear again when recreated. Cycles advance through the existing map weather tick,
-not wall-clock catch-up. Delayed updates do not emit a burst of missed packets. Changed values are sent at
-most once per ten seconds; steady clear and peak phases do not repeatedly broadcast identical values.
+An empty zone may start clear again when the server recreates its weather object. The map's weather
+tick advances the cycle. The server broadcasts changes at most once every ten seconds. It skips missed
+updates after delays and suppresses duplicate packets during steady clear and peak phases.
 
-This version does not add lightning, thunder scripting, new audio, extra fog layers, wind-driven water,
-new particles or client assets. Beyond the observed Tanaris appearance, other-zone rendering, native sound,
-performance and interaction with CoAVolFog still require focused in-game checks. It is a weather-cycle
-pilot, not a reproduction of the Forever renderer.
+The pilot changes the timing and intensity of native effects. It adds no lightning, scripted thunder,
+audio, fog layers, wind-driven water, particles or client assets. Check interaction with CoAVolFog in game.
 
 ## Source and activation boundary
 
-For complete source recovery, use the [December 20 cumulative snapshot](../snapshots/g1-20261220/README.md).
-It preserves this pilot and subsequent local work through the upstream refresh, reconstructible from public pins. The
-incremental patch below remains a historical feature delta and must not be applied again over that snapshot.
+Use the [December 30 snapshot](../snapshots/g1-20261230/README.md) to reproduce the expanded pilot.
+The [original three-zone patch](../source-patches/coa-g1-weather-pilot.patch) documents the November 28
+implementation. The December source already includes that work. Applying the original patch again would
+duplicate it. Historical installer recipes remain unchanged.
 
-The [source patch](../source-patches/coa-g1-weather-pilot.patch) includes the implementation and isolated tests.
-It was prepared against the locally customized source at
-`363451fb056a6c65b2d4ba8b1684b8eeab3a73f7`, based on upstream
-`6d8ceba6b026d148fdfa7f6c5fb9b8068fc73daa`. It is not added to any frozen installer manifest.
-Do not assume it applies to the older public November 18 recipe without review.
-
-The setting in `src/server/coa/conf/coa.conf.dist` is:
+The source defaults in `src/server/coa/conf/coa.conf.dist` are:
 
 ```ini
 CoA.WeatherPilot.Enable = 0
+CoA.WeatherPilot.Expansion = 0
 ```
 
-The deployed G1 runtime opts in with `1` in its own CoA configuration, with `ActivateWeather = 1`.
-Use a clean restart to change the setting: eligibility is cached when each weather object is created, so a
-configuration reload is not a reliable global enable/disable operation. Keep all other world and module settings.
+G1 sets **both flags to 1** and keeps `ActivateWeather = 1` in the world configuration.
+With global weather active, choose the scope using the two CoA flags.
+
+| Enable | Expansion | Zones using the pilot |
+| --- | --- | --- |
+| 0 | Either | None |
+| 1 | 0 | Stranglethorn Vale, Winterspring and Tanaris |
+| 1 | 1 | All 15 eligible zones listed above |
+
+Use a clean restart after changing either flag. Each weather object caches eligibility when it is created.
+To return to the original three zones, set only `CoA.WeatherPilot.Expansion = 0`. To restore native
+weather everywhere, set `CoA.WeatherPilot.Enable = 0` and keep global weather enabled.
 
 Eligibility requires the exact map/zone pair, a non-instance map, active global weather, and an unscripted
 `game_weather` row. Existing rows are used unchanged; there is no SQL migration, schema change or new row.
@@ -96,15 +113,8 @@ The local repository's `bash tests/run.sh` checks also passed. Two optional exte
 `Prototypes.lua` integration checks were skipped because their external fixture file was not supplied;
 those skips do not establish compatibility with an untested addon version.
 
-Private evidence is retained under `/home/ryan/coa-g1-weather-20261128-work/verify-build-001/report.json` and
-`/home/ryan/coa-g1-weather-20261128-work/native-weather-001/results/report.json`. The deployed runtime is
-`/home/ryan/coa-g1-weather-20261128-runtime`.
-
-After G1 stopped cleanly and saved characters, a fresh four-database backup and the prior binaries,
-configuration and management routing were verified locally and on the recovery drive:
-
-- `/home/ryan/coa-g1-weather-20261128-work/predeploy-backup`
-- `E:\CoA-Recovery\g1-weather-20261128`
+After G1 stopped cleanly and saved characters, the four-database backup, prior binaries, configuration
+and management routing were verified locally and on the recovery drive. Detailed recovery records stay private.
 
 Deployment completed at `2026-11-28T16:25:16.999698+00:00`. The first start stopped before database connection
 because the copied configuration was owned by root. Matching the existing service UID/GID (`1000:1000`)
@@ -112,9 +122,9 @@ and checking its read/write access resolved that issue before the successful ret
 Post-start checks verified the running executable's hash, healthy world/auth/database services with zero
 container restarts or OOM events, all 1,500 bots online, and the twenty-character configuration audit.
 Protected configuration and environment settings were preserved; human progression digests and all four
-migration ledgers were unchanged. Management routing now resolves the new runtime; authentication and
-database services remain the existing services. The isolated qualification database was stopped afterward.
-The previous runtime and fresh backups remain available; no database restoration was performed.
+migration ledgers were unchanged. Management routing switched to the November 28 runtime. G1 retained
+the existing authentication and database services, previous runtime and backups. The test database was
+stopped afterward. No database restoration was required.
 
 No client file was changed. The read-only wardrobe repair audit passed, and the accepted fog/water settings
 were preserved. These November 28 checks did not establish rendered weather, native audio, visibility,
@@ -147,7 +157,7 @@ qualification above provide additional evidence; client visual acceptance remain
 ## Repeating qualification and deployment
 
 1. Re-resolve the active G1 marker and deployed binary. Compare the latest source/customizations with the
-   prepared baseline; check for concurrent maintenance. Integrate the patch into an isolated candidate.
+   prepared baseline; check for concurrent maintenance. Reconstruct the current snapshot in isolation.
 2. Run the required source/build checks through `tools/verify_all.py` and isolated runtime tests. Verify real
    weather packets on entry/relog, clear/light/medium/heavy/fade, map/zone transitions, explicit overrides,
    global disable, other zones and instance weather. Do not connect test actors to the live realm.
@@ -157,19 +167,15 @@ qualification above provide additional evidence; client visual acceptance remain
    the latest saved progression/configuration/binaries after clean shutdown, and follow
    [G1 updates](g1-updates.md). This pilot requires no client update or database migration. Never restore old
    character data to test or revert weather.
-5. Inspect all three zones outside and inside buildings/caves, near water, during combat and at zone borders.
+5. Inspect each enabled zone outside and inside buildings/caves, near water, during combat and at zone borders.
    Check native sound, fog transitions, readable visibility, frame rate and client memory through repeated
    storms. A packet/harness pass cannot establish these visual results.
 
-If appearance or performance is poor, set the pilot flag to `0` and restart cleanly; retain the normal native
-weather settings and current progression. No database restoration or graphics-patch replacement is required.
-
 ## Preservation through later updates
 
-Keep the helper, core/map integration, default-off configuration, regression harness and native scenarios together. Reconcile
-future changes to Weather/Map methods, script hooks, packet formats and native grade thresholds rather than
-blindly reapplying a stale patch. Rerun the focused harness, native scenarios and full build after integration.
-Preserve G1's opted-in `CoA.WeatherPilot.Enable = 1` setting and the [Phoenix game clock](server-time.md) through future updates; a fresh installation
-still defaults to `0`. Do not silently enable the pilot for other installations merely because its patch is present.
-Keep the accepted fog/water and wardrobe repairs, 1,500 bots, twenty-character selection, profession settings,
-ground-target casting and other current local improvements. No changes to these are part of this pilot.
+Keep `WeatherPilot.h`, the Weather and Map integration, both default-off settings, the
+`g1_weather_pilot` harness and the seven native weather scenarios together. Recheck eligibility,
+explicit overrides, packet timing and the weather state used by World chat after upstream changes.
+Retest with the expansion disabled and confirm that only the original zones use the pilot. Preserve
+G1's two opt-ins and [Phoenix game clock](server-time.md) when carrying the configuration forward.
+Weather alone requires no database migration. The December 30 gathering data has its own migration.

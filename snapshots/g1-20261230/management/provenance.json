@@ -1,0 +1,9 @@
+{
+  "scope": "Source preservation only; these files are not installed by publication or by the historical G1 installer",
+  "deployed_server_sha256": "27bd13fbf3c54bd304bcacc1110ab1d61aad56c892d5127049bbc67a4421ee4e",
+  "deployed_keeper_sha256": "f57ba6575bf258cfb1596ffdd438d1befb299f04571ce928c697df8720f23dfc",
+  "server_transform": "Only usage examples change local account path segments to OWNER; executable behavior is unchanged",
+  "keeper_transform": "Only owner home, owner name, owner UID and WSL distribution literals become documented binding tokens; executable behavior is otherwise unchanged",
+  "separate_configuration": "Active marker, configured runtime paths, retained container profiles, lease records and credentials are private and intentionally excluded",
+  "qualification": "Deployed bound scripts passed retained-runtime startup and a 197-second Windows-only idle observation; generic template needs qualification after binding to another installation"
+}

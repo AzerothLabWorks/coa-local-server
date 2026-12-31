@@ -38,7 +38,33 @@ December 23. Earlier native customization reset crashes shared an access violati
 the client's customization extension. The Lua patch addresses the realm detour and screen-state defect.
 Whether the intermittent native crash recurs during repeated use remains an in-game verification item.
 
-## Latest deployed source preservation: g1-20261226
+## December 30 deployment
+
+The [published snapshot](../snapshots/g1-20261230/README.md) includes the two cumulative patches,
+paired updates for December 26 trees, and the world migration. The [publication checks](../snapshots/g1-20261230/publication-checks.json)
+and [deployment evidence](../snapshots/g1-20261230/deployment-evidence.json) cover different stages.
+
+| Check | Result |
+| --- | --- |
+| Reconstruct from source | Both public pins plus their cumulative patches produced the expected trees. Applying the paired changes to the December 26 trees produced the same results. All 1,567 Playerbots files matched the staged module in content and executable bits. |
+| Gathering | 102 assertions verified height, dry terrain and display availability at 34 possible locations. Startup loaded five additional pools and 34 more pooled objects. Actual gathering and respawns await a player check. |
+| Beetle Form | 12 assertions covered the outgoing weapon-hiding flag, weapon draw, attack and equipment preservation. Compare the drawn weapon on the client in and out of form. |
+| Weather and chat | The C++20 weather harness passed 2,124 checks. The World chat harness passed 10,289 checks with simulated speakers and timing. The existing chat, party and World PvP harnesses passed too. |
+| Native gameplay | 16 scenarios passed 285 assertions in total, including gathering and Beetle Form. Seven weather scenarios covered three original zones and four additions. |
+| Backup and rehearsal | We decrypted the backup copy and verified its contents. An isolated restore of four schemas matched all 678 tables after correcting floating-point round trips on the copy and checking equivalent character set declarations. Applying, reversing and reapplying the pilot in isolation reproduced the expected state. |
+| Before startup | The comparison found only 34 gameobjects, 34 pool links, five pool templates and one world ledger row added. The three spawn and pool tables matched the trial exactly. |
+| Before login | All 15 active player characters retained progress. The 90 progression and profile comparisons passed. Bot identities and prior Worldforged claims were preserved. |
+| Realm | 1,500 bots were stable for two minutes. The realm was online with both listeners ready for 30 seconds. Startup retained seven existing spell-proc warnings. Startup showed no errors for the four new changes. |
+
+[Player checks](../snapshots/g1-20261230/README.md#playtest-checklist) remain open. The playtest covers weapon
+visibility and how often players encounter nodes, storms and bot exchanges.
+The packaged installer remains pinned to November 18.
+
+<a id="latest-deployed-source-preservation-g1-20261226"></a>
+
+## Historical source preservation: g1-20261226
+
+*Historical checkpoint.* The [December 30 snapshot](../snapshots/g1-20261230/README.md) supersedes this build.
 
 The [December 26 snapshot](../snapshots/g1-20261226/README.md) preserves deployed core `4773305c555258130637bf6a260ec03c3d8d2e3b`.
 The refresh incorporated 146 upstream commits and retained the existing Playerbots revision and local
@@ -209,9 +235,8 @@ The [escort/tree record](travel-gathering.md#qualification) and [weather record]
 retain their earlier focused qualification. The player subsequently confirmed escort jogging and Falcon's
 Call casting through the named macro. On December 4 the player observed a Tanaris sandstorm and accepted
 its appearance. No audio or performance measurements were reported, and this does not certify a complete
-weather cycle. Tree alerts, Stranglethorn rain, Winterspring snow and rendered Venomancer forms remain
-separate follow-ups. The report of forty minutes in Stranglethorn without a heavy storm is unresolved;
-the December refresh did not change or certify the cadence.
+weather cycle. A player later observed a Stranglethorn rainstorm. Tree alerts, Winterspring snow and
+rendered Venomancer forms remain separate follow-ups. See the [weather guide](weather-pilot.md) for timing.
 
 ## Historical source preservation: g1-20261128
 

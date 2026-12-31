@@ -1,0 +1,1141 @@
+diff --git a/conf/playerbots.conf.dist b/conf/playerbots.conf.dist
+index 91049425aed39f6abf355f6f7cc5b7410747d41c..c0b378834fe8c483bd0c3d3264447a757927b730 100644
+--- a/conf/playerbots.conf.dist
++++ b/conf/playerbots.conf.dist
+@@ -2931,6 +2931,11 @@ AiPlayerbot.RandomBotTalk = 1
+ AiPlayerbot.SocialChat.Enabled = 0
+ AiPlayerbot.SocialChat.PartyStatus = 0
+ AiPlayerbot.SocialChat.AmbientPacing = 0
++# Optional scripted World banter for autonomous random bots. Requires SocialChat and AmbientPacing.
++# A reply replaces a later eligible World suggestion, with a single short-lived opportunity per team.
++AiPlayerbot.SocialChat.WorldBanter = 0
++AiPlayerbot.SocialChat.TemplateMinutes = 45
++AiPlayerbot.SocialChat.BanterReplyPercent = 18
+ AiPlayerbot.SocialChat.ChannelIntervalSeconds = 8
+ AiPlayerbot.SocialChat.BotIntervalSeconds = 90
+ AiPlayerbot.SocialChat.RepeatSeconds = 180
+diff --git a/src/Bot/PlayerbotAI.cpp b/src/Bot/PlayerbotAI.cpp
+index 6adcdda6f43033dcb4d6e768232f8317e579efed..e0d2ff4d5840beed24431f6d41d144e38b4608c2 100644
+--- a/src/Bot/PlayerbotAI.cpp
++++ b/src/Bot/PlayerbotAI.cpp
+@@ -9,6 +9,7 @@
+ #include "AiFactory.h"
+ #include "BudgetValues.h"
+ #include "BotChatPacing.h"
++#include "BotWorldBanter.h"
+ #include "ChannelMgr.h"
+ #include "CharacterPackets.h"
+ #include "ChatHelper.h"
+@@ -3093,7 +3094,7 @@ bool PlayerbotAI::SayToGuild(std::string const& msg)
+     return false;
+ }
+ 
+-bool PlayerbotAI::SayToWorld(std::string const& msg)
++bool PlayerbotAI::SayToWorld(std::string const& msg, BotWorldBanter::Cue const* cue)
+ {
+     if (msg.empty())
+     {
+@@ -3110,11 +3111,27 @@ bool PlayerbotAI::SayToWorld(std::string const& msg)
+     // no zone
+     if (Channel* worldChannel = cMgr->GetChannel(sPlayerbotAIConfig.broadcastWorldChannelName, bot))
+     {
+-        if (!worldChannel->HasMember(bot->GetGUID()) ||
+-            !BotChatPacing::AllowAmbient(bot->GetGUID().GetRawValue(), bot->GetTeamId(), worldChannel->GetName(), msg))
+-            return false;
+-        worldChannel->Say(bot->GetGUID(), msg.c_str(), LANG_UNIVERSAL);
+-        LogChat("tells channel " + worldChannel->GetName(), msg);
++        std::string line;
++        if (cue && sPlayerbotAIConfig.socialWorldBanterEnabled && sPlayerbotAIConfig.socialChatEnabled &&
++            sPlayerbotAIConfig.socialPacingEnabled && sRandomPlayerbotMgr.IsRandomBot(bot) && !HasGameClientMaster() &&
++            !IsSelfBot(bot) && bot->GetSession() && bot->GetSession()->IsBot())
++        {
++            if (!worldChannel->CanSpeak(bot->GetGUID()) || !bot->IsAlive() || bot->InBattleground() ||
++                bot->InArena() || bot->IsInCombat())
++                return false;
++            line = BotWorldBanter::Prepare(*this, worldChannel->GetName(), msg, *cue);
++            if (line.empty())
++                return false;
++        }
++        else
++        {
++            if (!worldChannel->HasMember(bot->GetGUID()) ||
++                !BotChatPacing::AllowAmbient(bot->GetGUID().GetRawValue(), bot->GetTeamId(), worldChannel->GetName(), msg))
++                return false;
++            line = msg;
++        }
++        worldChannel->Say(bot->GetGUID(), line.c_str(), LANG_UNIVERSAL);
++        LogChat("tells channel " + worldChannel->GetName(), line);
+         return true;
+     }
+ 
+diff --git a/src/Bot/PlayerbotAI.h b/src/Bot/PlayerbotAI.h
+index 84f61d1894de2e78e9fb0020c58c4877ab7c6184..a4481600bfc44b7541b06cf719cc5f2e2c0f6596 100644
+--- a/src/Bot/PlayerbotAI.h
++++ b/src/Bot/PlayerbotAI.h
+@@ -28,6 +28,11 @@
+ #include <stack>
+ #include <vector>
+ 
++namespace BotWorldBanter
++{
++    struct Cue;
++}
++
+ class AiObjectContext;
+ class Creature;
+ class Engine;
+@@ -486,7 +491,7 @@ public:
+     // Writes what the bot said to the "playerbots.chat" logger; see the definition for why.
+     void LogChat(std::string_view how, std::string const& msg) const;
+     bool SayToGuild(std::string const& msg);
+-    bool SayToWorld(std::string const& msg);
++    bool SayToWorld(std::string const& msg, BotWorldBanter::Cue const* cue = nullptr);
+     bool SayToChannel(std::string const& msg, ChatChannelId const& chanId);
+     bool SayToParty(std::string const& msg);
+     bool SayToRaid(std::string const& msg);
+diff --git a/src/PlayerbotAIConfig.cpp b/src/PlayerbotAIConfig.cpp
+index 8fbfd3dbdf66ad57ec25371b70e7a717ade6d4c5..9f0d5b7b7e23468affb6ca9955cf9c304d538c92 100644
+--- a/src/PlayerbotAIConfig.cpp
++++ b/src/PlayerbotAIConfig.cpp
+@@ -299,6 +299,11 @@ bool PlayerbotAIConfig::Initialize()
+     socialChatEnabled = sConfigMgr->GetOption<bool>("AiPlayerbot.SocialChat.Enabled", false);
+     socialPartyEnabled = sConfigMgr->GetOption<bool>("AiPlayerbot.SocialChat.PartyStatus", false);
+     socialPacingEnabled = sConfigMgr->GetOption<bool>("AiPlayerbot.SocialChat.AmbientPacing", false);
++    socialWorldBanterEnabled = sConfigMgr->GetOption<bool>("AiPlayerbot.SocialChat.WorldBanter", false);
++    socialTemplateMinutes = std::clamp<uint32>(
++        sConfigMgr->GetOption<uint32>("AiPlayerbot.SocialChat.TemplateMinutes", 45), 30, 60);
++    socialBanterReplyPercent = std::min<uint32>(
++        sConfigMgr->GetOption<uint32>("AiPlayerbot.SocialChat.BanterReplyPercent", 18), 100);
+     socialAmbientChannelIntervalSeconds = std::clamp<uint32>(
+         sConfigMgr->GetOption<uint32>("AiPlayerbot.SocialChat.ChannelIntervalSeconds", 8), 3, 300);
+     socialAmbientBotIntervalSeconds = std::clamp<uint32>(
+diff --git a/src/PlayerbotAIConfig.h b/src/PlayerbotAIConfig.h
+index d24555c9fc1d94a812c04cb36ab6e8cd72d5642c..8c47c8a39abb4798c0876cb7e186fb92d2956cf8 100644
+--- a/src/PlayerbotAIConfig.h
++++ b/src/PlayerbotAIConfig.h
+@@ -187,6 +187,9 @@ public:
+     bool socialChatEnabled;
+     bool socialPartyEnabled;
+     bool socialPacingEnabled;
++    bool socialWorldBanterEnabled;
++    uint32 socialTemplateMinutes;
++    uint32 socialBanterReplyPercent;
+     uint32 socialAmbientChannelIntervalSeconds;
+     uint32 socialAmbientBotIntervalSeconds;
+     uint32 socialAmbientRepeatSeconds;
+diff --git a/src/Util/BotWorldBanter.cpp b/src/Util/BotWorldBanter.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..ff670bcb5c28fc1dd0889355799deab5aad9f281
+--- /dev/null
++++ b/src/Util/BotWorldBanter.cpp
+@@ -0,0 +1,65 @@
++#include "BotWorldBanter.h"
++#include "BotChatPacing.h"
++#include "Map.h"
++#include "Player.h"
++#include "PlayerbotAI.h"
++#include "PlayerbotAIConfig.h"
++#include "Random.h"
++#include "Weather.h"
++#include <chrono>
++#include <mutex>
++
++namespace BotWorldBanter
++{
++namespace
++{
++Event Observe(WeatherState state)
++{
++    switch (state)
++    {
++        case WEATHER_STATE_MEDIUM_RAIN:
++        case WEATHER_STATE_HEAVY_RAIN:
++            return Event::Rain;
++        case WEATHER_STATE_MEDIUM_SNOW:
++        case WEATHER_STATE_HEAVY_SNOW:
++            return Event::Snow;
++        case WEATHER_STATE_MEDIUM_SANDSTORM:
++        case WEATHER_STATE_HEAVY_SANDSTORM:
++            return Event::Sand;
++        default:
++            return Event::None;
++    }
++}
++}
++
++std::string Prepare(PlayerbotAI& ai, std::string const& channel, std::string const& original, Cue const& cue)
++{
++    Player* bot = ai.GetBot();
++    Map* map = bot->FindMap();
++    if (!map || !bot->IsInWorld() || bot->IsBeingTeleported() || bot->IsDuringRemoveFromWorld())
++        return {};
++
++    Speaker speaker{bot->GetGUID().GetRawValue(), bot->GetTeamId(), false, Event::None};
++    if (cue.event == Event::Travel && !map->Instanceable() && !cue.zone.empty() && bot->IsOutdoors())
++    {
++        speaker.outdoors = true;
++        speaker.weather = Observe(map->GetZoneWeatherState(bot->GetZoneId()));
++    }
++
++    auto const& cfg = sPlayerbotAIConfig;
++    Options const options{cfg.socialTemplateMinutes, cfg.socialBanterReplyPercent, cfg.socialAmbientChannelIntervalSeconds};
++    auto const permit = [&](std::string const& text)
++    {
++        return BotChatPacing::AllowAmbient(speaker.id, speaker.team, channel, text);
++    };
++    static Policy state;
++    static std::mutex mutex;
++    std::lock_guard<std::mutex> lock(mutex);
++    auto const now = std::chrono::duration_cast<std::chrono::seconds>(
++        std::chrono::steady_clock::now().time_since_epoch()).count();
++    return state.Offer(now, speaker, cue, original, options, [](unsigned lo, unsigned hi)
++    {
++        return urand(lo, hi);
++    }, permit);
++}
++}
+diff --git a/src/Util/BotWorldBanter.h b/src/Util/BotWorldBanter.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..3e3abb506ac9a44449eceaac590eda9903c9b70f
+--- /dev/null
++++ b/src/Util/BotWorldBanter.h
+@@ -0,0 +1,13 @@
++#ifndef PLAYERBOTS_WORLD_BANTER_H
++#define PLAYERBOTS_WORLD_BANTER_H
++
++#include "BotWorldBanterPolicy.h"
++
++class PlayerbotAI;
++
++namespace BotWorldBanter
++{
++std::string Prepare(PlayerbotAI& ai, std::string const& channel, std::string const& original, Cue const& cue);
++}
++
++#endif
+diff --git a/src/Util/BotWorldBanterLines.inc b/src/Util/BotWorldBanterLines.inc
+new file mode 100644
+index 0000000000000000000000000000000000000000..9450ee53f7e707990b98309b172188054b6b40cf
+--- /dev/null
++++ b/src/Util/BotWorldBanterLines.inc
+@@ -0,0 +1,192 @@
++    {Event::Rain, Voice::Dry, "well the river in $zone has expanded to include the road",
++        {"nice of them to bring the fishing to you", "that's the scenic ford"}},
++    {Event::Rain, Voice::Dry, "the inn roof in $zone picked a hell of a time to be decorative",
++        {"that's an awning with ambitions", "did you try standing under the inn"}},
++    {Event::Rain, Voice::Earnest, "the rain in $zone sounds so good with headphones on",
++        {"especially when it hits the tents", "i turn the music down for that"}},
++    {Event::Rain, Voice::Earnest, "is it just me or are the colors in $zone better in the rain?",
++        {"the greens really pop when the sky goes dark", "i like the way the torchlight looks"}},
++    {Event::Rain, Voice::Chaotic, "left my boots by the fire in $zone and now the fire's out",
++        {"well at least the boots aren't on fire", "grab a third boot and start bailing"}},
++    {Event::Rain, Voice::Chaotic, "i just tried to walk around a puddle. in a rainstorm.",
++        {"how many laps before you noticed", "that's how you end up in another zone"}},
++    {Event::Rain, Voice::LaidBack, "gonna sit this one out under a tree in $zone",
++        {"good excuse for a snack break", "save a dry spot for the next guy"}},
++    {Event::Rain, Voice::LaidBack, "kinda nice riding through $zone in the rain tbh",
++        {"yeah, long roads are good for that", "best part is when it starts to clear"}},
++    {Event::Snow, Voice::Dry, "great news from $zone. found several tons of snow",
++        {"any of it an upgrade?", "very good. now find the road"}},
++    {Event::Snow, Voice::Dry, "the view in $zone is probably lovely behind all this snow",
++        {"some assembly required", "imagine a mountain. now make it white"}},
++    {Event::Snow, Voice::Earnest, "you can barely see the trail in $zone with this snow coming down",
++        {"the little lamps along the road help a lot", "those bends sneak up on you"}},
++    {Event::Snow, Voice::Earnest, "love how quiet $zone feels when the snow gets thick",
++        {"the crunch of footsteps is the best bit", "especially if you turn the music down a little"}},
++    {Event::Snow, Voice::Chaotic, "the snow in $zone just turned every rock into a possible bear",
++        {"one way to find out", "wait for one of the rocks to sneeze"}},
++    {Event::Snow, Voice::Chaotic, "can't see a thing in $zone. trusting the mount with all navigation",
++        {"how invested is the mount in your survival", "please tell me the mount has a map"}},
++    {Event::Snow, Voice::LaidBack, "snow like this makes me want to find an inn and stay a while",
++        {"a fire and a chair sound pretty good", "might as well get a room till spring"}},
++    {Event::Snow, Voice::LaidBack, "no rush today, just watching it snow in $zone",
++        {"give it a bit and the whole place looks different", "that's a good use of a subscription"}},
++    {Event::Sand, Voice::Dry, "apparently the local specialty in $zone is sand in the teeth",
++        {"goes well with the sand in your drink", "try the crunchy bread"}},
++    {Event::Sand, Voice::Dry, "visibility in $zone is down to about one gnome",
++        {"standing up or lying down?", "that's a very precise weather report"}},
++    {Event::Sand, Voice::Earnest, "hard to keep my bearings in $zone with all this dust blowing around",
++        {"check the horizon between gusts", "a compass earns its keep on days like that"}},
++    {Event::Sand, Voice::Earnest, "the sky in $zone went orange so fast when this sandstorm hit",
++        {"the light gets really strange out there", "best part of a dust storm is the color"}},
++    {Event::Sand, Voice::Chaotic, "just opened my map in $zone and got a face full of sand",
++        {"fold it into a little shield", "how much of the desert came with it"}},
++    {Event::Sand, Voice::Chaotic, "i think i just inhaled half of $zone",
++        {"leave some for the archaeologists", "quick, cough up a dune"}},
++    {Event::Sand, Voice::LaidBack, "gonna let this dust settle before i go any farther in $zone",
++        {"good time to sort your bags", "yeah, no point racing the wind"}},
++    {Event::Sand, Voice::LaidBack, "this sandstorm makes me appreciate a decent pair of goggles",
++        {"and a scarf. mostly the scarf", "first time fashion and survival have lined up"}},
++    {Event::LastItem, Voice::Dry, "got the last $item. pretty sure it was holding out for a raise",
++        {"did you meet its demands", "tough negotiation for a bag slot"}},
++    {Event::LastItem, Voice::Dry, "$item finally dropped. my formal complaint is now out of date",
++        {"send it anyway, for the next guy", "keep a copy for next time"}},
++    {Event::LastItem, Voice::Earnest, "finally got enough $item. that last one took a while",
++        {"always a relief seeing that counter fill up", "the last one feels twice as good"}},
++    {Event::LastItem, Voice::Earnest, "got my last $item just as i was about to take a break",
++        {"that's the best time to take one", "now you can actually enjoy the break"}},
++    {Event::LastItem, Voice::Chaotic, "$item dropped and i nearly ran past it. been looking for that thing forever",
++        {"loot first, victory lap second", "imagine explaining that to the quest giver"}},
++    {Event::LastItem, Voice::Chaotic, "got the last $item and yelled YES loud enough to scare the cat",
++        {"give the cat a cut of the reward", "the cat was rooting for you quietly"}},
++    {Event::LastItem, Voice::LaidBack, "there we go, enough $item. time to head back in a bit",
++        {"enjoy the ride back", "take the long way, you earned it"}},
++    {Event::LastItem, Voice::LaidBack, "last $item in the bag. coffee's still warm too",
++        {"that's a pretty good run", "go buy a lottery ticket"}},
++    {Event::TurnIn, Voice::Dry, "handed in $quest. they could've sent a letter",
++        {"think of the postage they saved", "someone has to keep the roads busy"}},
++    {Event::TurnIn, Voice::Dry, "turned in $quest. gonna miss that little yellow dot",
++        {"there'll be another one along shortly", "you two had a good run"}},
++    {Event::TurnIn, Voice::Earnest, "just turned in $quest. glad i stuck with that one",
++        {"nice to cross a stubborn one off the list", "how was the ending?"}},
++    {Event::TurnIn, Voice::Earnest, "finished $quest in $zone. actually read the whole thing this time",
++        {"sometimes the little stories are the best ones", "i keep meaning to slow down and do that"}},
++    {Event::TurnIn, Voice::Chaotic, "turned in $quest and instantly forgot what i came to town for",
++        {"bank, bags or a deeply unnecessary hat", "did you check your mail"}},
++    {Event::TurnIn, Voice::Chaotic, "finished $quest. i can finally close the map tab i've had open all night",
++        {"one tab down, forty more to go", "watch it come back in your dreams"}},
++    {Event::TurnIn, Voice::LaidBack, "$quest handed in. good spot to stretch my legs",
++        {"take five, the roads will still be there", "shoulders down, unclench the jaw"}},
++    {Event::TurnIn, Voice::LaidBack, "just wrapped up $quest. think i'll hang around $zone a little longer",
++        {"always worth checking the side roads", "good time to poke around for a hidden quest"}},
++    {Event::Level, Voice::Dry, "ding $level. i expect to be taken very slightly more seriously",
++        {"best i can do is a nod", "i'll update the minutes"}},
++    {Event::Level, Voice::Dry, "level $level and i still can't judge a safe fall",
++        {"gravity's been practicing too", "try measuring in healers"}},
++    {Event::Level, Voice::Earnest, "ding $level! gonna see what i can learn now",
++        {"have a good trip to the trainer", "hope you saved a little training money"}},
++    {Event::Level, Voice::Earnest, "level $level in $zone. this is turning into a good run",
++        {"grats, nice place for a ding", "got a favorite spell so far?"}},
++    {Event::Level, Voice::Chaotic, "DING $level. scared myself with the volume on that one",
++        {"grats to the neighbors too", "the whole inn heard that one"}},
++    {Event::Level, Voice::Chaotic, "hit $level and immediately started shopping like i won the auction house",
++        {"step away from the purple items", "you're one pair of boots away from walking home"}},
++    {Event::Level, Voice::LaidBack, "hey, $level already. didn't even notice the xp bar creeping up",
++        {"best way to level imo", "grats, that's a nice surprise"}},
++    {Event::Level, Voice::LaidBack, "ding $level. gonna keep these old boots a little longer though",
++        {"once they're broken in it's hard to let go", "some boots are family"}},
++    {Event::Travel, Voice::Dry, "on the road again in $zone. this one appears to be mostly uphill",
++        {"it'll be uphill coming back too", "a fine day to be a mount"}},
++    {Event::Travel, Voice::Dry, "anyone else take a taxi and immediately remember what they left behind?",
++        {"usually the second my feet leave the ground", "that's when i remember the mailbox"}},
++    {Event::Travel, Voice::Earnest, "what's everyone's favorite stretch of road in $zone?",
++        {"i like the bits where you can see the next town", "any stretch with a bridge and a view"}},
++    {Event::Travel, Voice::Earnest, "trying to take the actual roads through $zone for once",
++        {"you notice so many little camps that way", "those signposts are surprisingly handy"}},
++    {Event::Travel, Voice::Chaotic, "taking a shortcut through $zone. if this works i'll be insufferable",
++        {"and if it doesn't we'll get a great story", "how many cliffs are we talking here"}},
++    {Event::Travel, Voice::Chaotic, "today's travel plan is pick a direction and hope the bridge exists",
++        {"what's the backup plan, swimming?", "bold of you to start with a plan"}},
++    {Event::Travel, Voice::LaidBack, "might just ride across $zone instead of flying today",
++        {"the ground route has better company", "nice change of pace once in a while"}},
++    {Event::Travel, Voice::LaidBack, "i keep stopping for the view in $zone",
++        {"half the fun of a long ride", "the quests can wait a minute"}},
++    {Event::Cooking, Voice::Dry, "is there a cooking trainer in $zone or have i just walked past him twice",
++        {"what are you planning to cook out there", "at this point the trainer owes you tracking skill"}},
++    {Event::Cooking, Voice::Dry, "how much of learning to cook is just finding someone with a better pan",
++        {"the rest is paying for butter", "a good pan will take you far"}},
++    {Event::Cooking, Voice::Earnest, "anyone got a favorite low level recipe worth keeping around?",
++        {"i still make the first thing i learned sometimes", "anything with ingredients i can actually find"}},
++    {Event::Cooking, Voice::Earnest, "thinking of picking up cooking while i'm in $zone",
++        {"it's a good excuse to keep a fishing pole handy", "the little campfire breaks are worth it"}},
++    {Event::Cooking, Voice::Chaotic, "if i open a restaurant in $zone who's brave enough to eat there",
++        {"depends, does the menu move?", "put the healer at the first table"}},
++    {Event::Cooking, Voice::Chaotic, "how many attempts at dinner before it counts as fire training",
++        {"when the smoke starts drawing a crowd", "depends how close the fire brigade is"}},
++    {Event::Cooking, Voice::LaidBack, "i could spend an evening just cooking by the water",
++        {"fresh fish and a quiet spot sounds good", "that's basically a holiday"}},
++    {Event::Cooking, Voice::LaidBack, "anyone else get hungry looking at the cooking recipes",
++        {"every time i see the pies", "especially when i'm playing late"}},
++    {Event::Fishing, Voice::Dry, "trying to decide if $zone is a fishing trip with some questing on the side",
++        {"depends which one you packed for", "what percentage of your bags is bait"}},
++    {Event::Fishing, Voice::Dry, "how long can you stare at a bobber before it starts staring back",
++        {"blink first, just to be safe", "if it starts talking, take a break"}},
++    {Event::Fishing, Voice::Earnest, "anyone know a peaceful fishing spot in $zone?",
++        {"try somewhere you can't hear the road", "i'd settle for a bank without company"}},
++    {Event::Fishing, Voice::Earnest, "thinking about keeping a fishing pole handy while leveling",
++        {"it's nice to stop whenever you find a pond", "makes waiting for a boat a little nicer"}},
++    {Event::Fishing, Voice::Chaotic, "do fish know when i take my hand off the mouse",
++        {"yeah they can hear the snack bag open", "pretty sure they wait for the sneeze"}},
++    {Event::Fishing, Voice::Chaotic, "i'm one empty cast away from going in after the fish myself",
++        {"try looking like a worm", "how long can you hold your breath"}},
++    {Event::Fishing, Voice::LaidBack, "the best fishing spot is whichever one has the nicest sunset",
++        {"good view beats a full bucket some nights", "toss in a little music and i'm sold"}},
++    {Event::Fishing, Voice::LaidBack, "could really go for a lazy afternoon fishing in $zone",
++        {"bring a chair if you can", "that's what sundays are for"}},
++    {Event::Lost, Voice::Dry, "i've seen this exact tree three times in $zone",
++        {"maybe it's following you", "sounds like you know the neighborhood now"}},
++    {Event::Lost, Voice::Dry, "my sense of direction in $zone has taken the evening off",
++        {"did it leave a forwarding address", "hope it left you the map"}},
++    {Event::Lost, Voice::Earnest, "is there a good landmark for getting around $zone?",
++        {"i usually pick a hill and work from there", "i go by the river when i can find it"}},
++    {Event::Lost, Voice::Earnest, "still learning my way around $zone. any tips?",
++        {"check where the side roads meet the main one", "taking the same route back helps at first"}},
++    {Event::Lost, Voice::Chaotic, "got so turned around in $zone i nearly asked a wolf for directions",
++        {"how was its customer service", "did it point with the sharp end"}},
++    {Event::Lost, Voice::Chaotic, "who turned the map around when i wasn't looking",
++        {"probably the same guy who moved the mountain", "are you holding it upside down again"}},
++    {Event::Lost, Voice::LaidBack, "well i'm lost in $zone but at least it's pretty",
++        {"that's how you find the good spots", "enjoy the detour"}},
++    {Event::Lost, Voice::LaidBack, "taking a wrong turn every now and then keeps things interesting",
++        {"i call that exploring", "better stories that way too"}},
++    {Event::Bags, Voice::Dry, "how many spare pairs of boots does an adventurer really need",
++        {"one for each bad decision", "depends how wet your socks are"}},
++    {Event::Bags, Voice::Dry, "at what point does keeping everything become a profession",
++        {"the first time you rent a second bank", "when you start sorting by sentimental value"}},
++    {Event::Bags, Voice::Earnest, "what do you all save bag space for on long trips?",
++        {"i try to leave a whole row open for quest stuff", "one empty slot for the thing i forgot about"}},
++    {Event::Bags, Voice::Earnest, "trying to get better about selling things i never use",
++        {"start with the stuff you can't remember picking up", "the hard part is walking past the vendor again"}},
++    {Event::Bags, Voice::Chaotic, "one day i'm going to find a whole other adventurer in my bags",
++        {"check the side pockets for a gnome", "make sure they chip in for repairs"}},
++    {Event::Bags, Voice::Chaotic, "how did i get emotionally attached to a grey shirt",
++        {"was it there for your first dungeon?", "some shirts have seen things"}},
++    {Event::Bags, Voice::LaidBack, "kinda like sorting bags while i wait for a group",
++        {"little bit of spring cleaning between pulls", "i find things i forgot i had"}},
++    {Event::Bags, Voice::LaidBack, "it's nice to head out with a few empty bags for a change",
++        {"enjoy those first five minutes", "a little room to breathe"}},
++    {Event::Camp, Voice::Dry, "starting to think the best seat in any camp is somebody else's crate",
++        {"until the owner comes looking for it", "the barrels have better back support"}},
++    {Event::Camp, Voice::Dry, "whoever picks the spots for these camps in $zone likes a long walk",
++        {"probably gets paid by the mile", "at least nobody's asking them to commute"}},
++    {Event::Camp, Voice::Earnest, "anyone else have a favorite inn they always come back to?",
++        {"somewhere with a fireplace and a decent table", "the music makes all the difference"}},
++    {Event::Camp, Voice::Earnest, "what's a good place to call home while questing in $zone?",
++        {"i like being close to a flight path", "wherever i can find a quiet corner"}},
++    {Event::Camp, Voice::Chaotic, "could a tent count as a mount if the wind gets strong enough",
++        {"only if you can steer it", "now that's a flight path i want to see"}},
++    {Event::Camp, Voice::Chaotic, "how many campfires do you reckon it takes to be visible from orbit",
++        {"depends who's doing the cooking", "give the engineers ten minutes"}},
++    {Event::Camp, Voice::LaidBack, "wouldn't mind a little cabin out in $zone",
++        {"somewhere with a porch, yeah", "a good view and a spot for the hearth"}},
++    {Event::Camp, Voice::LaidBack, "sometimes i just want to sit by a campfire till the sun comes up",
++        {"save a log for the morning crowd", "best way to end a long night"}},
+diff --git a/src/Util/BotWorldBanterPolicy.h b/src/Util/BotWorldBanterPolicy.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..d8c9036d1d51903169da764af89200a62798334e
+--- /dev/null
++++ b/src/Util/BotWorldBanterPolicy.h
+@@ -0,0 +1,240 @@
++#ifndef PLAYERBOTS_WORLD_BANTER_POLICY_H
++#define PLAYERBOTS_WORLD_BANTER_POLICY_H
++
++#include <algorithm>
++#include <array>
++#include <cstdint>
++#include <iterator>
++#include <optional>
++#include <string>
++#include <string_view>
++#include <unordered_map>
++#include <utility>
++
++namespace BotWorldBanter
++{
++enum class Event { Rain, Snow, Sand, LastItem, TurnIn, Level, Travel, Cooking, Fishing, Lost, Bags, Camp, None };
++enum class Voice { Dry, Earnest, Chaotic, LaidBack };
++
++struct Line
++{
++    Event event;
++    Voice voice;
++    std::string_view opener;
++    std::array<std::string_view, 2> answers;
++};
++
++inline constexpr Line Lines[] = {
++#include "BotWorldBanterLines.inc"
++};
++
++struct Cue
++{
++    std::string pattern;
++    Event event;
++    std::string subject;
++    std::string zone;
++};
++
++struct Speaker
++{
++    std::uint64_t id;
++    std::uint32_t team;
++    bool outdoors;
++    Event weather;
++};
++
++struct Options
++{
++    std::uint32_t minutes;
++    std::uint32_t replyPercent;
++    std::uint32_t intervalSeconds;
++};
++
++inline constexpr Line const* TrainerQuestion()
++{
++    for (Line const& line : Lines)
++        if (line.event == Event::Cooking && line.opener.find("cooking trainer") != std::string_view::npos)
++            return &line;
++    return nullptr;
++}
++
++static_assert(TrainerQuestion()->event == Event::Cooking);
++
++inline Voice Style(std::uint64_t id)
++{
++    std::uint64_t key = id ^ (id >> 32);
++    key ^= key >> 16;
++    key *= 0x45d9f3b;
++    key ^= key >> 16;
++    return static_cast<Voice>(key % 4);
++}
++
++inline bool SafeText(std::string_view text)
++{
++    return !text.empty() && text.size() <= 240 && text.find_first_of("\r\n\t") == text.npos &&
++        text.find('\0') == text.npos && text.front() != '/' && text.front() != '.' && text.front() != '!';
++}
++
++inline std::string Render(Line const& line, Cue const& cue)
++{
++    std::string result;
++    std::string_view pattern = line.opener;
++    while (!pattern.empty())
++    {
++        auto marker = pattern.find('$');
++        result.append(pattern.substr(0, marker));
++        if (marker == pattern.npos)
++            break;
++        pattern.remove_prefix(marker);
++        if (pattern.starts_with("$zone") && !cue.zone.empty())
++        {
++            result += cue.zone;
++            pattern.remove_prefix(5);
++        }
++        else if (pattern.starts_with("$level") && !cue.subject.empty() && line.event == Event::Level)
++        {
++            result += cue.subject;
++            pattern.remove_prefix(6);
++        }
++        else if ((pattern.starts_with("$item") && line.event == Event::LastItem) ||
++                 (pattern.starts_with("$quest") && line.event == Event::TurnIn))
++        {
++            if (cue.subject.empty())
++                return {};
++            result += cue.subject;
++            pattern.remove_prefix(line.event == Event::LastItem ? 5 : 6);
++        }
++        else
++            return {};
++    }
++
++    return SafeText(result) ? result : std::string{};
++}
++
++class Policy
++{
++    struct Followup
++    {
++        std::uint64_t speaker;
++        std::uint64_t due;
++        std::uint64_t expires;
++        Line const* line;
++    };
++
++    struct Pick
++    {
++        std::string text;
++        std::string key;
++        Line const* line = nullptr;
++    };
++
++public:
++    template <class Draw, class Permit>
++    std::string Offer(std::uint64_t now, Speaker speaker, Cue const& cue, std::string const& original,
++                      Options options, Draw&& draw, Permit&& permit)
++    {
++        if (!speaker.id || speaker.team >= pending.size() || cue.pattern.empty() || cue.pattern.size() > 1024 ||
++            original.empty() || original.size() > 1024)
++            return {};
++
++        if (now >= nextSweep)
++        {
++            std::erase_if(recent, [now](auto const& entry) { return entry.second <= now; });
++            nextSweep = now + 60;
++        }
++
++        auto& reply = pending[speaker.team];
++        if (reply && (!options.replyPercent || now >= reply->expires))
++            reply.reset();
++
++        bool const ambient = cue.event == Event::Travel;
++        bool const answering = ambient && options.replyPercent && reply && now >= reply->due &&
++            speaker.id != reply->speaker;
++        Pick pick;
++        if (answering)
++        {
++            std::size_t const choice = draw(0, 1);
++            std::string_view answer = reply->line->answers[choice];
++            if (Blocked("reply:" + std::string(answer), now))
++                answer = reply->line->answers[1 - choice];
++            pick = {std::string(answer), "reply:" + std::string(answer)};
++        }
++        else
++            pick = Choose(now, speaker, cue, original, draw);
++
++        if (!SafeText(pick.text) || Blocked(pick.key, now) || recent.size() >= 1024 || !permit(pick.text))
++            return {};
++
++        recent[pick.key] = now + 60ULL * options.minutes;
++        if (answering)
++            reply.reset();
++        else if (pick.line && !reply && now >= nextExchange && options.replyPercent &&
++                 draw(1, 100) <= options.replyPercent)
++        {
++            auto const due = now + std::max(8u, options.intervalSeconds) + draw(1, 5);
++            reply = Followup{speaker.id, due, due + 18, pick.line};
++            nextExchange = now + 90;
++        }
++        return pick.text;
++    }
++
++private:
++    bool Blocked(std::string const& key, std::uint64_t now) const
++    {
++        auto it = recent.find(key);
++        return it != recent.end() && now < it->second;
++    }
++
++    template <class Draw>
++    Pick Choose(std::uint64_t now, Speaker speaker, Cue const& cue, std::string const& original, Draw& draw)
++    {
++        bool const cooking = cue.pattern.find("cooking trainer") != std::string::npos;
++        std::string key = cooking ? "line:" + std::string(TrainerQuestion()->opener) : "db:" + cue.pattern;
++        bool const canUseOriginal = !Blocked(key, now);
++        if (cooking && canUseOriginal)
++            return {original, key, TrainerQuestion()};
++        Event event = cue.event;
++        bool const general = event == Event::Travel;
++        bool const storm = general && speaker.outdoors && speaker.weather != Event::None;
++        if (general && !speaker.outdoors)
++            event = Event::None;
++        else if (storm && draw(1, 100) <= 60)
++            event = speaker.weather;
++        else if (general && (draw(1, 100) <= 35 || !canUseOriginal))
++            event = static_cast<Event>(draw(static_cast<unsigned>(Event::Travel), static_cast<unsigned>(Event::Camp)));
++        else if (canUseOriginal && (general || event == Event::None || draw(1, 100) > 65))
++            return {original, key};
++
++        if (event != Event::None)
++        {
++            Voice const voice = Style(speaker.id);
++            auto const start = draw(0, static_cast<unsigned>(std::size(Lines) - 1));
++            for (std::size_t i = 0; i < std::size(Lines); ++i)
++            {
++                Line const& line = Lines[(start + i) % std::size(Lines)];
++                if (line.event != event || line.voice != voice)
++                    continue;
++
++                std::string family = "line:" + std::string(line.opener);
++                if (Blocked(family, now))
++                    continue;
++                std::string rendered = Render(line, cue);
++                if (!rendered.empty())
++                    return {std::move(rendered), std::move(family), &line};
++            }
++        }
++
++        if (canUseOriginal)
++            return {original, key};
++        return {};
++    }
++
++    std::uint64_t nextSweep = 0;
++    std::uint64_t nextExchange = 0;
++    std::array<std::optional<Followup>, 2> pending;
++    std::unordered_map<std::string, std::uint64_t> recent;
++};
++}
++
++#endif
+diff --git a/src/Util/BroadcastHelper.cpp b/src/Util/BroadcastHelper.cpp
+index 60808d79567c4b76eb7a80a3cd28f5403de1dfc8..1d6e14e99f84a0ae6a74c300da84ec3c725d8c46 100644
+--- a/src/Util/BroadcastHelper.cpp
++++ b/src/Util/BroadcastHelper.cpp
+@@ -5,11 +5,38 @@
+  */
+ 
+ #include "BroadcastHelper.h"
++#include "BotWorldBanterPolicy.h"
+ #include "AiFactory.h"
+ #include "Channel.h"
+ #include "Playerbots.h"
+ #include "ServerFacade.h"
+ 
++namespace
++{
++bool BroadcastTemplate(PlayerbotAI* ai, std::string const& name,
++                       std::map<std::string, std::string> const& placeholders,
++                       std::list<std::pair<BroadcastHelper::ToChannel, uint32>> const& channels,
++                       BotWorldBanter::Event event = BotWorldBanter::Event::None, std::string const& subject = {})
++{
++    PlayerbotTextMgr& texts = PlayerbotTextMgr::instance();
++    if (!sPlayerbotAIConfig.socialWorldBanterEnabled || !sPlayerbotAIConfig.socialChatEnabled ||
++        !sPlayerbotAIConfig.socialPacingEnabled)
++        return BroadcastHelper::BroadcastToChannelWithGlobalChance(ai, texts.GetBotText(name, placeholders), channels);
++
++    std::string const pattern = texts.GetBotText(name);
++    if (pattern.empty())
++        return false;
++
++    std::string message = pattern;
++    for (auto const& [from, to] : placeholders)
++        PlayerbotTextMgr::replaceAll(message, from, to);
++
++    auto const zone = placeholders.find("%zone_name");
++    BotWorldBanter::Cue const cue{pattern, event, subject, zone != placeholders.end() ? zone->second : ""};
++    return BroadcastHelper::BroadcastToChannelWithGlobalChance(ai, std::move(message), channels, &cue);
++}
++}
++
+ BroadcastHelper::BroadcastHelper() {}
+ 
+ uint8 BroadcastHelper::GetLocale()
+@@ -66,7 +93,8 @@ bool BroadcastHelper::BroadcastTest(PlayerbotAI* ai, Player* /* bot */)
+ 
+ @return true if said to the channel, false otherwise
+ */
+-bool BroadcastHelper::BroadcastToChannelWithGlobalChance(PlayerbotAI* ai, std::string message, std::list<std::pair<ToChannel, uint32>> toChannels)
++bool BroadcastHelper::BroadcastToChannelWithGlobalChance(PlayerbotAI* ai, std::string message,
++    std::list<std::pair<ToChannel, uint32>> toChannels, BotWorldBanter::Cue const* cue)
+ {
+     if (!sPlayerbotAIConfig.enableBroadcasts)
+         return false;
+@@ -95,11 +123,12 @@ bool BroadcastHelper::BroadcastToChannelWithGlobalChance(PlayerbotAI* ai, std::s
+             }
+             case TO_WORLD:
+             {
+-                if (roll <= chance
+-                    && broadcastRoll <= sPlayerbotAIConfig.broadcastToWorldGlobalChance
+-                    && ai->SayToWorld(message))
++                if (roll <= chance && broadcastRoll <= sPlayerbotAIConfig.broadcastToWorldGlobalChance)
+                 {
+-                    return true;
++                    if (ai->SayToWorld(message, cue))
++                        return true;
++                    if (cue)
++                        return false;
+                 }
+                 break;
+             }
+@@ -190,71 +219,50 @@ bool BroadcastHelper::BroadcastLootingItem(PlayerbotAI* ai, Player* bot, ItemTem
+         case ITEM_QUALITY_POOR:
+             if (urand(1, sPlayerbotAIConfig.broadcastChanceMaxValue) <= sPlayerbotAIConfig.broadcastChanceLootingItemPoor)
+             {
+-                return BroadcastToChannelWithGlobalChance(
+-                    ai,
+-                    PlayerbotTextMgr::instance().GetBotText("broadcast_looting_item_poor", placeholders),
+-                    { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
+-                );
++                return BroadcastTemplate(ai, "broadcast_looting_item_poor", placeholders,
++                    { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} });
+             }
+             break;
+         case ITEM_QUALITY_NORMAL:
+             if (urand(1, sPlayerbotAIConfig.broadcastChanceMaxValue) <= sPlayerbotAIConfig.broadcastChanceLootingItemNormal)
+             {
+-                return BroadcastToChannelWithGlobalChance(
+-                    ai,
+-                    PlayerbotTextMgr::instance().GetBotText("broadcast_looting_item_normal", placeholders),
+-                    { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
+-                );
++                return BroadcastTemplate(ai, "broadcast_looting_item_normal", placeholders,
++                    { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} });
+             }
+             break;
+         case ITEM_QUALITY_UNCOMMON:
+             if (urand(1, sPlayerbotAIConfig.broadcastChanceMaxValue) <= sPlayerbotAIConfig.broadcastChanceLootingItemUncommon)
+             {
+-                return BroadcastToChannelWithGlobalChance(
+-                    ai,
+-                    PlayerbotTextMgr::instance().GetBotText("broadcast_looting_item_uncommon", placeholders),
+-                    { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
+-                );
++                return BroadcastTemplate(ai, "broadcast_looting_item_uncommon", placeholders,
++                    { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} });
+             }
+             break;
+         case ITEM_QUALITY_RARE:
+             if (urand(1, sPlayerbotAIConfig.broadcastChanceMaxValue) <= sPlayerbotAIConfig.broadcastChanceLootingItemRare)
+             {
+-                return BroadcastToChannelWithGlobalChance(
+-                    ai,
+-                    PlayerbotTextMgr::instance().GetBotText("broadcast_looting_item_rare", placeholders),
+-                    { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
+-                );
++                return BroadcastTemplate(ai, "broadcast_looting_item_rare", placeholders,
++                    { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} });
+             }
+             break;
+         case ITEM_QUALITY_EPIC:
+             if (urand(1, sPlayerbotAIConfig.broadcastChanceMaxValue) <= sPlayerbotAIConfig.broadcastChanceLootingItemEpic)
+             {
+-                return BroadcastToChannelWithGlobalChance(
+-                    ai,
+-                    PlayerbotTextMgr::instance().GetBotText("broadcast_looting_item_epic", placeholders),
+-                    { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
+-                );
++                return BroadcastTemplate(ai, "broadcast_looting_item_epic", placeholders,
++                    { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} });
+             }
+             break;
+         case ITEM_QUALITY_LEGENDARY:
+             if (urand(1, sPlayerbotAIConfig.broadcastChanceMaxValue) <= sPlayerbotAIConfig.broadcastChanceLootingItemLegendary)
+             {
+-                return BroadcastToChannelWithGlobalChance(
+-                    ai,
+-                    PlayerbotTextMgr::instance().GetBotText("broadcast_looting_item_legendary", placeholders),
+-                    { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
+-                );
++                return BroadcastTemplate(ai, "broadcast_looting_item_legendary", placeholders,
++                    { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} });
+             }
+             break;
+         case ITEM_QUALITY_ARTIFACT:
+             if (urand(1, sPlayerbotAIConfig.broadcastChanceMaxValue) <= sPlayerbotAIConfig.broadcastChanceLootingItemArtifact)
+             {
+-                return BroadcastToChannelWithGlobalChance(
+-                    ai,
+-                    PlayerbotTextMgr::instance().GetBotText("broadcast_looting_item_artifact", placeholders),
+-                    { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
+-                );
++                return BroadcastTemplate(ai, "broadcast_looting_item_artifact", placeholders,
++                    { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} });
+             }
+             break;
+         default:
+@@ -280,11 +288,8 @@ bool BroadcastHelper::BroadcastQuestAccepted(PlayerbotAI* ai, Player* bot, Quest
+         placeholders["%my_race"] = ai->GetChatHelper()->FormatRace(bot->getRace());
+         placeholders["%my_level"] = std::to_string(bot->GetLevel());
+ 
+-        return BroadcastToChannelWithGlobalChance(
+-            ai,
+-            PlayerbotTextMgr::instance().GetBotText("broadcast_quest_accepted_generic", placeholders),
+-            { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
+-        );
++        return BroadcastTemplate(ai, "broadcast_quest_accepted_generic", placeholders,
++            { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} });
+     }
+ 
+     return false;
+@@ -312,20 +317,14 @@ bool BroadcastHelper::BroadcastQuestUpdateAddKill(PlayerbotAI* ai, Player* bot,
+     if (availableCount < requiredCount
+         && urand(1, sPlayerbotAIConfig.broadcastChanceMaxValue) <= sPlayerbotAIConfig.broadcastChanceQuestUpdateObjectiveProgress)
+     {
+-        return BroadcastToChannelWithGlobalChance(
+-            ai,
+-            PlayerbotTextMgr::instance().GetBotText("broadcast_quest_update_add_kill_objective_progress", placeholders),
+-            { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
+-        );
++        return BroadcastTemplate(ai, "broadcast_quest_update_add_kill_objective_progress", placeholders,
++            { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} });
+     }
+     else if (availableCount == requiredCount
+         && urand(1, sPlayerbotAIConfig.broadcastChanceMaxValue) <= sPlayerbotAIConfig.broadcastChanceQuestUpdateObjectiveCompleted)
+     {
+-        return BroadcastToChannelWithGlobalChance(
+-            ai,
+-            PlayerbotTextMgr::instance().GetBotText("broadcast_quest_update_add_kill_objective_completed", placeholders),
+-            { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
+-        );
++        return BroadcastTemplate(ai, "broadcast_quest_update_add_kill_objective_completed", placeholders,
++            { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} });
+     }
+ 
+     return false;
+@@ -354,20 +353,14 @@ bool BroadcastHelper::BroadcastQuestUpdateAddItem(PlayerbotAI* ai, Player* bot,
+     if (availableCount < requiredCount
+         && urand(1, sPlayerbotAIConfig.broadcastChanceMaxValue) <= sPlayerbotAIConfig.broadcastChanceQuestUpdateObjectiveProgress)
+     {
+-        return BroadcastToChannelWithGlobalChance(
+-            ai,
+-            PlayerbotTextMgr::instance().GetBotText("broadcast_quest_update_add_item_objective_progress", placeholders),
+-            { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
+-        );
++        return BroadcastTemplate(ai, "broadcast_quest_update_add_item_objective_progress", placeholders,
++            { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} });
+     }
+     else if (availableCount == requiredCount
+         && urand(1, sPlayerbotAIConfig.broadcastChanceMaxValue) <= sPlayerbotAIConfig.broadcastChanceQuestUpdateObjectiveCompleted)
+     {
+-        return BroadcastToChannelWithGlobalChance(
+-            ai,
+-            PlayerbotTextMgr::instance().GetBotText("broadcast_quest_update_add_item_objective_completed", placeholders),
+-            { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
+-        );
++        return BroadcastTemplate(ai, "broadcast_quest_update_add_item_objective_completed", placeholders,
++            { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }, BotWorldBanter::Event::LastItem, itemLinkFormatted);
+     }
+ 
+     return false;
+@@ -389,11 +382,8 @@ bool BroadcastHelper::BroadcastQuestUpdateFailedTimer(PlayerbotAI* ai, Player* b
+         placeholders["%my_race"] = ai->GetChatHelper()->FormatRace(bot->getRace());
+         placeholders["%my_level"] = std::to_string(bot->GetLevel());
+ 
+-        return BroadcastToChannelWithGlobalChance(
+-            ai,
+-            PlayerbotTextMgr::instance().GetBotText("broadcast_quest_update_failed_timer", placeholders),
+-            { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
+-        );
++        return BroadcastTemplate(ai, "broadcast_quest_update_failed_timer", placeholders,
++            { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} });
+     }
+ 
+     return false;
+@@ -415,11 +405,8 @@ bool BroadcastHelper::BroadcastQuestUpdateComplete(PlayerbotAI* ai, Player* bot,
+         placeholders["%my_race"] = ai->GetChatHelper()->FormatRace(bot->getRace());
+         placeholders["%my_level"] = std::to_string(bot->GetLevel());
+ 
+-        return BroadcastToChannelWithGlobalChance(
+-            ai,
+-            PlayerbotTextMgr::instance().GetBotText("broadcast_quest_update_complete", placeholders),
+-            { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
+-        );
++        return BroadcastTemplate(ai, "broadcast_quest_update_complete", placeholders,
++            { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} });
+     }
+ 
+     return false;
+@@ -441,11 +428,8 @@ bool BroadcastHelper::BroadcastQuestTurnedIn(PlayerbotAI* ai, Player* bot, Quest
+         placeholders["%my_race"] = ai->GetChatHelper()->FormatRace(bot->getRace());
+         placeholders["%my_level"] = std::to_string(bot->GetLevel());
+ 
+-        return BroadcastToChannelWithGlobalChance(
+-            ai,
+-            PlayerbotTextMgr::instance().GetBotText("broadcast_quest_turned_in", placeholders),
+-            { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
+-        );
++        return BroadcastTemplate(ai, "broadcast_quest_turned_in", placeholders,
++            { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }, BotWorldBanter::Event::TurnIn, placeholders.at("%quest_link"));
+     }
+ 
+     return false;
+@@ -475,11 +459,8 @@ bool BroadcastHelper::BroadcastKill(PlayerbotAI* ai, Player* bot, Creature *crea
+     {
+         if (urand(1, sPlayerbotAIConfig.broadcastChanceMaxValue) <= sPlayerbotAIConfig.broadcastChanceKillPet)
+         {
+-            return BroadcastToChannelWithGlobalChance(
+-                ai,
+-                PlayerbotTextMgr::instance().GetBotText("broadcast_killed_pet", placeholders),
+-                { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
+-            );
++            return BroadcastTemplate(ai, "broadcast_killed_pet", placeholders,
++                { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} });
+         }
+     }
+     else if (creature->IsPlayer())
+@@ -488,11 +469,8 @@ bool BroadcastHelper::BroadcastKill(PlayerbotAI* ai, Player* bot, Creature *crea
+         {
+             placeholders["%victim_class"] = ai->GetChatHelper()->FormatClass(creature->getClass());
+ 
+-            return BroadcastToChannelWithGlobalChance(
+-                ai,
+-                PlayerbotTextMgr::instance().GetBotText("broadcast_killed_player", placeholders),
+-                { {TO_WORLD_DEFENSE, 50}, {TO_LOCAL_DEFENSE, 50}, {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
+-            );
++            return BroadcastTemplate(ai, "broadcast_killed_player", placeholders,
++                { {TO_WORLD_DEFENSE, 50}, {TO_LOCAL_DEFENSE, 50}, {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} });
+         }
+     }
+     else
+@@ -502,61 +480,43 @@ bool BroadcastHelper::BroadcastKill(PlayerbotAI* ai, Player* bot, Creature *crea
+             case CREATURE_ELITE_NORMAL:
+                 if (urand(1, sPlayerbotAIConfig.broadcastChanceMaxValue) <= sPlayerbotAIConfig.broadcastChanceKillNormal)
+                 {
+-                    return BroadcastToChannelWithGlobalChance(
+-                        ai,
+-                        PlayerbotTextMgr::instance().GetBotText("broadcast_killed_normal", placeholders),
+-                        { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
+-                    );
++                    return BroadcastTemplate(ai, "broadcast_killed_normal", placeholders,
++                        { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} });
+                 }
+                 break;
+             case CREATURE_ELITE_ELITE:
+                 if (urand(1, sPlayerbotAIConfig.broadcastChanceMaxValue) <= sPlayerbotAIConfig.broadcastChanceKillElite)
+                 {
+-                    return BroadcastToChannelWithGlobalChance(
+-                        ai,
+-                        PlayerbotTextMgr::instance().GetBotText("broadcast_killed_elite", placeholders),
+-                        { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
+-                    );
++                    return BroadcastTemplate(ai, "broadcast_killed_elite", placeholders,
++                        { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} });
+                 }
+                 break;
+             case CREATURE_ELITE_RAREELITE:
+                 if (urand(1, sPlayerbotAIConfig.broadcastChanceMaxValue) <= sPlayerbotAIConfig.broadcastChanceKillRareelite)
+                 {
+-                    return BroadcastToChannelWithGlobalChance(
+-                        ai,
+-                        PlayerbotTextMgr::instance().GetBotText("broadcast_killed_rareelite", placeholders),
+-                        { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
+-                    );
++                    return BroadcastTemplate(ai, "broadcast_killed_rareelite", placeholders,
++                        { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} });
+                 }
+                 break;
+             case CREATURE_ELITE_WORLDBOSS:
+                 if (urand(1, sPlayerbotAIConfig.broadcastChanceMaxValue) <= sPlayerbotAIConfig.broadcastChanceKillWorldboss)
+                 {
+-                    return BroadcastToChannelWithGlobalChance(
+-                        ai,
+-                        PlayerbotTextMgr::instance().GetBotText("broadcast_killed_worldboss", placeholders),
+-                        { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
+-                    );
++                    return BroadcastTemplate(ai, "broadcast_killed_worldboss", placeholders,
++                        { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} });
+                 }
+                 break;
+             case CREATURE_ELITE_RARE:
+                 if (urand(1, sPlayerbotAIConfig.broadcastChanceMaxValue) <= sPlayerbotAIConfig.broadcastChanceKillRare)
+                 {
+-                    return BroadcastToChannelWithGlobalChance(
+-                        ai,
+-                        PlayerbotTextMgr::instance().GetBotText("broadcast_killed_rare", placeholders),
+-                        { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
+-                    );
++                    return BroadcastTemplate(ai, "broadcast_killed_rare", placeholders,
++                        { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} });
+                 }
+                 break;
+             case CREATURE_UNKNOWN:
+                 if (urand(1, sPlayerbotAIConfig.broadcastChanceMaxValue) <= sPlayerbotAIConfig.broadcastChanceKillUnknown)
+                 {
+-                    return BroadcastToChannelWithGlobalChance(
+-                        ai,
+-                        PlayerbotTextMgr::instance().GetBotText("broadcast_killed_unknown", placeholders),
+-                        { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
+-                    );
++                    return BroadcastTemplate(ai, "broadcast_killed_unknown", placeholders,
++                        { {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} });
+                 }
+                 break;
+             default:
+@@ -585,29 +545,20 @@ bool BroadcastHelper::BroadcastLevelup(PlayerbotAI* ai, Player* bot)
+     if (level == sPlayerbotAIConfig.randomBotMaxLevel
+         && urand(1, sPlayerbotAIConfig.broadcastChanceMaxValue) <= sPlayerbotAIConfig.broadcastChanceLevelupMaxLevel)
+     {
+-        return BroadcastToChannelWithGlobalChance(
+-            ai,
+-            PlayerbotTextMgr::instance().GetBotText("broadcast_levelup_max_level", placeholders),
+-            { {TO_GUILD, 30}, {TO_WORLD, 90}, {TO_GENERAL, 100} }
+-        );
++        return BroadcastTemplate(ai, "broadcast_levelup_max_level", placeholders,
++            { {TO_GUILD, 30}, {TO_WORLD, 90}, {TO_GENERAL, 100} });
+     }
+     // It's divisible by 10
+     else if (level % 10 == 0
+         && urand(1, sPlayerbotAIConfig.broadcastChanceMaxValue) <= sPlayerbotAIConfig.broadcastChanceLevelupTenX)
+     {
+-        return BroadcastToChannelWithGlobalChance(
+-            ai,
+-            PlayerbotTextMgr::instance().GetBotText("broadcast_levelup_10x", placeholders),
+-            { {TO_GUILD, 50}, {TO_WORLD, 90}, {TO_GENERAL, 100} }
+-        );
++        return BroadcastTemplate(ai, "broadcast_levelup_10x", placeholders,
++            { {TO_GUILD, 50}, {TO_WORLD, 90}, {TO_GENERAL, 100} });
+     }
+     else if (urand(1, sPlayerbotAIConfig.broadcastChanceMaxValue) <= sPlayerbotAIConfig.broadcastChanceLevelupGeneric)
+     {
+-        return BroadcastToChannelWithGlobalChance(
+-            ai,
+-            PlayerbotTextMgr::instance().GetBotText("broadcast_levelup_generic", placeholders),
+-            { {TO_GUILD, 90}, {TO_WORLD, 90}, {TO_GENERAL, 100} }
+-        );
++        return BroadcastTemplate(ai, "broadcast_levelup_generic", placeholders,
++            { {TO_GUILD, 90}, {TO_WORLD, 90}, {TO_GENERAL, 100} }, BotWorldBanter::Event::Level, std::to_string(level));
+     }
+ 
+     return false;
+@@ -704,11 +655,8 @@ bool BroadcastHelper::BroadcastSuggestInstance(PlayerbotAI* ai, std::vector<std:
+         placeholders["%my_race"] = ai->GetChatHelper()->FormatRace(bot->getRace());
+         placeholders["%my_level"] = std::to_string(bot->GetLevel());
+ 
+-        return BroadcastToChannelWithGlobalChance(
+-            ai,
+-            PlayerbotTextMgr::instance().GetBotText("suggest_instance", placeholders),
+-            { {TO_LOOKING_FOR_GROUP, 50}, {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
+-        );
++        return BroadcastTemplate(ai, "suggest_instance", placeholders,
++            { {TO_LOOKING_FOR_GROUP, 50}, {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} });
+     }
+ 
+     return false;
+@@ -733,11 +681,8 @@ bool BroadcastHelper::BroadcastSuggestQuest(PlayerbotAI* ai, std::vector<uint32>
+         placeholders["%my_race"] = ai->GetChatHelper()->FormatRace(bot->getRace());
+         placeholders["%my_level"] = std::to_string(bot->GetLevel());
+ 
+-        return BroadcastToChannelWithGlobalChance(
+-            ai,
+-            PlayerbotTextMgr::instance().GetBotText("suggest_quest", placeholders),
+-            { {TO_LOOKING_FOR_GROUP, 50}, {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
+-        );
++        return BroadcastTemplate(ai, "suggest_quest", placeholders,
++            { {TO_LOOKING_FOR_GROUP, 50}, {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} });
+     }
+ 
+     return false;
+@@ -790,11 +735,8 @@ bool BroadcastHelper::BroadcastSuggestGrindReputation(PlayerbotAI* ai, std::vect
+         placeholders["%my_race"] = ai->GetChatHelper()->FormatRace(bot->getRace());
+         placeholders["%my_level"] = std::to_string(bot->GetLevel());
+ 
+-        return BroadcastToChannelWithGlobalChance(
+-            ai,
+-            PlayerbotTextMgr::instance().GetBotText("suggest_faction", placeholders),
+-            { {TO_LOOKING_FOR_GROUP, 50}, {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} }
+-        );
++        return BroadcastTemplate(ai, "suggest_faction", placeholders,
++            { {TO_LOOKING_FOR_GROUP, 50}, {TO_GUILD, 50}, {TO_WORLD, 50}, {TO_GENERAL, 100} });
+     }
+ 
+     return false;
+@@ -844,11 +786,8 @@ bool BroadcastHelper::BroadcastSuggestSomething(PlayerbotAI* ai, Player* bot)
+         placeholders["%my_race"] = ai->GetChatHelper()->FormatRace(bot->getRace());
+         placeholders["%my_level"] = std::to_string(bot->GetLevel());
+ 
+-        return BroadcastToChannelWithGlobalChance(
+-            ai,
+-            PlayerbotTextMgr::instance().GetBotText("suggest_something", placeholders),
+-            { {TO_GUILD, 10}, {TO_WORLD, 70}, {TO_GENERAL, 100} }
+-        );
++        return BroadcastTemplate(ai, "suggest_something", placeholders,
++            { {TO_GUILD, 10}, {TO_WORLD, 70}, {TO_GENERAL, 100} }, BotWorldBanter::Event::Travel);
+     }
+ 
+     return false;
+diff --git a/src/Util/BroadcastHelper.h b/src/Util/BroadcastHelper.h
+index b6ee0ffa237bc7629a7bb0cff0a74f394ec22a08..b2c34fa5007c8113b83ac766c0f58e095478deaf 100644
+--- a/src/Util/BroadcastHelper.h
++++ b/src/Util/BroadcastHelper.h
+@@ -14,6 +14,11 @@
+ #include <utility>
+ #include <vector>
+ 
++namespace BotWorldBanter
++{
++    struct Cue;
++}
++
+ class PlayerbotAI;
+ class Player;
+ class Quest;
+@@ -48,7 +53,8 @@ public:
+     static bool BroadcastToChannelWithGlobalChance(
+         PlayerbotAI* ai,
+         std::string message,
+-        std::list<std::pair<ToChannel, uint32_t>> toChannels
++        std::list<std::pair<ToChannel, uint32_t>> toChannels,
++        BotWorldBanter::Cue const* cue = nullptr
+     );
+     static bool BroadcastLootingItem(
+         PlayerbotAI* ai,
