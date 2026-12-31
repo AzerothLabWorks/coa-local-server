@@ -3,6 +3,18 @@
 This records the maintained reference realm and published preservation recipes, not a claim that all
 upstream CoA content is complete. The reference realm and community installer have separate verification records.
 
+## December 30 gathering, Beetle Form, weather and World chat
+
+| Change | What to verify on the deployed build |
+| --- | --- |
+| Night Elf gathering | Check the paths from Aldrassil toward Dolanaar for herbs and the hills near Shadowthread Cave for copper. The [five pools](../snapshots/g1-20261230/README.md#night-elf-gathering) add at most ten active nodes. |
+| Venomancer Beetle Form | Attack after shifting. The server now tells the client to hide weapons for the beetle model. Check the weapon again after leaving the form. |
+| Weather | [Twelve new zones](weather-pilot.md#where-to-look) share the original rain, snow and sandstorm profiles. Watch how storms start and fade. |
+| World chat | [Bot dialogue](playerbots.md#world-chat) varies by speaker, activity and weather. Check repetition and whether replies make sense when you read them in sequence. |
+
+The [deployment checks](g1-verification.md#december-30-deployment) passed. Player feedback on the
+new behavior is pending. The player saw a Stranglethorn rainstorm before the expansion.
+
 ## December 26 Jewelcrafting, travel and Dragon Leap
 
 - **Prospecting.** CoA Jewelcrafters learn Prospecting at character level 5 or higher with at least
@@ -183,14 +195,9 @@ configuration and client compatibility preserved. No client/addon update was nee
 [verification](g1-verification.md#latest-deployed-source-preservation-g1-20261203) for exact counts,
 fixture corrections, unavailable checks and remaining gameplay acceptance.
 
-The deployed [weather pilot](weather-pilot.md) adds configurable weather behavior in Stranglethorn,
-Winterspring and Tanaris. Rebuild, isolated native checks and startup checks passed. On December 4 the
-player observed a Tanaris sandstorm and confirmed that it looked immersive. This is visual acceptance
-for that observed sandstorm, not measured performance, audio or full weather-cycle certification.
-Stranglethorn rain and Winterspring snow have not yet been observed by the player. Preserve
-`CoA.WeatherPilot.Enable = 1` for the opted-in reference realm.
-The report of roughly forty minutes in Stranglethorn without a heavy storm remains open. This refresh
-preserved the pilot but did not diagnose or change its cadence.
+The original [weather pilot](weather-pilot.md) covered Stranglethorn Vale, Winterspring and Tanaris.
+The player confirmed a Tanaris sandstorm on December 4 and later saw a Stranglethorn rainstorm.
+A previous forty-minute visit without heavy rain illustrates why one visit cannot establish storm timing.
 
 ## November 29 ground-target attack summons
 

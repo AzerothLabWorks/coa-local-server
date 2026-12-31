@@ -15,6 +15,7 @@ SNAPSHOTS = {
     "g1-20261220": "e49fef4279e96d0de5ea087411461df7e432da7b",
     "g1-20261224": "e49fef4279e96d0de5ea087411461df7e432da7b",
     "g1-20261226": "76b79e2f65f17607a70eb545a22bc74f2eadddb3",
+    "g1-20261230": "76b79e2f65f17607a70eb545a22bc74f2eadddb3",
 }
 
 
@@ -56,8 +57,10 @@ class SnapshotPackage:
             self.assertTrue(item["repository"].startswith("https://github.com/"))
         self.assertEqual(self.manifest["core"]["base_revision"],
                          SNAPSHOTS[self.snapshot_id])
-        self.assertEqual(self.manifest["playerbots"]["source_files_verified"],
-                         1563 if self.snapshot_id >= "g1-20261220" else 1559)
+        expected_files = 1563 if self.snapshot_id >= "g1-20261220" else 1559
+        if self.snapshot_id == "g1-20261230":
+            expected_files = 1567
+        self.assertEqual(self.manifest["playerbots"]["source_files_verified"], expected_files)
 
     def test_installer_not_silently_promoted(self):
         self.assertFalse(self.manifest["installer_default"])
@@ -151,6 +154,55 @@ class SnapshotPackage:
         for relative in self.manifest["files"]:
             self.assertNotIn(Path(relative).suffix.lower(),
                              {".dbc", ".mpq", ".m2", ".skin", ".exe", ".dll", ".sql", ".gz", ".dmp"})
+
+
+class December30Update(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.snapshot = ROOT / "snapshots" / "g1-20261230"
+        cls.release = json.loads((cls.snapshot / "manifest.json").read_text())
+
+    def test_incremental_paths_start_and_finish_on_the_published_trees(self):
+        previous = json.loads((self.snapshot.parent / "g1-20261226/manifest.json").read_text())
+        for component in ("core", "playerbots"):
+            update = self.release["incremental_updates"][component]
+            self.assertEqual(update["from_tree"], previous[component]["expected_tree"])
+            self.assertEqual(update["expected_tree"], self.release[component]["expected_tree"])
+            patch = (self.snapshot / update["file"]).resolve()
+            self.assertEqual(patch.parent, ROOT / "source-patches")
+            self.assertEqual(hashlib.sha256(patch.read_bytes()).hexdigest(), update["sha256"])
+            self.assertEqual(patch.stat().st_size, update["bytes"])
+            stats = subprocess.check_output(["git", "apply", "--numstat", str(patch)], text=True)
+            self.assertTrue(stats.strip())
+            self.assertNotIn("GIT binary patch", patch.read_text())
+
+    def test_world_update_matches_both_patches_and_the_ledger(self):
+        update = self.release["world_update"]
+        sql = (self.snapshot / update["file"]).resolve()
+        self.assertEqual(sql, ROOT / "sql" / Path(update["core_path"]).name)
+        content = sql.read_bytes()
+        self.assertEqual(hashlib.sha256(content).hexdigest(), update["sha256"])
+        self.assertEqual(hashlib.sha1(content).hexdigest().upper(), update["sha1"])
+        incremental = self.release["incremental_updates"]["core"]["file"]
+        for patch in (self.release["core"]["patch"], incremental):
+            start = "+++ b/" + update["core_path"] + "\n"
+            diff = (self.snapshot / patch).read_text()
+            self.assertEqual(diff.count(start), 1)
+            block = diff.split(start)[1].split("diff --git ", 1)[0]
+            lines = [s[1:] for s in block.splitlines(keepends=True) if s.startswith("+")]
+            self.assertEqual("".join(lines).encode(), content)
+        result = json.loads((self.snapshot / self.release["deployment_evidence"]).read_text())
+        self.assertEqual(result["migration"]["sha1"], update["sha1"])
+        self.assertEqual(len(result["native_scenarios"]), 16)
+        self.assertEqual(sum(result["native_scenarios"].values()), result["assertions"])
+
+    def test_weather_and_banter_settings(self):
+        settings = json.loads((self.snapshot / self.release["settings"]).read_text())["settings"]
+        self.assertEqual(settings["modules/coa.conf"]["CoA.WeatherPilot.Expansion"], "1")
+        bots = settings["modules/playerbots.conf"]
+        for key, value in {"Enabled": "1", "AmbientPacing": "1", "WorldBanter": "1",
+                           "TemplateMinutes": "45", "BanterReplyPercent": "18"}.items():
+            self.assertEqual(bots["AiPlayerbot.SocialChat." + key], value)
 
 
 class DecemberRefresh(unittest.TestCase):

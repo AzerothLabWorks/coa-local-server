@@ -14,18 +14,20 @@ Allow time for backup, migrations, full bot startup, realm heartbeat and cache r
 
 ## Preserve the current G1 snapshot
 
-Read `snapshots/g1-20261226/README.md` and `reference-settings.json` when preparing an update or recovery.
+Read `snapshots/g1-20261230/README.md` and `reference-settings.json` when preparing an update or recovery.
 The reference realm now uses 1,500 bots, additive bot population preservation, twenty active character slots,
 spell-name/ID ground-target casting including eligible temporary attack summons, original Blood Elf/Draenei
-starts, the opted-in three-zone weather pilot,
+starts, the opted-in 15-zone weather pilot, scripted World banter,
 outdoor escort jogging and skill/tool-aware tree alerts. Retain the earlier profession, dungeon and client work.
 Compare the actual active runtime and deployment records; a newer qualified snapshot may supersede this one.
 Retain the December 24 silent temporary grants for Warpdagger and Echo Rune, including both native
 regression scenarios. Preserve the December 26 Jewelcrafting login and threshold checks, faction and shared Retreat Stone
 grants, the Dragon Leap targeting exception and their native scenarios. Keep the reviewed database
 supplement with the historical SQL selection. Check the current ledger before future updates.
-Keep the comparison against the prior binary and pending in-game checks in the
-[verification guide](docs/g1-verification.md#latest-deployed-source-preservation-g1-20261226).
+Preserve the Beetle Form weapon flag, both matching World chat patches, regional weather settings
+and the five gathering pools. Check spawn and pool ownership before world updates. Keep the
+prior binary comparisons and pending gameplay checks in the
+[verification guide](docs/g1-verification.md#december-30-deployment).
 
 Preserve the December 19 Jewelcrafting/Inscription restoration patch and opted-in profession setting
 documented in `docs/g1-updates.md` when carrying the December 20 deployed runtime forward.

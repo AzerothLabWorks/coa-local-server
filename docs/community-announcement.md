@@ -1,6 +1,6 @@
 # Community announcement
 
-The text below covers the frozen `g1-20261118` installer, December 26 source-preservation snapshot
+The text below covers the frozen `g1-20261118` installer, December 30 source snapshot
 and separately versioned client packages. The verification guide identifies the scope of each release.
 
 ---
@@ -39,8 +39,12 @@ been testing through ordinary questing and dungeon runs:
 My reference realm runs 1,500 bots and supports twenty active characters on one account. The population
 is an observed result on my system. More dungeon/class testing remains active, including authored bot talent
 coverage beyond level 60. The December 26 server update passed focused checks for Prospecting, Stones of
-Retreat and Dragon Leap. I still need to try all three in game. You can reconstruct the updated server
-from the December 26 snapshot. The packaged installer still uses November 18.
+Retreat and Dragon Leap. I still need to try all three in game.
+
+The December 30 build adds herbs and copper around Shadowglen, brings storms to 12 more zones and
+gives bots more varied scripted World chat. It also fixes the weapon that sticks out of Beetle Form
+when a Venomancer attacks. All four passed server checks. I still need to try them in game.
+The packaged installer still uses November 18.
 
 This is a **source release with setup tools** for local play. You'll need Ubuntu/Linux or WSL2, Docker, and
 your own compatible CoA client and matching extracted data. Data preparation still requires a separate
@@ -49,7 +53,7 @@ WeakAuras and environmental graphics have their own setup instructions.
 
 - [Current server source and installation guide](https://github.com/AzerothLabWorks/coa-local-server)
 - [Pinned November 18 source recipe](https://github.com/AzerothLabWorks/coa-local-server/blob/main/releases/g1-20261118/manifest.json)
-- [Latest maintained source snapshot](https://github.com/AzerothLabWorks/coa-local-server/blob/main/snapshots/g1-20261226/README.md)
+- [Latest maintained source snapshot](https://github.com/AzerothLabWorks/coa-local-server/blob/main/snapshots/g1-20261230/README.md)
 - [Four companion addon downloads](https://github.com/AzerothLabWorks/addons/releases/tag/g1-20261029)
 - [CoA Gear Advisor 1.0.1 download](https://github.com/AzerothLabWorks/addons/releases/download/gear-advisor-1.0.1/CoAGearAdvisor-1.0.1.zip) and [release notes](https://github.com/AzerothLabWorks/addons/releases/tag/gear-advisor-1.0.1)
 - [WeakAuras for CoA download and setup](https://github.com/AzerothLabWorks/addons/blob/main/docs/weakauras-coa.md)

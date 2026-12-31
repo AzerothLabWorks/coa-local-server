@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "scope": "Offline publication checks for the December 30 build. Only the pinned source objects and published files are required for reconstruction.",
+  "publication_date": "2026-12-31",
+  "source_trees": {
+    "core": {
+      "upstream_base": "76b79e2f65f17607a70eb545a22bc74f2eadddb3",
+      "cumulative": "2803349ffb2015e2a1c67456210337937519bf19",
+      "from_december_26": "2803349ffb2015e2a1c67456210337937519bf19"
+    },
+    "playerbots": {
+      "upstream_base": "619a06fc795a7220fd5c27d5a5aa4a2fbe383b72",
+      "cumulative": "f587c76e16fda02b3ced3acc20affecaed5e2505",
+      "from_december_26": "f587c76e16fda02b3ced3acc20affecaed5e2505"
+    }
+  },
+  "playerbots_files_and_executable_bits_matched": 1567,
+  "reference_settings_compared": 126,
+  "world_sql_copy_byte_identical": true,
+  "install_recipe_changed": false,
+  "standalone_harnesses_passed": [
+    "g1_weather_pilot",
+    "g1_world_banter",
+    "g1_social_adapter",
+    "g1_social_pacing",
+    "g1_social_replies",
+    "g1_world_pvp_pilot",
+    "g1_party_social"
+  ],
+  "scope_limit": "Harnesses use test doubles. No claim about rendered client behavior or the timing of live conversations."
+}

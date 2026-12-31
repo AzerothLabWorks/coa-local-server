@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "snapshot_id": "g1-20261230",
+  "deployment_date": "2026-12-30",
+  "timezone": "America/Phoenix",
+  "scope": "Reference realm upgrade from December 26. Server checks only.",
+  "native_scenarios": {
+    "g1-beetle-form-hide-weapons": 12,
+    "g1-groundcast-dragon-leap-name": 5,
+    "g1-jewelcrafting-prospecting": 19,
+    "g1-shadowglen-gathering": 102,
+    "g1-weather-badlands": 11,
+    "g1-weather-dun-morogh": 12,
+    "g1-weather-elwynn": 12,
+    "g1-weather-stranglethorn": 17,
+    "g1-weather-tanaris": 17,
+    "g1-weather-winterspring": 17,
+    "g1-weather-zangarmarsh": 11,
+    "venomancer-burrow-model-hides-weapons": 5,
+    "venomancer-ealdir-disguise-survives-forms-9383": 14,
+    "venomancer-forms-keep-action-bar": 11,
+    "venomancer-spider-form-weapon-swap-damage-8864": 8,
+    "venomancer-spider-lord-model": 12
+  },
+  "assertions": 285,
+  "gathering": {
+    "locations": 34,
+    "ground_checks": 102,
+    "herb_pools": 3,
+    "copper_pools": 2,
+    "max_per_pool": 2
+  },
+  "recovery": {
+    "database_count": 4,
+    "encrypted_copy_verified": true,
+    "tables_verified": 678,
+    "clone_rollback_verified": true
+  },
+  "migration": {
+    "reference_prior": "g1-20261226",
+    "changes": {
+      "acore_world.gameobject": 34,
+      "acore_world.pool_gameobject": 34,
+      "acore_world.pool_template": 5,
+      "acore_world.updates": 1
+    },
+    "sha1": "1895DBB1E9B860C5778E51F69EF0B642597476C4",
+    "state": "PENDING"
+  },
+  "pre_login": {
+    "human_progress_preserved": true,
+    "bot_identities_preserved": true,
+    "playerbot_profiles_preserved": true,
+    "no_prior_worldforged_claims_lost": true
+  },
+  "readiness": {
+    "bots_online": 1500,
+    "stable_seconds": 120,
+    "realm_flag": 0,
+    "login_and_world_listening": true,
+    "realm_ready_seconds": 30,
+    "loaded_pools": {
+      "Gameobjects In Pools": 33317,
+      "Objects Pools": 9547
+    },
+    "prior_spell_proc_warnings": 7,
+    "new_pilot_errors": 0
+  },
+  "client_changes": false,
+  "client_playtest": "pending",
+  "fresh_install": "not qualified"
+}

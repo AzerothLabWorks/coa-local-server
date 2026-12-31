@@ -18,6 +18,20 @@ level, prerequisite and point checks; manually selected builds are preserved. Cu
 stop at level 60 even though bots can level to 80, so complete endgame talent coverage remains an improvement
 area rather than an advertised guarantee.
 
+## World chat
+
+Use `/join World` to listen while questing. With the [December 30 core and Playerbots patches](../snapshots/g1-20261230/README.md),
+bots can talk about a level, a quest turn-in, a full bag or the weather where they are outdoors.
+A bot keeps one of four writing styles. Another bot on the same team can answer once, using a later
+ambient message opportunity. The server chooses from scripted lines without an external AI service.
+
+The [reference configuration](../snapshots/g1-20261230/reference-settings.json) sets
+`AiPlayerbot.SocialChat.WorldBanter = 1` with `Enabled` and `AmbientPacing` enabled in the same
+section. A selected template has a 45-minute cooldown. The 18% setting applies to eligible
+opening lines. A queued reply can expire if a different bot has no suitable opportunity to speak.
+These controls share the ambient chat budget. The [World PvP pilot](#world-pvp-pilot) selects
+which bots join War Mode independently of World chat.
+
 ## What the integrated bots do
 
 - Play CoA classes and specializations, with role-aware builds and spell priorities.

@@ -491,8 +491,8 @@ probabilistic chat replies without an external AI API. The local runtime has
 bots spread globally may produce little chatter in the player's current zone.
 
 Players can use `/join World` to hear eligible bots' cross-zone announcements.
-This version broadcasts to World but ignores incoming World messages; it does
-not provide conversations there. General replies are probabilistic and delayed;
+The December 30 build adds [scripted bot replies](playerbots.md#world-chat) to selected World
+announcements. These use a short-lived queue for other bots and do not parse incoming player questions. General replies are probabilistic and delayed;
 a bot's name in a greeting improves the chance of a response. Grouped companions
 suppress some unsolicited ambient suggestions. No chat rates were increased for
 the healer milestone.

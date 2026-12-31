@@ -8,7 +8,24 @@ This project builds on [Conquest-of-AzerothCore/azerothcore-wotlk-coa](https://g
 reviewable version of the integration used by AzerothLabWorks. You supply the compatible game client
 and extracted data; this repository does not contain a full client, character database, or game-data download.
 
-**December 26 G1 update** · [Get the deployed source](snapshots/g1-20261226/README.md) · [Server test results](docs/g1-verification.md#latest-deployed-source-preservation-g1-20261226)
+## December 30 G1 update
+
+**[Get the deployed source](snapshots/g1-20261230/README.md)** · [What to test in game](snapshots/g1-20261230/README.md#playtest-checklist) · [Server checks](docs/g1-verification.md#december-30-deployment)
+
+- **Night Elf gathering.** Look for Peacebloom and Silverleaf along the path from Aldrassil toward
+  Dolanaar. Try the slopes near Shadowthread Cave for Copper Veins. Five pools rotate through 34
+  locations, with up to six herbs and four veins active at once.
+- **Venomancer Beetle Form.** Your weapon should stay hidden when you attack and reappear in normal
+  form. You keep the weapon equipped throughout.
+- **[Weather](docs/weather-pilot.md#where-to-look).** Twelve more zones now get storms, bringing the
+  total to 15. Look for rain in Darkshore, snow in Dun Morogh and sandstorms in the Badlands.
+- **[World chat](docs/playerbots.md#world-chat).** Bots have four speaking styles, can comment on
+  local weather and sometimes answer another bot. All lines are scripted.
+
+G1 passed 285 automated gameplay assertions and came back online with 1,500 bots. **In-game testing
+of these four changes is pending.** Existing G1 players can log in with the same client.
+
+## December 26 highlights
 
 - **Jewelcrafting.** At level 5 with 20 base Jewelcrafting, CoA characters automatically learn
   **Prospecting**. Already past that point? Log back in to recover the missing spell without
@@ -18,11 +35,11 @@ and extracted data; this repository does not contain a full client, character da
 - **Dragon Leap.** Select a living enemy in view and use `/s .casttarget Dragon Leap` to aim at its
   position. The usual range and cooldown rules apply.
 
-The server checks passed for all three changes. [In-game checks are pending](snapshots/g1-20261226/README.md#check-in-game).
+The server checks passed for the December 26 changes. [In-game checks are pending](snapshots/g1-20261226/README.md#check-in-game).
 Players have already confirmed the Book of Artisans refresh and [Warpdagger's same-button swap](snapshots/g1-20261224/README.md#check-the-action-bar-in-game).
 Echo Rune still awaits in-game confirmation.
 
-The refresh includes 146 upstream commits and retains Phoenix time,
+The December 26 refresh included 146 upstream commits. G1 still uses Phoenix time,
 1,500 bots and twenty active character slots. The December 20 update restored
 Jewelcrafting and Inscription, added live Book of Artisans refresh with its companion addon, and
 introduced an opt-in World PvP pilot. The separate Bagnon inventory patch groups sellable grey items first.
@@ -33,8 +50,8 @@ the player confirmed direct entry into creation without selecting the realm agai
 
 **Packaged fresh installer:** [`g1-20261118`](releases/g1-20261118/manifest.json), based on upstream
 `437cf5c65bbb003ae180e9239ed89756e3385579`. It retains its historical defaults and does not install the newer
-snapshot automatically. The cumulative snapshot reconstructs the maintained source from public pins. A fresh
-installation of the December 26 source still needs qualification. See [changes and acceptance](docs/g1-improvements.md).
+snapshot automatically. The [current snapshot](snapshots/g1-20261230/README.md) lets you reconstruct the deployed source
+from public pins. A fresh installation of the December 30 source still needs qualification. See [changes and acceptance](docs/g1-improvements.md).
 
 The recipe freezes source and patches rather than following upstream `main` during installation.
 [Verification](docs/g1-verification.md) distinguishes source/package checks, the deployed realm's tests,
@@ -67,7 +84,7 @@ and gameplay observed on the existing reference realm.
 | Dungeon groups | Tank/healer/DPS recruitment and LFG queues; Classic, Burning Crusade and Wrath enabled with entrance-level checks, completion/reward repairs and an optional objective tracker. |
 | Bot interaction | Non-LLM ambient replies and party status messages, including recovery and resurrection callouts, with pacing limits. |
 | Professions | Four-point crafting/gathering gains; crafting, smelting, mining and skinning capped at two seconds while preserving faster casts. Fishing's channel is unchanged. CoA characters can train Jewelcrafting and Inscription. [Prospecting](source-patches/coa-g1-prospecting.patch) unlocks at level 5 with 20 base Jewelcrafting. The companion Artisans addon refreshes visible trainer recipes and ranks after skill or level changes. |
-| Runemaster action bars | Warpdagger and Echo Rune use their original buttons for Warp and Echo Return. [Update from December 20](snapshots/g1-20261224/README.md#update-a-december-20-source-tree) or use the [current cumulative snapshot](snapshots/g1-20261226/README.md). |
+| Runemaster action bars | Warpdagger and Echo Rune use their original buttons for Warp and Echo Return. [Update from December 20](snapshots/g1-20261224/README.md#update-a-december-20-source-tree) or use the [current cumulative snapshot](snapshots/g1-20261230/README.md). |
 | Stones of Retreat | On first login or one-time catch-up, player characters learn their faction's stones and shared destinations. [Eligibility and settings](snapshots/g1-20261226/README.md#reference-settings). |
 | Character progression | Native talent persistence, the Defiance/Hellfire Imp correction, improved Book of Artisans profession filtering, quest-display resynchronization, and restored original Blood Elf/Draenei starts. |
 | Character selection | The reference realm's November 22 configuration enables 20 active characters on one account/realm using the existing scrolling client list. This is a separate [post-release configuration recipe](docs/character-slots.md), not a change to the frozen installer defaults. |
@@ -76,7 +93,10 @@ and gameplay observed on the existing reference realm.
 | Gathering alerts | Private minimap pings for eligible herbs, minerals and trees. Trees require Find Trees, sufficient Woodcutting, a learned gathering ability and a carried compatible axe. The snapshot includes Gathering Alerts 1.1.0. |
 | Ground-target casting | Opt-in `.casttarget` accepts spell names or IDs for eligible learned ground-target attacks, including Falcon's Call and qualifying temporary attack summons. Dragon Leap supports a selected enemy. Other movement spells and utility summons retain manual aiming; ordinary spell buttons and `/cast` are unchanged. |
 | Outdoor escorts | Opt-in normal jogging for eligible player-bound escort travel, retaining authored pauses and combat behavior. |
-| Weather pilot | Gradual rain in Stranglethorn, snow in Winterspring and sandstorms in Tanaris; other zones keep their normal weather. No new client effects or scripted thunder are added. |
+| Weather pilot | [15 zones](docs/weather-pilot.md#where-to-look) with gradual rain, snow or sandstorms. Other zones keep their usual weather. |
+| Night Elf gathering | [Shadowglen and the Dolanaar road](snapshots/g1-20261230/README.md#night-elf-gathering) have beginner herbs and copper alongside existing trees. |
+| Venomancer Beetle Form | Hides weapon attachments when combat draws the equipped weapon. |
+| World chat | [Scripted bot conversations](docs/playerbots.md#world-chat) use local context, limit repeated lines and allow one delayed follow-up. |
 | Server time | The reference realm uses [Phoenix/MST](docs/server-time.md) year-round, aligning daytime and nighttime with the player’s local clock. Daylight was confirmed in-game on December 18. |
 | Experience potion | The vanity Potion of Experience variant uses a short reuse cooldown; additional potions extend duration while keeping the 25% bonus. Eligibility recognizes current and legacy Resilient Constitution data. |
 | Centaur clan choices | Gelkis and Magram reputation remains character-specific instead of being raised by another character's rival clan choice. |
@@ -160,7 +180,7 @@ release manifests retain their original ten-active-character setting.
   and a read-only audit for preserving it through client updates and recovery.
 - [Venomancer incarnation compatibility](client-patches/coa-venomancer/README.md): a guarded recipe for the
   matching appearance data, using your own compatible client files.
-- [Gathering Alerts 1.1.0](snapshots/g1-20261226/companion-gathering/addon/CoAGatheringAlerts): the three
+- [Gathering Alerts 1.1.0](snapshots/g1-20261230/companion-gathering/addon/CoAGatheringAlerts): the three
   updated addon files for [tree alerts](docs/travel-gathering.md). The older addon release below remains unchanged.
 - [Book of Artisans live refresh](client-patches/coa-artisans-refresh/README.md): companion addon for the December 20 server protocol.
 - [Bagnon inventory sorting](client-patches/coa-bagnon-sort/README.md): version-pinned Bagnon 2.13.4 patch and tests.
@@ -176,12 +196,12 @@ release manifests retain their original ten-active-character setting.
 
 ## Development and contributions
 
-The [three-zone weather pilot](docs/weather-pilot.md) was deployed to G1 on November 28 after passing its
-rebuild, isolated native-server tests and startup checks. On December 4 the player observed a Tanaris
-sandstorm and confirmed its immersive appearance. Stranglethorn rain, Winterspring snow, audio and measured
-performance remain separate checks. It stays separate from historical recipes and defaults off for fresh installations.
+The [December 30 snapshot](snapshots/g1-20261230/README.md) includes cumulative patches for both
+repositories and smaller patches for developers already on the exact December 26 trees. World chat
+requires the matching core and Playerbots versions. Review the [gathering update](snapshots/g1-20261230/README.md#database-upgrade)
+on a restored copy before applying it to an existing realm.
 
-The [latest snapshot manifest](snapshots/g1-20261226/manifest.json) records public source pins, cumulative patches,
+The [latest snapshot manifest](snapshots/g1-20261230/manifest.json) records public source pins, cumulative patches,
 exact source trees, companion files and reviewed reference settings. The
 [installer manifest](releases/g1-20261118/manifest.json) separately freezes its own source and data compatibility.
 [Release maintenance](docs/g1-updates.md) explains how new changes become

@@ -4,9 +4,23 @@ G1 installs a frozen source recipe. Updating a repository checkout or discoverin
 not upgrade an installed realm. The current tooling provides a fresh installer and backups, not an
 automatic live migration tool. `g1-20261118` is a new source recipe; `g1-20261029` remains immutable.
 
-The [December 26 snapshot](../snapshots/g1-20261226/README.md) contains the deployed G1 core, the retained
-Playerbots patch and the reviewed settings. The refresh brought in 146 upstream commits. The follow-up
-added Prospecting for eligible Jewelcrafters. The November 18 fresh installer stays frozen.
+The [December 30 snapshot](../snapshots/g1-20261230/README.md) pairs the deployed core and Playerbots
+with the reviewed settings. Both projects use their December 26 upstream pins. Choose the cumulative
+patches for clean upstream checkouts or the paired [December 26 updates](../snapshots/g1-20261230/README.md#update-december-26-trees)
+for exact prior trees. The November 18 installer stays frozen.
+
+## December 30 preservation checks
+
+- Keep the Venomancer Beetle Form weapon flag scoped to the beetle model. Test a drawn weapon after
+  attacking and compare normal form. The server sends the model flags at login.
+- Preserve the [15-zone weather profiles](weather-pilot.md#where-to-look) with both
+  `CoA.WeatherPilot.Enable = 1` and `CoA.WeatherPilot.Expansion = 1` on G1. The expansion defaults off.
+- Rebuild Playerbots and the core together. Verify the World channel permission check and outdoor
+  weather lookup with the [scripted chat controls](playerbots.md#world-chat). Preserve the separate
+  25% World PvP pilot.
+- Compare the [gathering migration](../snapshots/g1-20261230/README.md#database-upgrade) with the ledger and
+  pooled spawn IDs on a private restore. Both source paths include the same SQL. Keep the December 26
+  supplement with its original prerequisites. Avoid replaying prior ledger entries during a refresh.
 
 ## Check for upstream work
 
@@ -47,7 +61,7 @@ cumulative core patch already includes it. The change requires a worldserver reb
 the existing Playerbots tree, database schema and client. Carry both Runemaster regression scenarios
 forward when merging later upstream changes.
 
-The December 20, 24 and 26 cumulative patches include the following earlier changes. The separate patches
+The December 20, 24, 26 and 30 cumulative patches include the following earlier changes. The separate patches
 document an incremental porting path from the December 17 source. Apply either the cumulative or the
 incremental recipe.
 
@@ -87,11 +101,9 @@ The [escort jogging and tree-alert improvement](travel-gathering.md) was deploye
 Preserve its opted-in `CoA.EscortJog.Enable = 1` setting, core patch, module/addon protocol changes and focused
 tests together. It is separate from the immutable installer recipes; those historical defaults remain unchanged.
 
-The [three-zone weather pilot](weather-pilot.md) was deployed to G1 on November 28 after passing its rebuild,
-isolated native-server qualification and startup checks. Preserve G1's opted-in `CoA.WeatherPilot.Enable = 1`
-setting and implementation together with its standalone and native regression checks. Fresh installations
-still default to `0`, and historical release recipes remain unchanged. Rendered weather and performance
-acceptance are separate from automated qualification; do not silently enable the pilot for other realms.
+The [original weather pilot](weather-pilot.md) was deployed on November 28. Keep both the scenario
+files and the standalone weather harness when porting the December 30 expansion. The source defaults
+leave both pilot flags off. Client appearance and performance need separate gameplay checks.
 
 The November 29 ground-target extension permits qualifying temporary attack summons, including the
 player-tested Falcon's Call macro. Preserve the December 26 exception for the Dragon Leap spell chain.

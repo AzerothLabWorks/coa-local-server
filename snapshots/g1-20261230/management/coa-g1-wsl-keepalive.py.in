@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""Keep one explicit WSL command alive for the current managed G1 world lifetime."""
+import argparse
+import base64
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+
+INSTALL = Path('__G1_OWNER_HOME__/bin/coa-g1-wsl-keepalive')
+STATE = Path('__G1_OWNER_HOME__/.cache/server-management/wsl-keepalive')
+POWERSHELL = Path('/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe')
+
+
+def require(value, message):
+    if not value:
+        raise RuntimeError(message)
+
+
+def inspect(container):
+    result = subprocess.run(['/usr/bin/docker', 'inspect', container], capture_output=True, text=True, timeout=15)
+    require(result.returncode == 0, 'Cannot inspect the managed G1 world container')
+    values = json.loads(result.stdout)
+    require(len(values) == 1 and values[0]['Id'] == container, 'World container identity changed')
+    value = values[0]
+    require(re.fullmatch(r'/coa-g1-[a-z0-9-]+-worldserver', value['Name']), 'This helper is limited to retained G1 worlds')
+    require(re.fullmatch(r'__G1_OWNER_HOME__/coa-g1-[a-z0-9-]+-runtime/bin/worldserver', value['Path']), 'World executable path is not a retained G1 runtime')
+    require(value['HostConfig']['RestartPolicy']['Name'] == 'no', 'Unexpected automatic container restart policy')
+    return value
+
+
+def started(value):
+    return value['State']['StartedAt']
+
+
+def process_start(pid):
+    try:
+        raw = (Path('/proc') / str(pid) / 'stat').read_text()
+        return raw.rsplit(')', 1)[1].split()[19]
+    except (OSError, IndexError):
+        return None
+
+
+def active_lease(path, container, epoch):
+    try:
+        value = json.loads(path.read_text())
+        return value['container'] == container and value['started_at'] == epoch and value['status'] == 'watching' and process_start(value['pid']) == value['process_start_ticks']
+    except (OSError, ValueError, KeyError):
+        return False
+
+
+def write_lease(path, value):
+    temporary = path.with_name(path.name + '.' + str(os.getpid()) + '.tmp')
+    with temporary.open('x') as stream:
+        json.dump(value, stream, indent=2)
+        stream.write('\n')
+        stream.flush()
+        os.fsync(stream.fileno())
+    temporary.chmod(0o600)
+    os.replace(temporary, path)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument('--ensure', metavar='WORLD_ID')
+    group.add_argument('--watch', metavar='WORLD_ID')
+    parser.add_argument('--started-at')
+    args = parser.parse_args()
+    os.umask(0o077)
+    require(os.geteuid() == __G1_OWNER_UID__ and Path.home() == Path('__G1_OWNER_HOME__'), 'Run this helper as the recovered G1 owner __G1_OWNER_NAME__')
+    require('microsoft' in Path('/proc/sys/kernel/osrelease').read_text().lower(), 'This lifetime helper is for WSL only')
+    require(INSTALL.is_file() and not INSTALL.is_symlink(), 'Install the reviewed helper at its management path first')
+    container = args.ensure or args.watch
+    require(re.fullmatch(r'[0-9a-f]{64}', container), 'A full world container ID is required')
+    current = inspect(container)
+    if not current['State']['Running']:
+        require(args.watch is not None, 'G1 world is not running; no lifetime watcher was launched')
+        return
+    epoch = started(current)
+    require(re.fullmatch(r'[0-9TZ:.+-]+', epoch), 'Unexpected container start timestamp')
+    if args.watch:
+        require(args.started_at == epoch, 'World lifetime changed before the watcher attached')
+    else:
+        require(args.started_at is None, '--started-at is internal to the watcher')
+    STATE.mkdir(parents=True, exist_ok=True, mode=0o700)
+    require(not STATE.is_symlink() and STATE.stat().st_uid == __G1_OWNER_UID__, 'Keepalive state directory ownership changed')
+    STATE.chmod(0o700)
+    token = hashlib.sha256((container + '\n' + epoch).encode()).hexdigest()[:24]
+    lease = STATE / (token + '.json')
+    lockfile = STATE / (token + '.lock')
+    require(not lease.is_symlink() and not lockfile.is_symlink(), 'Keepalive lease cannot be a symlink')
+    if args.ensure:
+        if active_lease(lease, container, epoch):
+            print('G1 WSL lifetime protection is already active.')
+            return
+        require(POWERSHELL.is_file(), 'Windows PowerShell is unavailable for hidden lifetime protection')
+        command = "$ErrorActionPreference='Stop'; $p=Start-Process -FilePath ($env:WINDIR+'\\System32\\wsl.exe') -ArgumentList @('--distribution','__G1_DISTRO__','--user','__G1_OWNER_NAME__','--exec','/usr/bin/python3','__G1_OWNER_HOME__/bin/coa-g1-wsl-keepalive','--watch','" + container + "','--started-at','" + epoch + "') -WindowStyle Hidden -PassThru; $p.Id"
+        encoded = base64.b64encode(command.encode('utf-16-le')).decode('ascii')
+        process = subprocess.run([str(POWERSHELL), '-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-EncodedCommand', encoded], capture_output=True, text=True, timeout=20)
+        require(process.returncode == 0, 'Hidden WSL watcher launch failed; server containers were not modified')
+        deadline = time.monotonic() + 15
+        while time.monotonic() < deadline:
+            state = inspect(container)
+            require(state['State']['Running'] and started(state) == epoch, 'World stopped or restarted while attaching lifetime protection')
+            if active_lease(lease, container, epoch):
+                print('G1 WSL lifetime protection is active until this world stops.')
+                return
+            time.sleep(0.25)
+        raise RuntimeError('Hidden WSL watcher did not acknowledge readiness; server containers were not modified')
+    with lockfile.open('a') as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return
+        state = inspect(container)
+        if not state['State']['Running'] or started(state) != epoch:
+            return
+        value = {'status': 'watching', 'container': container, 'started_at': epoch, 'pid': os.getpid(), 'process_start_ticks': process_start(os.getpid()), 'distro': '__G1_DISTRO__', 'owner': '__G1_OWNER_NAME__'}
+        write_lease(lease, value)
+        try:
+            while True:
+                subprocess.run(['/usr/bin/docker', 'wait', container], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                try:
+                    state = inspect(container)
+                except (RuntimeError, subprocess.TimeoutExpired, ValueError):
+                    break
+                if not state['State']['Running'] or started(state) != epoch:
+                    break
+                time.sleep(2)
+        finally:
+            value['status'] = 'ended'
+            write_lease(lease, value)
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except Exception as error:
+        print('G1 lifetime protection: ' + str(error), file=sys.stderr)
+        sys.exit(1)

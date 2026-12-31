@@ -6,8 +6,8 @@ The current packaged installer recipe is **`g1-20261118`**. It incorporates the 
 experience-potion and centaur-reputation repairs, skill-aware gathering alerts, and native Worldforged pickups.
 The earlier `g1-20261029` release stays frozen. New work still requires recorded source, migration handling
 and qualification before it becomes part of another installer recipe. The newer
-[December 26 snapshot](../snapshots/g1-20261226/README.md) includes 146 upstream commits, the retained
-local changes and the Prospecting repair. Fresh installation from that source still needs qualification.
+[December 30 snapshot](../snapshots/g1-20261230/README.md) includes the December 26 refresh and the
+Shadowglen gathering, Beetle Form, World chat and weather changes. Fresh installation from that source still needs qualification.
 Optional client tools can have separate versions: the
 [WeakAuras 5.21.2-alw.1 package](https://github.com/AzerothLabWorks/addons/blob/main/docs/weakauras-coa.md)
 and its matching client-tool compatibility update do not advance the frozen server baseline.
@@ -15,8 +15,9 @@ and its matching client-tool compatibility update do not advance the frozen serv
 | Status | Work | Acceptance target |
 | --- | --- | --- |
 | Packaged installer | CoA bot integration, dungeon fixes, professions, potion reuse, character-specific centaur choices, skill-aware gathering alerts and Worldforged pickups | See [observed results](g1-improvements.md) and [verification](g1-verification.md). |
-| Deployed reference | 1,500 bots, twenty active characters, restored Blood Elf/Draenei starts, spell-name ground attacks and retained client repairs | The December 26 snapshot preserves the current source and settings. Broader performance, character-list and class/race acceptance remain separate from automated checks. |
-| Deployed; partial player acceptance | Three-zone weather pilot | Tanaris sandstorm visuals accepted. Stranglethorn rain, Winterspring snow, audio, cycle timing and measured performance remain follow-ups. |
+| Deployed reference | 1,500 bots, twenty active characters, restored Blood Elf/Draenei starts, spell-name ground attacks and retained client repairs | The December 30 snapshot preserves the current source and settings. Broader performance, character-list and class/race acceptance remain separate from automated checks. |
+| Deployed; partial player acceptance | [15-zone weather pilot](weather-pilot.md) | A player saw Tanaris sand and Stranglethorn rain. Check the new zones, Winterspring snow, sound, timing and performance. |
+| Deployed; awaiting playtest | [Night Elf gathering, Beetle Form and World chat](../snapshots/g1-20261230/README.md#playtest-checklist) | Gather both resource types, attack in form and watch for repeated World lines or replies arriving out of context. |
 | Deployed; partial player acceptance | Outdoor escort jogging and tree alerts | Escort jogging confirmed during gameplay. Tree alerts, escort pauses/combat and broader completion coverage remain follow-ups. Final native checks passed 211 assertions; the optional custom-map control remains unavailable. |
 | Deployed; player accepted | Phoenix server time | Preserve America/Phoenix in world and auth services through updates and recovery. Player confirmed daytime scene after restart. |
 | Deployed; creation flow player accepted | Character creation realm-selection repair | Direct entry confirmed. Continue observing repeated creation/back transitions for recurrence of the native customization reset crash. |

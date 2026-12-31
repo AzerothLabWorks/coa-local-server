@@ -1,0 +1,2770 @@
+diff --git a/apps/coa-gameplay-test/scenarios/g1-beetle-form-hide-weapons.json b/apps/coa-gameplay-test/scenarios/g1-beetle-form-hide-weapons.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..f5d2f89a341a9b63cc0f74f28179bb78290b2e4b
+--- /dev/null
++++ b/apps/coa-gameplay-test/scenarios/g1-beetle-form-hide-weapons.json
+@@ -0,0 +1,56 @@
++{
++  "schema": 1,
++  "name": "Venomancer Beetle Form hides weapon attachments after drawing a weapon",
++  "contract": [
++    "Beetle Form 803183 selects display 110063, backed by custom Nerubian beetle model 20612.",
++    "The login model patch must keep flag 0x08 and add the same hide-weapons bit 0x10 as Burrow.",
++    "Drawing a weapon and attacking must leave the actual equipped weapon and character model intact.",
++    "This observes outgoing model data and server combat. Client rendering needs an in-game check."
++  ],
++  "timeout_ms": 60000,
++  "players": [
++    {
++      "id": "v",
++      "race": 1,
++      "class": 29,
++      "level": 20,
++      "melee_hit_rating": 10000
++    }
++  ],
++  "creatures": [
++    {
++      "id": "dummy",
++      "owner": "v",
++      "entry": 36,
++      "faction": 14,
++      "level": 20,
++      "distance": 3,
++      "health": 1000000
++    }
++  ],
++  "steps": [
++    {"action": "wait", "ms": 6000},
++    {"action": "assert", "actor": "v", "label": "Login sends one patch for the Beetle Form model", "metric": "server_packets", "opcode": 2420, "row": 20612, "equals": 1},
++    {"action": "assert", "actor": "v", "label": "Beetle keeps its original flags and hides weapon attachments", "metric": "server_packet_u32", "opcode": 2420, "row": 20612, "index": 1, "equals": 24},
++    {"action": "assert", "actor": "v", "label": "The original custom beetle asset is retained", "metric": "server_packet_contains", "opcode": 2420, "row": 20612, "text": "custom_nerubianbeetle.mdx", "equals": 1},
++    {"action": "assert", "actor": "v", "label": "An unchanged model stays out of the patch stream", "metric": "server_packets", "opcode": 2420, "row": 5860, "equals": 0},
++    {"action": "snapshot", "actor": "v", "metric": "display_id", "save_as": "normal"},
++    {"action": "learn", "actor": "v", "spell": 1180},
++    {"action": "learn", "actor": "v", "spell": 803183},
++    {"action": "add_item", "actor": "v", "item": 2092},
++    {"action": "equip", "actor": "v", "item": 2092, "slot": 15},
++    {"action": "assert", "actor": "v", "label": "Dagger equipped in main hand", "metric": "equipped_item", "slot": 15, "equals": 2092, "within_ms": 1500},
++    {"action": "cast", "actor": "v", "spell": 803183},
++    {"action": "assert", "actor": "v", "label": "Shifting selects the patched beetle model", "metric": "display_id", "equals": 110063, "within_ms": 3000},
++    {"action": "client_packet", "actor": "v", "label": "Draw melee weapons in Beetle Form", "opcode": 480, "fields": [{"u32": 1}], "consumed": false},
++    {"action": "attack", "actor": "v", "target": "dummy"},
++    {"action": "assert", "label": "The beetle can still land a melee swing", "actor": "dummy", "metric": "health", "max": 999999, "within_ms": 14000},
++    {"action": "stop_attack", "actor": "v"},
++    {"action": "assert", "actor": "v", "label": "Attacking preserves Beetle Form", "metric": "aura", "spell": 803183, "equals": 1},
++    {"action": "assert", "actor": "v", "label": "Drawing and attacking preserve the patched model", "metric": "display_id", "equals": 110063},
++    {"action": "assert", "actor": "v", "label": "Combat leaves the weapon equipped", "metric": "equipped_item", "slot": 15, "equals": 2092},
++    {"action": "cancel_aura", "actor": "v", "spell": 803183},
++    {"action": "assert", "actor": "v", "label": "Leaving Beetle Form restores the original display", "metric": "display_id", "relative_to": "normal", "equals": 0, "within_ms": 2500},
++    {"action": "assert", "actor": "v", "label": "The normal model retains its weapon appearance", "metric": "visible_item", "slot": 15, "equals": 2092}
++  ]
++}
+diff --git a/apps/coa-gameplay-test/scenarios/g1-shadowglen-gathering.json b/apps/coa-gameplay-test/scenarios/g1-shadowglen-gathering.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..6f27a781c13ab6a5bf93ad1ed52355961c8f31e2
+--- /dev/null
++++ b/apps/coa-gameplay-test/scenarios/g1-shadowglen-gathering.json
+@@ -0,0 +1,982 @@
++{
++  "schema": 1,
++  "name": "Shadowglen and Dolanaar starter resource placements",
++  "contract": [
++    "All 34 pool candidates need a usable client display, dry terrain and a ground gap within 0.8 yards.",
++    "Each location is checked from the loaded spawn data regardless of which pool members are up."
++  ],
++  "timeout_ms": 90000,
++  "location": {
++    "map": 1,
++    "x": 10311.0,
++    "y": 832.0,
++    "z": 1326.4,
++    "o": 0
++  },
++  "players": [
++    {
++      "id": "scout",
++      "race": 4,
++      "class": 29,
++      "level": 11
++    }
++  ],
++  "steps": [
++    {
++      "action": "wait",
++      "ms": 3000
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Silverleaf 1 is grounded",
++      "metric": "spawn_placement",
++      "guid": 8950101,
++      "spawn_type": "gameobject",
++      "equals": 0,
++      "tolerance": 0.8
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Silverleaf 1 is above water",
++      "metric": "spawn_submerged",
++      "guid": 8950101,
++      "spawn_type": "gameobject",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Silverleaf 1 is visible model",
++      "metric": "spawn_display_state",
++      "guid": 8950101,
++      "spawn_type": "gameobject",
++      "equals": 2
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Peacebloom 2 is grounded",
++      "metric": "spawn_placement",
++      "guid": 8950102,
++      "spawn_type": "gameobject",
++      "equals": 0,
++      "tolerance": 0.8
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Peacebloom 2 is above water",
++      "metric": "spawn_submerged",
++      "guid": 8950102,
++      "spawn_type": "gameobject",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Peacebloom 2 is visible model",
++      "metric": "spawn_display_state",
++      "guid": 8950102,
++      "spawn_type": "gameobject",
++      "equals": 2
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Silverleaf 3 is grounded",
++      "metric": "spawn_placement",
++      "guid": 8950103,
++      "spawn_type": "gameobject",
++      "equals": 0,
++      "tolerance": 0.8
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Silverleaf 3 is above water",
++      "metric": "spawn_submerged",
++      "guid": 8950103,
++      "spawn_type": "gameobject",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Silverleaf 3 is visible model",
++      "metric": "spawn_display_state",
++      "guid": 8950103,
++      "spawn_type": "gameobject",
++      "equals": 2
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Peacebloom 4 is grounded",
++      "metric": "spawn_placement",
++      "guid": 8950104,
++      "spawn_type": "gameobject",
++      "equals": 0,
++      "tolerance": 0.8
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Peacebloom 4 is above water",
++      "metric": "spawn_submerged",
++      "guid": 8950104,
++      "spawn_type": "gameobject",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Peacebloom 4 is visible model",
++      "metric": "spawn_display_state",
++      "guid": 8950104,
++      "spawn_type": "gameobject",
++      "equals": 2
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Silverleaf 5 is grounded",
++      "metric": "spawn_placement",
++      "guid": 8950105,
++      "spawn_type": "gameobject",
++      "equals": 0,
++      "tolerance": 0.8
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Silverleaf 5 is above water",
++      "metric": "spawn_submerged",
++      "guid": 8950105,
++      "spawn_type": "gameobject",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Silverleaf 5 is visible model",
++      "metric": "spawn_display_state",
++      "guid": 8950105,
++      "spawn_type": "gameobject",
++      "equals": 2
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Peacebloom 6 is grounded",
++      "metric": "spawn_placement",
++      "guid": 8950106,
++      "spawn_type": "gameobject",
++      "equals": 0,
++      "tolerance": 0.8
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Peacebloom 6 is above water",
++      "metric": "spawn_submerged",
++      "guid": 8950106,
++      "spawn_type": "gameobject",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Peacebloom 6 is visible model",
++      "metric": "spawn_display_state",
++      "guid": 8950106,
++      "spawn_type": "gameobject",
++      "equals": 2
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Silverleaf 7 is grounded",
++      "metric": "spawn_placement",
++      "guid": 8950107,
++      "spawn_type": "gameobject",
++      "equals": 0,
++      "tolerance": 0.8
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Silverleaf 7 is above water",
++      "metric": "spawn_submerged",
++      "guid": 8950107,
++      "spawn_type": "gameobject",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Silverleaf 7 is visible model",
++      "metric": "spawn_display_state",
++      "guid": 8950107,
++      "spawn_type": "gameobject",
++      "equals": 2
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Peacebloom 8 is grounded",
++      "metric": "spawn_placement",
++      "guid": 8950108,
++      "spawn_type": "gameobject",
++      "equals": 0,
++      "tolerance": 0.8
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Peacebloom 8 is above water",
++      "metric": "spawn_submerged",
++      "guid": 8950108,
++      "spawn_type": "gameobject",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Peacebloom 8 is visible model",
++      "metric": "spawn_display_state",
++      "guid": 8950108,
++      "spawn_type": "gameobject",
++      "equals": 2
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Silverleaf 9 is grounded",
++      "metric": "spawn_placement",
++      "guid": 8950109,
++      "spawn_type": "gameobject",
++      "equals": 0,
++      "tolerance": 0.8
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Silverleaf 9 is above water",
++      "metric": "spawn_submerged",
++      "guid": 8950109,
++      "spawn_type": "gameobject",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Silverleaf 9 is visible model",
++      "metric": "spawn_display_state",
++      "guid": 8950109,
++      "spawn_type": "gameobject",
++      "equals": 2
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Peacebloom 10 is grounded",
++      "metric": "spawn_placement",
++      "guid": 8950110,
++      "spawn_type": "gameobject",
++      "equals": 0,
++      "tolerance": 0.8
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Peacebloom 10 is above water",
++      "metric": "spawn_submerged",
++      "guid": 8950110,
++      "spawn_type": "gameobject",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Peacebloom 10 is visible model",
++      "metric": "spawn_display_state",
++      "guid": 8950110,
++      "spawn_type": "gameobject",
++      "equals": 2
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Silverleaf 11 is grounded",
++      "metric": "spawn_placement",
++      "guid": 8950111,
++      "spawn_type": "gameobject",
++      "equals": 0,
++      "tolerance": 0.8
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Silverleaf 11 is above water",
++      "metric": "spawn_submerged",
++      "guid": 8950111,
++      "spawn_type": "gameobject",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Silverleaf 11 is visible model",
++      "metric": "spawn_display_state",
++      "guid": 8950111,
++      "spawn_type": "gameobject",
++      "equals": 2
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Peacebloom 12 is grounded",
++      "metric": "spawn_placement",
++      "guid": 8950112,
++      "spawn_type": "gameobject",
++      "equals": 0,
++      "tolerance": 0.8
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Peacebloom 12 is above water",
++      "metric": "spawn_submerged",
++      "guid": 8950112,
++      "spawn_type": "gameobject",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Peacebloom 12 is visible model",
++      "metric": "spawn_display_state",
++      "guid": 8950112,
++      "spawn_type": "gameobject",
++      "equals": 2
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Silverleaf 13 is grounded",
++      "metric": "spawn_placement",
++      "guid": 8950113,
++      "spawn_type": "gameobject",
++      "equals": 0,
++      "tolerance": 0.8
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Silverleaf 13 is above water",
++      "metric": "spawn_submerged",
++      "guid": 8950113,
++      "spawn_type": "gameobject",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Silverleaf 13 is visible model",
++      "metric": "spawn_display_state",
++      "guid": 8950113,
++      "spawn_type": "gameobject",
++      "equals": 2
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Peacebloom 14 is grounded",
++      "metric": "spawn_placement",
++      "guid": 8950114,
++      "spawn_type": "gameobject",
++      "equals": 0,
++      "tolerance": 0.8
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Peacebloom 14 is above water",
++      "metric": "spawn_submerged",
++      "guid": 8950114,
++      "spawn_type": "gameobject",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Peacebloom 14 is visible model",
++      "metric": "spawn_display_state",
++      "guid": 8950114,
++      "spawn_type": "gameobject",
++      "equals": 2
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Silverleaf 15 is grounded",
++      "metric": "spawn_placement",
++      "guid": 8950115,
++      "spawn_type": "gameobject",
++      "equals": 0,
++      "tolerance": 0.8
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Silverleaf 15 is above water",
++      "metric": "spawn_submerged",
++      "guid": 8950115,
++      "spawn_type": "gameobject",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Silverleaf 15 is visible model",
++      "metric": "spawn_display_state",
++      "guid": 8950115,
++      "spawn_type": "gameobject",
++      "equals": 2
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Peacebloom 16 is grounded",
++      "metric": "spawn_placement",
++      "guid": 8950116,
++      "spawn_type": "gameobject",
++      "equals": 0,
++      "tolerance": 0.8
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Peacebloom 16 is above water",
++      "metric": "spawn_submerged",
++      "guid": 8950116,
++      "spawn_type": "gameobject",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Peacebloom 16 is visible model",
++      "metric": "spawn_display_state",
++      "guid": 8950116,
++      "spawn_type": "gameobject",
++      "equals": 2
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Silverleaf 17 is grounded",
++      "metric": "spawn_placement",
++      "guid": 8950117,
++      "spawn_type": "gameobject",
++      "equals": 0,
++      "tolerance": 0.8
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Silverleaf 17 is above water",
++      "metric": "spawn_submerged",
++      "guid": 8950117,
++      "spawn_type": "gameobject",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Silverleaf 17 is visible model",
++      "metric": "spawn_display_state",
++      "guid": 8950117,
++      "spawn_type": "gameobject",
++      "equals": 2
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Peacebloom 18 is grounded",
++      "metric": "spawn_placement",
++      "guid": 8950118,
++      "spawn_type": "gameobject",
++      "equals": 0,
++      "tolerance": 0.8
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Peacebloom 18 is above water",
++      "metric": "spawn_submerged",
++      "guid": 8950118,
++      "spawn_type": "gameobject",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Peacebloom 18 is visible model",
++      "metric": "spawn_display_state",
++      "guid": 8950118,
++      "spawn_type": "gameobject",
++      "equals": 2
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 19 is grounded",
++      "metric": "spawn_placement",
++      "guid": 8950119,
++      "spawn_type": "gameobject",
++      "equals": 0,
++      "tolerance": 0.8
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 19 is above water",
++      "metric": "spawn_submerged",
++      "guid": 8950119,
++      "spawn_type": "gameobject",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 19 is visible model",
++      "metric": "spawn_display_state",
++      "guid": 8950119,
++      "spawn_type": "gameobject",
++      "equals": 2
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 20 is grounded",
++      "metric": "spawn_placement",
++      "guid": 8950120,
++      "spawn_type": "gameobject",
++      "equals": 0,
++      "tolerance": 0.8
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 20 is above water",
++      "metric": "spawn_submerged",
++      "guid": 8950120,
++      "spawn_type": "gameobject",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 20 is visible model",
++      "metric": "spawn_display_state",
++      "guid": 8950120,
++      "spawn_type": "gameobject",
++      "equals": 2
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 21 is grounded",
++      "metric": "spawn_placement",
++      "guid": 8950121,
++      "spawn_type": "gameobject",
++      "equals": 0,
++      "tolerance": 0.8
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 21 is above water",
++      "metric": "spawn_submerged",
++      "guid": 8950121,
++      "spawn_type": "gameobject",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 21 is visible model",
++      "metric": "spawn_display_state",
++      "guid": 8950121,
++      "spawn_type": "gameobject",
++      "equals": 2
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 22 is grounded",
++      "metric": "spawn_placement",
++      "guid": 8950122,
++      "spawn_type": "gameobject",
++      "equals": 0,
++      "tolerance": 0.8
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 22 is above water",
++      "metric": "spawn_submerged",
++      "guid": 8950122,
++      "spawn_type": "gameobject",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 22 is visible model",
++      "metric": "spawn_display_state",
++      "guid": 8950122,
++      "spawn_type": "gameobject",
++      "equals": 2
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 23 is grounded",
++      "metric": "spawn_placement",
++      "guid": 8950123,
++      "spawn_type": "gameobject",
++      "equals": 0,
++      "tolerance": 0.8
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 23 is above water",
++      "metric": "spawn_submerged",
++      "guid": 8950123,
++      "spawn_type": "gameobject",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 23 is visible model",
++      "metric": "spawn_display_state",
++      "guid": 8950123,
++      "spawn_type": "gameobject",
++      "equals": 2
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 24 is grounded",
++      "metric": "spawn_placement",
++      "guid": 8950124,
++      "spawn_type": "gameobject",
++      "equals": 0,
++      "tolerance": 0.8
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 24 is above water",
++      "metric": "spawn_submerged",
++      "guid": 8950124,
++      "spawn_type": "gameobject",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 24 is visible model",
++      "metric": "spawn_display_state",
++      "guid": 8950124,
++      "spawn_type": "gameobject",
++      "equals": 2
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 25 is grounded",
++      "metric": "spawn_placement",
++      "guid": 8950125,
++      "spawn_type": "gameobject",
++      "equals": 0,
++      "tolerance": 0.8
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 25 is above water",
++      "metric": "spawn_submerged",
++      "guid": 8950125,
++      "spawn_type": "gameobject",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 25 is visible model",
++      "metric": "spawn_display_state",
++      "guid": 8950125,
++      "spawn_type": "gameobject",
++      "equals": 2
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 26 is grounded",
++      "metric": "spawn_placement",
++      "guid": 8950126,
++      "spawn_type": "gameobject",
++      "equals": 0,
++      "tolerance": 0.8
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 26 is above water",
++      "metric": "spawn_submerged",
++      "guid": 8950126,
++      "spawn_type": "gameobject",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 26 is visible model",
++      "metric": "spawn_display_state",
++      "guid": 8950126,
++      "spawn_type": "gameobject",
++      "equals": 2
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 27 is grounded",
++      "metric": "spawn_placement",
++      "guid": 8950127,
++      "spawn_type": "gameobject",
++      "equals": 0,
++      "tolerance": 0.8
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 27 is above water",
++      "metric": "spawn_submerged",
++      "guid": 8950127,
++      "spawn_type": "gameobject",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 27 is visible model",
++      "metric": "spawn_display_state",
++      "guid": 8950127,
++      "spawn_type": "gameobject",
++      "equals": 2
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 28 is grounded",
++      "metric": "spawn_placement",
++      "guid": 8950128,
++      "spawn_type": "gameobject",
++      "equals": 0,
++      "tolerance": 0.8
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 28 is above water",
++      "metric": "spawn_submerged",
++      "guid": 8950128,
++      "spawn_type": "gameobject",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 28 is visible model",
++      "metric": "spawn_display_state",
++      "guid": 8950128,
++      "spawn_type": "gameobject",
++      "equals": 2
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 29 is grounded",
++      "metric": "spawn_placement",
++      "guid": 8950129,
++      "spawn_type": "gameobject",
++      "equals": 0,
++      "tolerance": 0.8
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 29 is above water",
++      "metric": "spawn_submerged",
++      "guid": 8950129,
++      "spawn_type": "gameobject",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 29 is visible model",
++      "metric": "spawn_display_state",
++      "guid": 8950129,
++      "spawn_type": "gameobject",
++      "equals": 2
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 30 is grounded",
++      "metric": "spawn_placement",
++      "guid": 8950130,
++      "spawn_type": "gameobject",
++      "equals": 0,
++      "tolerance": 0.8
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 30 is above water",
++      "metric": "spawn_submerged",
++      "guid": 8950130,
++      "spawn_type": "gameobject",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 30 is visible model",
++      "metric": "spawn_display_state",
++      "guid": 8950130,
++      "spawn_type": "gameobject",
++      "equals": 2
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 31 is grounded",
++      "metric": "spawn_placement",
++      "guid": 8950131,
++      "spawn_type": "gameobject",
++      "equals": 0,
++      "tolerance": 0.8
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 31 is above water",
++      "metric": "spawn_submerged",
++      "guid": 8950131,
++      "spawn_type": "gameobject",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 31 is visible model",
++      "metric": "spawn_display_state",
++      "guid": 8950131,
++      "spawn_type": "gameobject",
++      "equals": 2
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 32 is grounded",
++      "metric": "spawn_placement",
++      "guid": 8950132,
++      "spawn_type": "gameobject",
++      "equals": 0,
++      "tolerance": 0.8
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 32 is above water",
++      "metric": "spawn_submerged",
++      "guid": 8950132,
++      "spawn_type": "gameobject",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 32 is visible model",
++      "metric": "spawn_display_state",
++      "guid": 8950132,
++      "spawn_type": "gameobject",
++      "equals": 2
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 33 is grounded",
++      "metric": "spawn_placement",
++      "guid": 8950133,
++      "spawn_type": "gameobject",
++      "equals": 0,
++      "tolerance": 0.8
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 33 is above water",
++      "metric": "spawn_submerged",
++      "guid": 8950133,
++      "spawn_type": "gameobject",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 33 is visible model",
++      "metric": "spawn_display_state",
++      "guid": 8950133,
++      "spawn_type": "gameobject",
++      "equals": 2
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 34 is grounded",
++      "metric": "spawn_placement",
++      "guid": 8950134,
++      "spawn_type": "gameobject",
++      "equals": 0,
++      "tolerance": 0.8
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 34 is above water",
++      "metric": "spawn_submerged",
++      "guid": 8950134,
++      "spawn_type": "gameobject",
++      "equals": 0
++    },
++    {
++      "action": "assert",
++      "actor": "scout",
++      "label": "Copper 34 is visible model",
++      "metric": "spawn_display_state",
++      "guid": 8950134,
++      "spawn_type": "gameobject",
++      "equals": 2
++    }
++  ]
++}
+diff --git a/apps/coa-gameplay-test/scenarios/g1-weather-badlands.json b/apps/coa-gameplay-test/scenarios/g1-weather-badlands.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..758af4143aae53e3ae2f7fa40f02b5afad89f3b1
+--- /dev/null
++++ b/apps/coa-gameplay-test/scenarios/g1-weather-badlands.json
+@@ -0,0 +1,169 @@
++{
++  "schema": 1,
++  "name": "G1 weather expansion native packets: Badlands",
++  "contract": [
++    "CoA.WeatherPilot.Enable and CoA.WeatherPilot.Expansion must both be enabled.",
++    "Observe the native clear, light, medium, heavy and fade packets at the game_tele destination for Badlands."
++  ],
++  "timeout_ms": 90000,
++  "location": {
++    "map": 0,
++    "x": -6779.2,
++    "y": -3423.64,
++    "z": 241.667,
++    "o": 0.647481
++  },
++  "players": [
++    {
++      "id": "observer",
++      "race": 1,
++      "class": 24,
++      "level": 80
++    },
++    {
++      "id": "resident",
++      "race": 1,
++      "class": 24,
++      "level": 80
++    }
++  ],
++  "steps": [
++    {
++      "action": "wait",
++      "ms": 1000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 0,
++      "label": "New zone begins clear"
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "until_state": 22,
++      "advance_ms": 7200000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 22
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_float",
++      "opcode": 756,
++      "index": 1,
++      "min": 0.2699,
++      "max": 0.4
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "until_state": 41,
++      "advance_ms": 7200000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 41
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_float",
++      "opcode": 756,
++      "index": 1,
++      "min": 0.3999,
++      "max": 0.7
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "until_state": 42,
++      "advance_ms": 7200000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 42
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_float",
++      "opcode": 756,
++      "index": 1,
++      "min": 0.6999,
++      "max": 0.7601
++    },
++    {
++      "action": "snapshot",
++      "actor": "observer",
++      "metric": "server_packets",
++      "opcode": 756,
++      "save_as": "before_relog_1"
++    },
++    {
++      "action": "relog",
++      "actor": "observer"
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packets",
++      "opcode": 756,
++      "relative_to": "before_relog_1",
++      "min": 1,
++      "within_ms": 5000,
++      "label": "Relog receives a new native weather packet"
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 42,
++      "within_ms": 5000,
++      "label": "Relog receives current storm"
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "until_state": 0,
++      "advance_ms": 7200000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 0,
++      "label": "Storm fades back to native fine weather"
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_float",
++      "opcode": 756,
++      "index": 1,
++      "min": 0,
++      "max": 0.27
++    }
++  ]
++}
+diff --git a/apps/coa-gameplay-test/scenarios/g1-weather-dun-morogh.json b/apps/coa-gameplay-test/scenarios/g1-weather-dun-morogh.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..675e9852bdde1888e0b5daf66e4933d4ce767b9f
+--- /dev/null
++++ b/apps/coa-gameplay-test/scenarios/g1-weather-dun-morogh.json
+@@ -0,0 +1,184 @@
++{
++  "schema": 1,
++  "name": "G1 weather expansion native packets: Dun Morogh",
++  "contract": [
++    "CoA.WeatherPilot.Enable and CoA.WeatherPilot.Expansion must both be enabled.",
++    "Observe the native clear, light, medium, heavy and fade packets at the game_tele destination for Dun Morogh.",
++    "The zone must stay clear for at least 35 minutes before buildup begins."
++  ],
++  "timeout_ms": 90000,
++  "location": {
++    "map": 0,
++    "x": -5451.55,
++    "y": -656.992,
++    "z": 392.675,
++    "o": 0.66789
++  },
++  "players": [
++    {
++      "id": "observer",
++      "race": 1,
++      "class": 24,
++      "level": 80
++    },
++    {
++      "id": "resident",
++      "race": 1,
++      "class": 24,
++      "level": 80
++    }
++  ],
++  "steps": [
++    {
++      "action": "wait",
++      "ms": 1000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 0,
++      "label": "New zone begins clear"
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "advance_ms": 2100000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 0,
++      "label": "Starter zone remains clear for the full minimum interval"
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "until_state": 6,
++      "advance_ms": 7200000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 6
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_float",
++      "opcode": 756,
++      "index": 1,
++      "min": 0.2699,
++      "max": 0.4
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "until_state": 7,
++      "advance_ms": 7200000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 7
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_float",
++      "opcode": 756,
++      "index": 1,
++      "min": 0.3999,
++      "max": 0.7
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "until_state": 8,
++      "advance_ms": 7200000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 8
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_float",
++      "opcode": 756,
++      "index": 1,
++      "min": 0.6999,
++      "max": 0.8001
++    },
++    {
++      "action": "snapshot",
++      "actor": "observer",
++      "metric": "server_packets",
++      "opcode": 756,
++      "save_as": "before_relog_1"
++    },
++    {
++      "action": "relog",
++      "actor": "observer"
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packets",
++      "opcode": 756,
++      "relative_to": "before_relog_1",
++      "min": 1,
++      "within_ms": 5000,
++      "label": "Relog receives a new native weather packet"
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 8,
++      "within_ms": 5000,
++      "label": "Relog receives current storm"
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "until_state": 0,
++      "advance_ms": 7200000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 0,
++      "label": "Storm fades back to native fine weather"
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_float",
++      "opcode": 756,
++      "index": 1,
++      "min": 0,
++      "max": 0.27
++    }
++  ]
++}
+diff --git a/apps/coa-gameplay-test/scenarios/g1-weather-elwynn.json b/apps/coa-gameplay-test/scenarios/g1-weather-elwynn.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..bb9d9acebe766305c9ebc4ad29655929dace5567
+--- /dev/null
++++ b/apps/coa-gameplay-test/scenarios/g1-weather-elwynn.json
+@@ -0,0 +1,184 @@
++{
++  "schema": 1,
++  "name": "G1 weather expansion native packets: Elwynn Forest",
++  "contract": [
++    "CoA.WeatherPilot.Enable and CoA.WeatherPilot.Expansion must both be enabled.",
++    "Observe the native clear, light, medium, heavy and fade packets at the game_tele destination for Elwynn Forest.",
++    "The zone must stay clear for at least 35 minutes before buildup begins."
++  ],
++  "timeout_ms": 90000,
++  "location": {
++    "map": 0,
++    "x": -9617.06,
++    "y": -288.949,
++    "z": 57.3053,
++    "o": 4.72687
++  },
++  "players": [
++    {
++      "id": "observer",
++      "race": 1,
++      "class": 24,
++      "level": 80
++    },
++    {
++      "id": "resident",
++      "race": 1,
++      "class": 24,
++      "level": 80
++    }
++  ],
++  "steps": [
++    {
++      "action": "wait",
++      "ms": 1000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 0,
++      "label": "New zone begins clear"
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "advance_ms": 2100000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 0,
++      "label": "Starter zone remains clear for the full minimum interval"
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "until_state": 3,
++      "advance_ms": 7200000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 3
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_float",
++      "opcode": 756,
++      "index": 1,
++      "min": 0.2699,
++      "max": 0.4
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "until_state": 4,
++      "advance_ms": 7200000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 4
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_float",
++      "opcode": 756,
++      "index": 1,
++      "min": 0.3999,
++      "max": 0.7
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "until_state": 5,
++      "advance_ms": 7200000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 5
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_float",
++      "opcode": 756,
++      "index": 1,
++      "min": 0.6999,
++      "max": 0.8601
++    },
++    {
++      "action": "snapshot",
++      "actor": "observer",
++      "metric": "server_packets",
++      "opcode": 756,
++      "save_as": "before_relog_1"
++    },
++    {
++      "action": "relog",
++      "actor": "observer"
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packets",
++      "opcode": 756,
++      "relative_to": "before_relog_1",
++      "min": 1,
++      "within_ms": 5000,
++      "label": "Relog receives a new native weather packet"
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 5,
++      "within_ms": 5000,
++      "label": "Relog receives current storm"
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "until_state": 0,
++      "advance_ms": 7200000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 0,
++      "label": "Storm fades back to native fine weather"
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_float",
++      "opcode": 756,
++      "index": 1,
++      "min": 0,
++      "max": 0.27
++    }
++  ]
++}
+diff --git a/apps/coa-gameplay-test/scenarios/g1-weather-zangarmarsh.json b/apps/coa-gameplay-test/scenarios/g1-weather-zangarmarsh.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..2f6e74bc3bc9f286cf10862ce41bf3ad290416be
+--- /dev/null
++++ b/apps/coa-gameplay-test/scenarios/g1-weather-zangarmarsh.json
+@@ -0,0 +1,169 @@
++{
++  "schema": 1,
++  "name": "G1 weather expansion native packets: Zangarmarsh",
++  "contract": [
++    "CoA.WeatherPilot.Enable and CoA.WeatherPilot.Expansion must both be enabled.",
++    "Observe the native clear, light, medium, heavy and fade packets at the game_tele destination for Zangarmarsh."
++  ],
++  "timeout_ms": 90000,
++  "location": {
++    "map": 530,
++    "x": -54.8621,
++    "y": 5813.44,
++    "z": 20.9764,
++    "o": 0.081722
++  },
++  "players": [
++    {
++      "id": "observer",
++      "race": 1,
++      "class": 24,
++      "level": 80
++    },
++    {
++      "id": "resident",
++      "race": 1,
++      "class": 24,
++      "level": 80
++    }
++  ],
++  "steps": [
++    {
++      "action": "wait",
++      "ms": 1000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 0,
++      "label": "New zone begins clear"
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "until_state": 3,
++      "advance_ms": 7200000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 3
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_float",
++      "opcode": 756,
++      "index": 1,
++      "min": 0.2699,
++      "max": 0.4
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "until_state": 4,
++      "advance_ms": 7200000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 4
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_float",
++      "opcode": 756,
++      "index": 1,
++      "min": 0.3999,
++      "max": 0.7
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "until_state": 5,
++      "advance_ms": 7200000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 5
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_float",
++      "opcode": 756,
++      "index": 1,
++      "min": 0.6999,
++      "max": 0.8601
++    },
++    {
++      "action": "snapshot",
++      "actor": "observer",
++      "metric": "server_packets",
++      "opcode": 756,
++      "save_as": "before_relog_1"
++    },
++    {
++      "action": "relog",
++      "actor": "observer"
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packets",
++      "opcode": 756,
++      "relative_to": "before_relog_1",
++      "min": 1,
++      "within_ms": 5000,
++      "label": "Relog receives a new native weather packet"
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 5,
++      "within_ms": 5000,
++      "label": "Relog receives current storm"
++    },
++    {
++      "action": "weather_advance",
++      "actor": "observer",
++      "until_state": 0,
++      "advance_ms": 7200000
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_u32",
++      "opcode": 756,
++      "index": 0,
++      "equals": 0,
++      "label": "Storm fades back to native fine weather"
++    },
++    {
++      "action": "assert",
++      "actor": "observer",
++      "metric": "server_packet_float",
++      "opcode": 756,
++      "index": 1,
++      "min": 0,
++      "max": 0.27
++    }
++  ]
++}
+diff --git a/apps/coa-tests/g1_weather_pilot/cases.cpp b/apps/coa-tests/g1_weather_pilot/cases.cpp
+index 3901a34737fda5da28ad643c0d7ed556c12d37cb..7d756dd41237f45eae394009a7616e6dc05d8f7a 100644
+--- a/apps/coa-tests/g1_weather_pilot/cases.cpp
++++ b/apps/coa-tests/g1_weather_pilot/cases.cpp
+@@ -6,6 +6,7 @@
+ #include <map>
+ #include <memory>
+ #include <optional>
++#include <string_view>
+ #include <vector>
+ #include "WeatherPilot.h"
+ 
+@@ -60,6 +61,7 @@ public:
+         Packets.push_back(*packet);
+         return Occupied;
+     }
++    WeatherState GetZoneWeatherState(uint32 zoneId) const;
+     Weather* GetOrGenerateZoneDefaultWeather(uint32 zoneId);
+     void SetZoneWeather(uint32 zoneId, WeatherState weatherId, float weatherGrade);
+     void SendZoneWeather(ZoneDynamicInfo const& zoneDynamicInfo, Player* player) const;
+@@ -68,8 +70,17 @@ public:
+ struct Configuration
+ {
+     bool Enabled = false;
++    bool Expansion = false;
+     uint32 Reads = 0;
+-    template<class T> T GetOption(char const*, T) { ++Reads; return T(Enabled); }
++    template<class T> T GetOption(std::string_view key, T fallback)
++    {
++        ++Reads;
++        if (key == "CoA.WeatherPilot.Enable")
++            return T(Enabled);
++        if (key == "CoA.WeatherPilot.Expansion")
++            return T(Expansion);
++        return fallback;
++    }
+ } configuration;
+ auto sConfigMgr = &configuration;
+ constexpr uint32 CONFIG_INTERVAL_CHANGEWEATHER = 1;
+@@ -126,13 +137,17 @@ int main()
+     using namespace CoA::WeatherPilot;
+     auto minimum = [](uint32 low, uint32) { return low; };
+     auto maximum = [](uint32, uint32 high) { return high; };
++    Check(Profiles.size() == 15, "three pilot zones and twelve expansion zones");
+     for (auto const& profile : Profiles)
+     {
+-        Check(SelectProfile(true, false, profile.Map, profile.Zone, 0) == &profile, "eligible map and zone");
+-        Check(!SelectProfile(false, false, profile.Map, profile.Zone, 0), "disabled opt-in");
+-        Check(!SelectProfile(true, true, profile.Map, profile.Zone, 0), "instances excluded");
+-        Check(!SelectProfile(true, false, profile.Map + 1000, profile.Zone, 0), "wrong map excluded");
+-        Check(!SelectProfile(true, false, profile.Map, profile.Zone, 42), "scripted weather excluded");
++        bool original = profile.Zone == 33 || profile.Zone == 618 || profile.Zone == 440;
++        Check(SelectProfile(true, false, profile.Map, profile.Zone, 0, false) == (original ? &profile : nullptr),
++            "original zones alone when expansion is off");
++        Check(SelectProfile(true, false, profile.Map, profile.Zone, 0, true) == &profile, "eligible map and zone");
++        Check(!SelectProfile(false, false, profile.Map, profile.Zone, 0, true), "disabled opt-in");
++        Check(!SelectProfile(true, true, profile.Map, profile.Zone, 0, true), "instances excluded");
++        Check(!SelectProfile(true, false, profile.Map + 1000, profile.Zone, 0, true), "wrong map excluded");
++        Check(!SelectProfile(true, false, profile.Map, profile.Zone, 42, true), "scripted weather excluded");
+         for (bool upper : {false, true})
+         {
+             auto draw = [&](uint32 low, uint32 high) { return upper ? maximum(low, high) : minimum(low, high); };
+@@ -167,13 +182,43 @@ int main()
+             Check(stalled.CurrentPhase() == Phase::Clear, "long stall cannot skip through storm cycles");
+         }
+     }
+-    Check(!SelectProfile(true, false, 0, 12, 0), "Elwynn untouched");
++    Check(!SelectProfile(true, false, 0, 12, 0, false), "Elwynn untouched with the original opt-in");
++    Check(!SelectProfile(true, false, 1, 405, 0, true), "Desolace keeps native weather");
++    Check(!SelectProfile(true, false, 571, 65, 0, true), "Dragonblight without a weather row stays excluded");
++    auto expectRegion = [](uint32 map, uint32 zone, Kind type, bool starter = false)
++    {
++        auto profile = SelectProfile(true, false, map, zone, 0, true);
++        Check(profile && profile->Type == type, "correct regional weather type");
++        if (!profile)
++            return;
++        auto const& baseline = type == Kind::Rain ? Stranglethorn : type == Kind::Snow ? Winterspring : Tanaris;
++        Check(profile->PeakMinMinutes == baseline.PeakMinMinutes &&
++            profile->PeakMaxMinutes == baseline.PeakMaxMinutes &&
++            profile->PeakMinPercent == baseline.PeakMinPercent &&
++            profile->PeakMaxPercent == baseline.PeakMaxPercent, "regional peaks match their original climate");
++        Check(profile->ClearMinMinutes == (starter ? 35 : baseline.ClearMinMinutes) &&
++            profile->ClearMaxMinutes == (starter ? 55 : baseline.ClearMaxMinutes),
++            "starter regions use the longer clear window");
++    };
++    for (uint32 zone : {10, 11})
++        expectRegion(0, zone, Kind::Rain);
++    expectRegion(0, 12, Kind::Rain, true);
++    for (uint32 zone : {15, 148, 357, 490})
++        expectRegion(1, zone, Kind::Rain);
++    expectRegion(530, 3521, Kind::Rain);
++    expectRegion(0, 1, Kind::Snow, true);
++    expectRegion(0, 36, Kind::Snow);
++    expectRegion(0, 3, Kind::Sand);
++    expectRegion(1, 1377, Kind::Sand);
+ 
+     for (auto const& profile : Profiles)
+     {
+         configuration.Enabled = true;
++        configuration.Expansion = true;
+         Map map;
+         map.Id = profile.Map;
++        Check(map.GetZoneWeatherState(profile.Zone) == WEATHER_STATE_FINE && map._zoneDynamicInfo.empty(),
++            "checking the weather creates no zone and sends no packet");
+         auto weather = map.GetOrGenerateZoneDefaultWeather(profile.Zone);
+         Check(map.Packets.back().State == WEATHER_STATE_FINE, "initial native packet is clear");
+         auto reads = configuration.Reads;
+@@ -181,6 +226,7 @@ int main()
+         auto expected = profile.Type == Kind::Rain ? WEATHER_STATE_HEAVY_RAIN
+             : profile.Type == Kind::Snow ? WEATHER_STATE_HEAVY_SNOW : WEATHER_STATE_HEAVY_SANDSTORM;
+         Check(map.Packets.back().State == expected, "correct native heavy precipitation packet");
++        Check(map.GetZoneWeatherState(profile.Zone) == expected, "World banter sees real precipitation at peak");
+         Check(map.Packets.size() <= 19, "no packets during clear and at most one per ten seconds");
+         Check(configuration.Reads == reads, "no per-tick configuration reads");
+         bool light = false;
+@@ -201,6 +247,7 @@ int main()
+         Tick(*weather, profile.PeakMinMinutes * 60 + 240);
+         Check(map.Packets.back().State == WEATHER_STATE_FINE && map.Packets.back().Grade == 0,
+             "production packet clears after fade");
++        Check(map.GetZoneWeatherState(profile.Zone) == WEATHER_STATE_FINE, "banter sees clear after fade");
+         Check(map.Packets.size() - count <= 24, "steady peak sends no extra packets");
+         weather->SetWeather(WEATHER_TYPE_BLACKRAIN, 0.9f);
+         count = map.Packets.size();
+@@ -209,15 +256,16 @@ int main()
+             "event or GM override yields to native weather interval");
+     }
+ 
+-    for (uint32 gate = 0; gate < 6; ++gate)
++    for (uint32 gate = 0; gate < 7; ++gate)
+     {
+         Map map;
+-        configuration.Enabled = gate != 0;
++        configuration.Enabled = gate != 0 && gate != 6;
++        configuration.Expansion = gate != 4;
+         map.Id = gate == 1 ? 530 : 0;
+         map.Instance = gate == 2;
+         weatherData.ScriptId = gate == 3 ? 42 : 0;
+         world.WeatherEnabled = gate != 5;
+-        Weather weather(&map, gate == 4 ? 12 : 33, &weatherData);
++        Weather weather(&map, gate >= 4 ? 12 : 33, &weatherData);
+         auto calls = randomCalls;
+         Tick(weather, 600);
+         Check(randomCalls > calls && map.Packets.empty(), "excluded weather retains native generation path");
+@@ -225,6 +273,7 @@ int main()
+     weatherData.ScriptId = 0;
+     world.WeatherEnabled = true;
+     configuration.Enabled = true;
++    configuration.Expansion = false;
+     for (bool before : {false, true})
+     {
+         Map map;
+@@ -239,6 +288,7 @@ int main()
+         Player entering;
+         map.SendZoneWeather(map._zoneDynamicInfo.at(33), &entering);
+         Check(entering.Last.State == WEATHER_STATE_BLACKRAIN, "map override wins on entry");
++        Check(map.GetZoneWeatherState(33) == WEATHER_STATE_BLACKRAIN, "banter respects explicit override");
+     }
+     Map empty;
+     Weather weather(&empty, 33, &weatherData);
+diff --git a/apps/coa-tests/g1_weather_pilot/run.py b/apps/coa-tests/g1_weather_pilot/run.py
+index cd99c518b95f07fe91f4150dce621256a4169796..8bead76941366decbc3eaad0fea7a26527c3a1b0 100644
+--- a/apps/coa-tests/g1_weather_pilot/run.py
++++ b/apps/coa-tests/g1_weather_pilot/run.py
+@@ -31,6 +31,7 @@ def main():
+     weather = ROOT / "src/server/game/Weather"
+     config = (ROOT / "src/server/coa/conf/coa.conf.dist").read_text()
+     assert re.search(r"^CoA\.WeatherPilot\.Enable\s*=\s*0\s*$", config, re.M)
++    assert re.search(r"^CoA\.WeatherPilot\.Expansion\s*=\s*0\s*$", config, re.M)
+     shared = (ROOT / "src/server/shared/SharedDefines.h").read_text()
+     timer = (ROOT / "src/common/Utilities/Timer.h").read_text()
+     maps = (ROOT / "src/server/game/Maps/Map.cpp").read_text()
+@@ -48,6 +49,7 @@ def main():
+         (directory / "WeatherDeclarations.h").write_text(without_includes((weather / "Weather.h").read_text()))
+         (directory / "WeatherProduction.h").write_text(without_includes((weather / "Weather.cpp").read_text()))
+         (directory / "MapProduction.h").write_text("\n".join(definition(maps, signature) for signature in (
++            "WeatherState Map::GetZoneWeatherState",
+             "Weather* Map::GetOrGenerateZoneDefaultWeather",
+             "void Map::SetZoneWeather",
+             "void Map::SendZoneWeather(ZoneDynamicInfo const&")))
+diff --git a/apps/coa-tests/g1_world_banter/adapter.cpp b/apps/coa-tests/g1_world_banter/adapter.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..b6850247dc49b3bc9679d81dc260e0f5261fa4d1
+--- /dev/null
++++ b/apps/coa-tests/g1_world_banter/adapter.cpp
+@@ -0,0 +1,208 @@
++#include "BotWorldBanterPolicy.h"
++#include <chrono>
++#include <cstdint>
++#include <iostream>
++#include <mutex>
++#include <string>
++#include <vector>
++
++using uint32 = std::uint32_t;
++
++enum WeatherState
++{
++    WEATHER_STATE_FINE,
++    WEATHER_STATE_LIGHT_RAIN,
++    WEATHER_STATE_MEDIUM_RAIN,
++    WEATHER_STATE_HEAVY_RAIN,
++    WEATHER_STATE_MEDIUM_SNOW,
++    WEATHER_STATE_HEAVY_SNOW,
++    WEATHER_STATE_MEDIUM_SANDSTORM,
++    WEATHER_STATE_HEAVY_SANDSTORM,
++    WEATHER_STATE_BLACKRAIN
++};
++
++struct Config
++{
++    bool socialWorldBanterEnabled = true;
++    bool socialChatEnabled = true;
++    bool socialPacingEnabled = true;
++    unsigned socialTemplateMinutes = 45;
++    unsigned socialBanterReplyPercent = 0;
++    unsigned socialAmbientChannelIntervalSeconds = 8;
++    std::string broadcastWorldChannelName = "World";
++} sPlayerbotAIConfig;
++
++struct ObjectGuid
++{
++    std::uint64_t id;
++    std::uint64_t GetRawValue() const { return id; }
++};
++
++struct Map
++{
++    WeatherState state = WEATHER_STATE_FINE;
++    unsigned reads = 0;
++    bool instanced = false;
++    WeatherState GetZoneWeatherState(unsigned zone)
++    {
++        ++reads;
++        return zone == 33 ? state : WEATHER_STATE_FINE;
++    }
++    bool Instanceable() const { return instanced; }
++};
++
++struct Player
++{
++    bool alive = true;
++    bool arena = false;
++    bool battleground = false;
++    bool combat = false;
++    bool outdoor = true;
++    bool loading = false;
++    bool active = true;
++    bool automated = true;
++    bool removing = false;
++    Map* map = nullptr;
++    unsigned zone = 33;
++    unsigned number = 10;
++    bool IsAlive() const { return alive; }
++    bool InBattleground() const { return battleground; }
++    bool InArena() const { return arena; }
++    bool IsInCombat() const { return combat; }
++    bool IsOutdoors() const { return outdoor; }
++    bool IsInWorld() const { return active; }
++    bool IsBeingTeleported() const { return loading; }
++    bool IsDuringRemoveFromWorld() const { return removing; }
++    Map* FindMap() const { return map; }
++    ObjectGuid GetGUID() const { return ObjectGuid{number}; }
++    unsigned GetTeamId() const { return 0; }
++    unsigned GetZoneId() const { return zone; }
++    Player* GetSession() { return this; }
++    bool IsBot() const { return automated; }
++};
++
++bool autonomous = true;
++bool IsSelfBot(Player*) { return !autonomous; }
++struct RandomBots
++{
++    bool IsRandomBot(Player*) { return autonomous; }
++} sRandomPlayerbotMgr;
++
++struct Channel
++{
++    bool member = true;
++    bool muted = false;
++    std::vector<std::string> sent;
++    bool HasMember(ObjectGuid) { return member; }
++    bool CanSpeak(ObjectGuid) { return member && !muted; }
++    std::string const& GetName() { return sPlayerbotAIConfig.broadcastWorldChannelName; }
++    void Say(ObjectGuid, char const* message, unsigned) { sent.emplace_back(message); }
++} world;
++
++constexpr unsigned LANG_UNIVERSAL = 0;
++struct ChannelMgr
++{
++    static ChannelMgr* forTeam(unsigned)
++    {
++        static ChannelMgr manager;
++        return &manager;
++    }
++    Channel* GetChannel(std::string const&, Player*) { return &world; }
++};
++
++unsigned permits = 0;
++bool paced = true;
++namespace BotChatPacing
++{
++bool AllowAmbient(std::uint64_t, unsigned, std::string const&, std::string const&)
++{
++    ++permits;
++    return paced;
++}
++}
++
++unsigned urand(unsigned low, unsigned) { return low; }
++struct PlayerbotAI
++{
++    Player* bot;
++    Player* GetBot() { return bot; }
++    bool HasGameClientMaster() const { return false; }
++    void LogChat(std::string const&, std::string const&) {}
++    bool SayToWorld(std::string const& msg, BotWorldBanter::Cue const* cue = nullptr);
++};
++
++#include "WorldIntegration.h"
++
++void Check(bool value)
++{
++    if (!value)
++        std::abort();
++}
++
++int main()
++{
++    using namespace BotWorldBanter;
++    Map local;
++    Player player;
++    player.map = &local;
++    PlayerbotAI ai{&player};
++    for (auto state : {WEATHER_STATE_LIGHT_RAIN, WEATHER_STATE_FINE, WEATHER_STATE_BLACKRAIN,
++                       WEATHER_STATE_MEDIUM_RAIN, WEATHER_STATE_HEAVY_RAIN,
++                       WEATHER_STATE_MEDIUM_SNOW, WEATHER_STATE_HEAVY_SNOW,
++                       WEATHER_STATE_MEDIUM_SANDSTORM, WEATHER_STATE_HEAVY_SANDSTORM})
++    {
++        local.state = state;
++        Cue cue{"case" + std::to_string(player.number), Event::Travel, {}, "Stranglethorn Vale"};
++        Check(ai.SayToWorld("ordinary", &cue));
++        Event const event = state >= WEATHER_STATE_MEDIUM_SANDSTORM && state != WEATHER_STATE_BLACKRAIN
++            ? Event::Sand : state == WEATHER_STATE_MEDIUM_SNOW || state == WEATHER_STATE_HEAVY_SNOW
++            ? Event::Snow : state == WEATHER_STATE_MEDIUM_RAIN || state == WEATHER_STATE_HEAVY_RAIN
++            ? Event::Rain : Event::None;
++        Check(std::any_of(std::begin(Lines), std::end(Lines), [&](Line const& row)
++        {
++            return row.event == (event == Event::None ? Event::Travel : event) && row.voice == Style(player.number)
++                && Render(row, cue) == world.sent.back();
++        }));
++        ++player.number;
++    }
++
++    Cue idle{"ambient", Event::Travel, {}, "Elwynn Forest"};
++    for (bool* forbidden : {&world.muted, &player.loading, &player.combat, &player.arena, &player.battleground,
++                            &player.removing})
++    {
++        *forbidden = true;
++        Check(!ai.SayToWorld("plain", &idle));
++        *forbidden = false;
++    }
++    for (bool* required : {&world.member, &player.alive, &player.active})
++    {
++        *required = false;
++        Check(!ai.SayToWorld("plain", &idle));
++        *required = true;
++    }
++    Check(permits == 9 && world.sent.size() == 9 && local.reads == 9);
++    for (bool* enabled : {&sPlayerbotAIConfig.socialWorldBanterEnabled, &sPlayerbotAIConfig.socialPacingEnabled,
++                          &sPlayerbotAIConfig.socialChatEnabled, &autonomous, &player.automated})
++    {
++        *enabled = false;
++        Check(ai.SayToWorld("plain", &idle) && world.sent.back() == "plain");
++        *enabled = true;
++    }
++    Check(local.reads == 9);
++    local.state = WEATHER_STATE_HEAVY_RAIN;
++    local.instanced = true;
++    Check(ai.SayToWorld("plain", &idle) && world.sent.back() == "plain");
++    local.instanced = false;
++    player.outdoor = false;
++    idle.pattern = "indoor";
++    Check(ai.SayToWorld("inside", &idle) && world.sent.back() == "inside");
++    Check(local.reads == 9);
++    player.outdoor = true;
++    paced = false;
++    Check(!ai.SayToWorld("line", &idle));
++    Check(world.sent.size() == 16 && permits == 17);
++    paced = true;
++    Check(ai.SayToWorld("line", &idle) && world.sent.back() != "line");
++    Check(world.sent.size() == 17);
++    std::cout << "Native World sender and weather reader passed against test doubles.\\n";
++}
+diff --git a/apps/coa-tests/g1_world_banter/cases.cpp b/apps/coa-tests/g1_world_banter/cases.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..15eba80f7bcf4ef31f6cd61e051b20c2d6b3b055
+--- /dev/null
++++ b/apps/coa-tests/g1_world_banter/cases.cpp
+@@ -0,0 +1,257 @@
++#include "BotWorldBanterPolicy.h"
++#include "BotChatPacingPolicy.h"
++#include <cstdlib>
++#include <iostream>
++#include <set>
++#include <utility>
++
++namespace
++{
++using namespace BotWorldBanter;
++unsigned checks = 0;
++
++void Check(bool pass, char const* reason)
++{
++    ++checks;
++    if (!pass)
++    {
++        std::cerr << reason << '\n';
++        std::exit(1);
++    }
++}
++
++struct Roll
++{
++    unsigned chance = 1;
++    unsigned topic = unsigned(Event::Travel);
++    unsigned first = 0;
++    unsigned variant = 0;
++
++    unsigned operator()(unsigned low, unsigned high) const
++    {
++        if (low == 1 && high == 100)
++            return chance;
++        if (low == unsigned(Event::Travel))
++            return topic;
++        if (low == 0 && high == 1)
++            return variant;
++        if (low == 0)
++            return first;
++        return low;
++    }
++};
++
++Speaker Actor(std::uint64_t id, std::uint32_t team = 0, Event weather = Event::None)
++{
++    return {id, team, true, weather};
++}
++
++bool Permit(std::string const&) { return true; }
++bool Deny(std::string const&) { return false; }
++
++void CheckBank()
++{
++    std::set<std::string_view> lines;
++    std::map<std::pair<Event, Voice>, unsigned> bank;
++    std::array<unsigned, 4> population{};
++    for (unsigned id = 1; id <= 1500; ++id)
++    {
++        ++population[unsigned(Style(id))];
++        Check(Style(id) == Style(id), "voices stable");
++    }
++    for (auto n : population)
++        Check(n > 300 && n < 450, "all four voices represented across 1500 bots");
++
++    for (auto const& line : Lines)
++    {
++        ++bank[{line.event, line.voice}];
++        Check(lines.emplace(line.opener).second && SafeText(line.opener), "unique opener");
++        for (auto text : line.answers)
++            Check(lines.emplace(text).second && SafeText(text) && text.find('$') == text.npos &&
++                text.find('|') == text.npos, "distinct literal answer");
++        Cue ctx{"topic", line.event, "item", "Dun Morogh"};
++        std::string rendered = Render(line, ctx);
++        Check(!rendered.empty() && rendered.find('$') == rendered.npos, "all tokens formatted");
++        if (line.event == Event::LastItem || line.event == Event::TurnIn || line.event == Event::Level)
++        {
++            Check(rendered.find("item") != rendered.npos, "subject used");
++            ctx.subject.clear();
++            Check(Render(line, ctx).empty(), "no incomplete event announcements");
++        }
++    }
++    Check(bank.size() == 48 && lines.size() == 288, "bank shape");
++    for (auto const& entry : bank)
++        Check(entry.second == 2, "two openers per event and voice");
++    Check(!SafeText("/dance") && !SafeText(".help") && !SafeText("one\ntwo"), "no commands or extra lines");
++}
++
++void CheckOriginals()
++{
++    Cue cue{"where is the cooking trainer in %zone_name", Event::Travel, {}, "Silithus"};
++    Options const options{45, 0, 8};
++    Policy state;
++    std::string const one = "where is the cooking trainer in Silithus";
++    std::string const two = "where is the cooking trainer in Tanaris";
++    auto outside = Actor(1);
++    auto inside = Actor(2, 1);
++    inside.outdoors = false;
++    Check(state.Offer(0, outside, cue, one, options, Roll{}, Deny).empty(), "failed pace gate");
++    Check(state.Offer(1, outside, cue, one, options, Roll{}, Permit) == one, "blocked attempt did not spend template");
++    cue.zone = "Tanaris";
++    Check(state.Offer(2700, inside, cue, two, options, Roll{}, Permit).empty(), "cross-zone and team cooldown");
++    Check(state.Offer(2701, inside, cue, two, options, Roll{}, Permit) == two, "exact cooldown boundary");
++    Cue text{"%my_level in %zone_name", Event::None, {}, ""};
++    Check(state.Offer(2710, outside, text, "12 in Duskwood", options, Roll{}, Permit) == "12 in Duskwood",
++        "stock database lines stay available");
++    Check(state.Offer(2720, inside, text, "47 in Dustwallow Marsh", options, Roll{}, Permit).empty(),
++        "different level and place cannot bypass an unexpanded template");
++    text.pattern = "another original";
++    Check(!state.Offer(2730, inside, text, "another", options, Roll{}, Permit).empty(), "independent templates");
++    Check(state.Offer(2740, Actor(0), text, "raw", options, Roll{}, Permit).empty(), "empty speaker");
++    Check(state.Offer(2740, Actor(8, 2), text, "raw", options, Roll{}, Permit).empty(), "unknown team");
++    Cue context{"topic", Event::LastItem, "thing", "Silithus"};
++    for (std::string bad : std::array<std::string, 3>{"x\ny", "x\ty", std::string(260, 'x')})
++    {
++        context.subject = bad;
++        Policy bounded;
++        Check(bounded.Offer(12, outside, context, "ordinary", options, Roll{}, Permit) == "ordinary",
++            "unsafe substitution falls back");
++    }
++}
++
++void CheckContext()
++{
++    Options options{45, 0, 8};
++    Cue cue{"conversation", Event::Travel, {}, "Stranglethorn Vale"};
++    for (Event event : {Event::Rain, Event::Snow, Event::Sand, Event::TurnIn, Event::LastItem, Event::Level})
++    {
++        for (std::uint64_t id = 1; id <= 16; ++id)
++        {
++            Policy state;
++            auto bot = Actor(id);
++            cue.event = event;
++            cue.subject = "A quest";
++            if (event <= Event::Sand)
++            {
++                bot.weather = event;
++                cue.event = Event::Travel;
++            }
++            auto text = state.Offer(1, bot, cue, "ordinary", options, Roll{}, Permit);
++            Check(!text.empty() && text != "ordinary", "event considered");
++            Check(std::any_of(std::begin(Lines), std::end(Lines), [&](Line const& line)
++            {
++                return line.event == event && line.voice == Style(id) && Render(line, cue) == text;
++            }), "speaker style and real event match");
++        }
++    }
++    Policy state;
++    auto speaker = Actor(9, 0, Event::Rain);
++    speaker.outdoors = false;
++    cue.event = Event::Travel;
++    Check(state.Offer(4, speaker, cue, "plain", options, Roll{}, Permit) == "plain", "indoor weather excluded");
++    speaker.outdoors = true;
++    speaker.weather = Event::None;
++    Policy clear;
++    Check(clear.Offer(10, speaker, cue, "plain", options, Roll{100}, Permit) == "plain", "clear weather uses stock");
++    Policy depleted;
++    speaker.weather = Event::Snow;
++    auto a = depleted.Offer(0, speaker, cue, "plain", options, Roll{}, Permit);
++    cue.zone = "Winterspring";
++    auto b = depleted.Offer(100, speaker, cue, "plain", options, Roll{}, Permit);
++    Check(a != b && b != "plain" && a != "plain", "new zone does not unlock a reused weather joke");
++    Check(depleted.Offer(200, speaker, cue, "plain", options, Roll{}, Permit) == "plain", "exhausted voice fallback");
++    Check(depleted.Offer(300, speaker, cue, "plain", options, Roll{}, Permit).empty(), "exhausted pool stays quiet");
++}
++
++void CheckExchange()
++{
++    Policy state;
++    Options opts{45, 100, 8};
++    Cue cooking{"where is the cooking trainer in %zone_name", Event::Travel, {}, "Badlands"};
++    Cue next{"flavor", Event::Travel, {}, "Feralas"};
++    Cue quest{"just did %quest_link", Event::TurnIn, "quest", "Duskwood"};
++    auto send = [&](unsigned t, Speaker bot, Cue const& cue, std::string const& usual, bool allowed = true)
++    {
++        return state.Offer(t, bot, cue, usual, opts, Roll{100}, allowed ? Permit : Deny);
++    };
++    auto a = Actor(10);
++    auto b = Actor(11);
++    Check(send(0, a, cooking, "trainer?") == "trainer?", "episode opens");
++    Check(send(8, b, next, "ordinary") == "ordinary", "wait before answering");
++    Check(send(9, a, {"same", Event::Travel, {}, ""}, "same speaker") == "same speaker", "no self reply");
++    Check(send(10, Actor(12, 1), {"other", Event::Travel, {}, ""}, "other team") == "other team",
++        "channels separated");
++    Check(send(11, b, quest, "turned in") == "turned in", "never hijack quest completion");
++    Check(send(12, b, next, "eligible", false).empty(), "pacing still applies to replies");
++    Check(send(13, b, next, "eligible") == TrainerQuestion()->answers[0], "one matching answer");
++    Check(send(22, Actor(15), {"next", Event::Travel, {}, ""}, "new line") == "new line", "no chains");
++    for (bool permitted : {true, false})
++    {
++        Policy stale;
++        auto posted = stale.Offer(100, a, cooking, "question", opts, Roll{}, permitted ? Permit : Deny);
++        Check(posted.empty() != permitted, "gate determines whether opener is delivered");
++        Check(stale.Offer(permitted ? 127 : 109, b, next, "ordinary", opts, Roll{100}, Permit) == "ordinary",
++              "expired or undelivered opener has no reply");
++    }
++    Policy silence;
++    silence.Offer(0, a, cooking, "cooking", opts, Roll{}, Permit);
++    opts.replyPercent = 0;
++    Check(silence.Offer(10, b, next, "normal", opts, Roll{100}, Permit) == "normal", "replies disabled");
++}
++
++void CheckLoad()
++{
++    Options opts{45, 18, 8};
++    Policy state;
++    BotChatPacing::AmbientPolicy pace;
++    BotChatPacing::Limits const rates{8000, 90000, 180000};
++    std::uint32_t rng = 19;
++    auto draw = [&](unsigned low, unsigned high)
++    {
++        rng = rng * 1664525u + 1013904223u;
++        return low + (rng >> 4) % (1 + high - low);
++    };
++    std::uint64_t last = 0, admitted = 0, answers = 0;
++    std::map<std::string, std::uint64_t> lastTemplate;
++    for (std::uint64_t t = 1; t <= 7200; ++t)
++    {
++        std::uint32_t const id = draw(1, 1500);
++        Cue cue{"template " + std::to_string(draw(1, 134)), Event::Travel, {}, "Tanaris"};
++        auto bot = Actor(id, 0, t % 3 ? Event::None : Event::Sand);
++        auto const original = cue.pattern + " in " + std::to_string(t);
++        unsigned attempts = 0;
++        auto text = state.Offer(t, bot, cue, original, opts, draw, [&](std::string const& line)
++        {
++            ++attempts;
++            return pace.Accept(t * 1000, id, "0:World", line, rates);
++        });
++        Check(attempts <= 1, "no additional send attempt");
++        if (text.empty())
++            continue;
++        Check(!last || t >= last + 8, "shared pacing");
++        ++admitted;
++        last = t;
++        if (text == original)
++        {
++            Check(!lastTemplate.contains(cue.pattern) || t - lastTemplate[cue.pattern] >= 2700, "45-minute isolation");
++            lastTemplate[cue.pattern] = t;
++        }
++        for (Line const& row : Lines)
++            if (text == row.answers[0] || text == row.answers[1])
++                ++answers;
++    }
++    Check(answers && admitted <= 900 && answers < admitted / 4, "bounded traffic and occasional answers");
++    std::printf("World simulation: 7200 choices, %llu admissions, %llu replies.\n",
++        static_cast<unsigned long long>(admitted), static_cast<unsigned long long>(answers));
++}
++}
++
++int main()
++{
++    CheckBank();
++    CheckOriginals();
++    CheckContext();
++    CheckExchange();
++    CheckLoad();
++    std::printf("World banter: %u checks passed.\n", checks);
++}
+diff --git a/apps/coa-tests/g1_world_banter/run.py b/apps/coa-tests/g1_world_banter/run.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..8ef1395dfbe0d76ea35c94a380614db68c5f49d0
+--- /dev/null
++++ b/apps/coa-tests/g1_world_banter/run.py
+@@ -0,0 +1,55 @@
++CLI_DESCRIPTION = "Check scripted World openers, context, delayed one-shot replies and delivery pacing."
++
++import os
++from pathlib import Path
++import shlex
++import shutil
++import subprocess
++import tempfile
++
++
++ROOT = Path(__file__).resolve().parents[3]
++HERE = Path(__file__).resolve().parent
++MODULE = ROOT / "modules/mod-playerbots/src"
++
++
++def main():
++    compiler = os.environ.get("CXX") or shutil.which("g++") or shutil.which("clang++")
++    if not compiler:
++        raise RuntimeError("A C++20 compiler is required for the isolated World chat harness")
++    with tempfile.TemporaryDirectory(prefix="coa-world-banter-") as directory:
++        exe = Path(directory) / "checks"
++        subprocess.run(shlex.split(compiler) + [
++            "-std=c++20", "-Wall", "-Wextra", "-Werror", "-I", str(MODULE / "Util"),
++            str(HERE / "cases.cpp"), "-o", str(exe)
++        ], check=True)
++        subprocess.run([str(exe)], check=True)
++
++        util = MODULE / "Util"
++        preparer = (util / "BotWorldBanter.cpp").read_text(encoding="utf-8")
++        implementation = preparer[preparer.index("namespace BotWorldBanter"):]
++        ai = (MODULE / "Bot/PlayerbotAI.cpp").read_text(encoding="utf-8")
++        dispatch = ai[ai.index("bool PlayerbotAI::SayToWorld("):ai.index("bool PlayerbotAI::SayToChannel(")]
++        (Path(directory) / "WorldIntegration.h").write_text(implementation + "\n" + dispatch, encoding="utf-8")
++        subprocess.run(shlex.split(compiler) + [
++            "-std=c++20", "-Wall", "-Wextra", "-Werror", "-I", str(directory), "-I", str(util),
++            str(HERE / "adapter.cpp"), "-o", str(exe)
++        ], check=True)
++        subprocess.run([str(exe)], check=True)
++
++    public = ai
++    ticket = (MODULE / "Util/BroadcastHelper.cpp").read_text()
++    world = public.split("bool PlayerbotAI::SayToWorld(", 1)[1].split("bool PlayerbotAI::SayToChannel(", 1)[0]
++    for gate in ("socialWorldBanterEnabled", "socialChatEnabled", "socialPacingEnabled", "IsRandomBot(bot)",
++                 "!HasGameClientMaster()", "!IsSelfBot(bot)", "CanSpeak(bot->GetGUID())"):
++        assert gate in world and world.index(gate) < world.index("BotWorldBanter::Prepare(")
++    assert world.count("worldChannel->Say(") == 1 and ticket.count("ai->SayToWorld(message, cue)") == 1
++    assert "GetBotText(name)" in ticket and "BotWorldBanter::Cue const cue{pattern," in ticket
++    assert "BotWorldBanter::Event::LastItem" in ticket and "BotWorldBanter::Event::TurnIn" in ticket
++    assert "BotWorldBanter::Event::Level" in ticket and "BotWorldBanter::Event::Travel" in ticket
++    assert "AiPlayerbot.SocialChat.WorldBanter = 0" in (MODULE.parent / "conf/playerbots.conf.dist").read_text()
++    print("SOURCE-DOUBLES SCOPE: real policy, catalog and pacing with simulated time. No live channel or client.")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/data/sql/updates/pending_db_world/zzzzzz_20261230_01_g1_shadowglen_gathering.sql b/data/sql/updates/pending_db_world/zzzzzz_20261230_01_g1_shadowglen_gathering.sql
+new file mode 100644
+index 0000000000000000000000000000000000000000..4b5c4f53ec314f481095b803cb222997dfbfb5e6
+--- /dev/null
++++ b/data/sql/updates/pending_db_world/zzzzzz_20261230_01_g1_shadowglen_gathering.sql
+@@ -0,0 +1,86 @@
++-- Shadowglen and the Dolanaar approach, Kalimdor. Each independent pool chooses two locations.
++-- Use the stock gathering templates, profession checks and loot. Leave all existing spawns untouched.
++START TRANSACTION;
++
++INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
++(8950101, 2, 'G1 Shadowglen pilot - Aldrassil herbs'),
++(8950102, 2, 'G1 Shadowglen pilot - Shadowglen quest path herbs'),
++(8950103, 2, 'G1 Shadowglen pilot - Dolanaar road herbs'),
++(8950104, 2, 'G1 Shadowglen pilot - Shadowthread and Shadowglen copper'),
++(8950105, 2, 'G1 Shadowglen pilot - Dolanaar hillside copper');
++
++INSERT INTO `gameobject` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnMask`, `phaseMask`,
++  `position_x`, `position_y`, `position_z`, `orientation`, `rotation0`, `rotation1`, `rotation2`, `rotation3`,
++  `spawntimesecs`, `animprogress`, `state`, `Comment`) VALUES
++(8950101, 1617, 1, 141, 188, 1, 1, 10349.43800, 801.33600, 1324.92320, 3.18257, 0, 0, 0.999790114, -0.020487240, 120, 255, 1, 'G1 Shadowglen pilot - Aldrassil herbs 8950101'),
++(8950102, 1618, 1, 141, 188, 1, 1, 10344.31500, 889.87100, 1327.94560, 2.73058, 0, 0, 0.978957788, 0.204062859, 120, 255, 1, 'G1 Shadowglen pilot - Aldrassil herbs 8950102'),
++(8950103, 1617, 1, 141, 188, 1, 1, 10379.90800, 720.35900, 1325.26930, 3.43302, 0, 0, 0.989402534, -0.145198577, 120, 255, 1, 'G1 Shadowglen pilot - Aldrassil herbs 8950103'),
++(8950104, 1618, 1, 141, 188, 1, 1, 10301.56500, 856.82400, 1334.36760, 0.82063, 0, 0, 0.398898201, 0.916995215, 120, 255, 1, 'G1 Shadowglen pilot - Aldrassil herbs 8950104'),
++(8950105, 1617, 1, 141, 188, 1, 1, 10336.12600, 693.11900, 1328.05720, 3.86600, 0, 0, 0.935118255, -0.354335787, 120, 255, 1, 'G1 Shadowglen pilot - Aldrassil herbs 8950105'),
++(8950106, 1618, 1, 141, 256, 1, 1, 10410.71200, 834.65300, 1319.89430, 5.10280, 0, 0, 0.556521096, -0.830833479, 120, 255, 1, 'G1 Shadowglen pilot - Aldrassil herbs 8950106'),
++(8950107, 1617, 1, 141, 188, 1, 1, 10434.03100, 681.21200, 1325.69380, 2.12648, 0, 0, 0.873934846, 0.486043089, 120, 255, 1, 'G1 Shadowglen pilot - Shadowglen quest path herbs 8950107'),
++(8950108, 1618, 1, 141, 188, 1, 1, 10433.35900, 949.45400, 1320.10300, 1.18129, 0, 0, 0.556896864, 0.830581653, 120, 255, 1, 'G1 Shadowglen pilot - Shadowglen quest path herbs 8950108'),
++(8950109, 1617, 1, 141, 188, 1, 1, 10594.16300, 770.18800, 1312.84120, 5.85533, 0, 0, 0.212299649, -0.977204615, 120, 255, 1, 'G1 Shadowglen pilot - Shadowglen quest path herbs 8950109'),
++(8950110, 1618, 1, 141, 188, 1, 1, 10600.13500, 897.69400, 1313.55150, 5.47785, 0, 0, 0.391874025, -0.920018885, 120, 255, 1, 'G1 Shadowglen pilot - Shadowglen quest path herbs 8950110'),
++(8950111, 1617, 1, 141, 188, 1, 1, 10582.00600, 965.50700, 1318.77520, 2.63238, 0, 0, 0.967762523, 0.251864446, 120, 255, 1, 'G1 Shadowglen pilot - Shadowglen quest path herbs 8950111'),
++(8950112, 1618, 1, 141, 188, 1, 1, 10641.78000, 723.08500, 1324.30150, 4.62273, 0, 0, 0.738084990, -0.674707750, 120, 255, 1, 'G1 Shadowglen pilot - Shadowglen quest path herbs 8950112'),
++(8950113, 1617, 1, 141, 188, 1, 1, 10323.52900, 737.17300, 1331.37400, 5.82654, 0, 0, 0.226344028, -0.974047422, 120, 255, 1, 'G1 Shadowglen pilot - Dolanaar road herbs 8950113'),
++(8950114, 1618, 1, 141, 141, 1, 1, 10045.95500, 558.30600, 1320.25740, 1.10333, 0, 0, 0.524105957, 0.851653067, 120, 255, 1, 'G1 Shadowglen pilot - Dolanaar road herbs 8950114'),
++(8950115, 1617, 1, 141, 188, 1, 1, 10272.81600, 666.86300, 1344.22770, 1.20391, 0, 0, 0.566254924, 0.824230162, 120, 255, 1, 'G1 Shadowglen pilot - Dolanaar road herbs 8950115'),
++(8950116, 1618, 1, 141, 141, 1, 1, 10000.24600, 684.85000, 1321.74690, 2.18166, 0, 0, 0.887010472, 0.461749307, 120, 255, 1, 'G1 Shadowglen pilot - Dolanaar road herbs 8950116'),
++(8950117, 1617, 1, 141, 141, 1, 1, 9897.12000, 739.32700, 1310.37360, 1.81680, 0, 0, 0.788520736, 0.615008169, 120, 255, 1, 'G1 Shadowglen pilot - Dolanaar road herbs 8950117'),
++(8950118, 1618, 1, 141, 141, 1, 1, 9936.39100, 793.16700, 1319.37610, 1.00145, 0, 0, 0.480061660, 0.877234748, 120, 255, 1, 'G1 Shadowglen pilot - Dolanaar road herbs 8950118'),
++(8950119, 1731, 1, 141, 188, 1, 1, 10706.86800, 955.48400, 1330.82810, 5.23599, 0, 0, 0.499999028, -0.866025965, 180, 255, 1, 'G1 Shadowglen pilot - Shadowthread and Shadowglen copper 8950119'),
++(8950120, 1731, 1, 141, 188, 1, 1, 10668.68900, 843.80700, 1319.11950, 2.09440, 0, 0, 0.866026628, 0.499997879, 180, 255, 1, 'G1 Shadowglen pilot - Shadowthread and Shadowglen copper 8950120'),
++(8950121, 1731, 1, 141, 188, 1, 1, 10630.79400, 800.47600, 1314.00370, 3.66519, 0, 0, 0.965926011, -0.258818355, 180, 255, 1, 'G1 Shadowglen pilot - Shadowthread and Shadowglen copper 8950121'),
++(8950122, 1731, 1, 141, 188, 1, 1, 10627.73500, 677.26800, 1326.78800, 2.61799, 0, 0, 0.965925324, 0.258820918, 180, 255, 1, 'G1 Shadowglen pilot - Shadowthread and Shadowglen copper 8950122'),
++(8950123, 1731, 1, 141, 188, 1, 1, 10510.35800, 668.35500, 1321.76810, 2.61799, 0, 0, 0.965925324, 0.258820918, 180, 255, 1, 'G1 Shadowglen pilot - Shadowthread and Shadowglen copper 8950123'),
++(8950124, 1731, 1, 141, 188, 1, 1, 10398.21500, 573.02000, 1329.53200, 0.52360, 0, 0, 0.258819636, 0.965925668, 180, 255, 1, 'G1 Shadowglen pilot - Shadowthread and Shadowglen copper 8950124'),
++(8950125, 1731, 1, 141, 188, 1, 1, 10319.23800, 926.21700, 1330.22860, 0.00000, 0, 0, 0.000000000, 1.000000000, 180, 255, 1, 'G1 Shadowglen pilot - Shadowthread and Shadowglen copper 8950125'),
++(8950126, 1731, 1, 141, 188, 1, 1, 10251.72700, 833.14800, 1342.68210, 0.00000, 0, 0, 0.000000000, 1.000000000, 180, 255, 1, 'G1 Shadowglen pilot - Shadowthread and Shadowglen copper 8950126'),
++(8950127, 1731, 1, 141, 141, 1, 1, 10136.64200, 683.45500, 1358.62810, 2.09440, 0, 0, 0.866026628, 0.499997879, 180, 255, 1, 'G1 Shadowglen pilot - Dolanaar hillside copper 8950127'),
++(8950128, 1731, 1, 141, 141, 1, 1, 10085.69700, 662.46700, 1341.90620, 4.71239, 0, 0, 0.707106421, -0.707107142, 180, 255, 1, 'G1 Shadowglen pilot - Dolanaar hillside copper 8950128'),
++(8950129, 1731, 1, 141, 141, 1, 1, 10066.18500, 589.82100, 1324.53620, 3.66519, 0, 0, 0.965926011, -0.258818355, 180, 255, 1, 'G1 Shadowglen pilot - Dolanaar hillside copper 8950129'),
++(8950130, 1731, 1, 141, 141, 1, 1, 9986.45200, 634.47800, 1314.30280, 3.14159, 0, 0, 1.000000000, 0.000001327, 180, 255, 1, 'G1 Shadowglen pilot - Dolanaar hillside copper 8950130'),
++(8950131, 1731, 1, 141, 186, 1, 1, 9720.16100, 909.11000, 1292.19100, 1.57080, 0, 0, 0.707108080, 0.707105483, 180, 255, 1, 'G1 Shadowglen pilot - Dolanaar hillside copper 8950131'),
++(8950132, 1731, 1, 141, 141, 1, 1, 9941.43200, 660.80500, 1309.35660, 3.66519, 0, 0, 0.965926011, -0.258818355, 180, 255, 1, 'G1 Shadowglen pilot - Dolanaar hillside copper 8950132'),
++(8950133, 1731, 1, 141, 141, 1, 1, 9834.31400, 742.08700, 1303.40850, 4.18879, 0, 0, 0.866025455, -0.499999911, 180, 255, 1, 'G1 Shadowglen pilot - Dolanaar hillside copper 8950133'),
++(8950134, 1731, 1, 141, 186, 1, 1, 9779.60700, 910.63900, 1298.37540, 4.18879, 0, 0, 0.866025455, -0.499999911, 180, 255, 1, 'G1 Shadowglen pilot - Dolanaar hillside copper 8950134');
++
++INSERT INTO `pool_gameobject` (`guid`, `pool_entry`, `chance`, `description`) VALUES
++(8950101, 8950101, 0, 'G1 Shadowglen pilot - Aldrassil herbs 8950101'),
++(8950102, 8950101, 0, 'G1 Shadowglen pilot - Aldrassil herbs 8950102'),
++(8950103, 8950101, 0, 'G1 Shadowglen pilot - Aldrassil herbs 8950103'),
++(8950104, 8950101, 0, 'G1 Shadowglen pilot - Aldrassil herbs 8950104'),
++(8950105, 8950101, 0, 'G1 Shadowglen pilot - Aldrassil herbs 8950105'),
++(8950106, 8950101, 0, 'G1 Shadowglen pilot - Aldrassil herbs 8950106'),
++(8950107, 8950102, 0, 'G1 Shadowglen pilot - Shadowglen quest path herbs 8950107'),
++(8950108, 8950102, 0, 'G1 Shadowglen pilot - Shadowglen quest path herbs 8950108'),
++(8950109, 8950102, 0, 'G1 Shadowglen pilot - Shadowglen quest path herbs 8950109'),
++(8950110, 8950102, 0, 'G1 Shadowglen pilot - Shadowglen quest path herbs 8950110'),
++(8950111, 8950102, 0, 'G1 Shadowglen pilot - Shadowglen quest path herbs 8950111'),
++(8950112, 8950102, 0, 'G1 Shadowglen pilot - Shadowglen quest path herbs 8950112'),
++(8950113, 8950103, 0, 'G1 Shadowglen pilot - Dolanaar road herbs 8950113'),
++(8950114, 8950103, 0, 'G1 Shadowglen pilot - Dolanaar road herbs 8950114'),
++(8950115, 8950103, 0, 'G1 Shadowglen pilot - Dolanaar road herbs 8950115'),
++(8950116, 8950103, 0, 'G1 Shadowglen pilot - Dolanaar road herbs 8950116'),
++(8950117, 8950103, 0, 'G1 Shadowglen pilot - Dolanaar road herbs 8950117'),
++(8950118, 8950103, 0, 'G1 Shadowglen pilot - Dolanaar road herbs 8950118'),
++(8950119, 8950104, 0, 'G1 Shadowglen pilot - Shadowthread and Shadowglen copper 8950119'),
++(8950120, 8950104, 0, 'G1 Shadowglen pilot - Shadowthread and Shadowglen copper 8950120'),
++(8950121, 8950104, 0, 'G1 Shadowglen pilot - Shadowthread and Shadowglen copper 8950121'),
++(8950122, 8950104, 0, 'G1 Shadowglen pilot - Shadowthread and Shadowglen copper 8950122'),
++(8950123, 8950104, 0, 'G1 Shadowglen pilot - Shadowthread and Shadowglen copper 8950123'),
++(8950124, 8950104, 0, 'G1 Shadowglen pilot - Shadowthread and Shadowglen copper 8950124'),
++(8950125, 8950104, 0, 'G1 Shadowglen pilot - Shadowthread and Shadowglen copper 8950125'),
++(8950126, 8950104, 0, 'G1 Shadowglen pilot - Shadowthread and Shadowglen copper 8950126'),
++(8950127, 8950105, 0, 'G1 Shadowglen pilot - Dolanaar hillside copper 8950127'),
++(8950128, 8950105, 0, 'G1 Shadowglen pilot - Dolanaar hillside copper 8950128'),
++(8950129, 8950105, 0, 'G1 Shadowglen pilot - Dolanaar hillside copper 8950129'),
++(8950130, 8950105, 0, 'G1 Shadowglen pilot - Dolanaar hillside copper 8950130'),
++(8950131, 8950105, 0, 'G1 Shadowglen pilot - Dolanaar hillside copper 8950131'),
++(8950132, 8950105, 0, 'G1 Shadowglen pilot - Dolanaar hillside copper 8950132'),
++(8950133, 8950105, 0, 'G1 Shadowglen pilot - Dolanaar hillside copper 8950133'),
++(8950134, 8950105, 0, 'G1 Shadowglen pilot - Dolanaar hillside copper 8950134');
++
++COMMIT;
+diff --git a/src/server/coa/AscensionCompat.cpp b/src/server/coa/AscensionCompat.cpp
+index 567d8d83218cacc531aa4b3a43ee684bbaf60bbf..4afcb8585fbd2ee19e751d2d8572b3b5039fb108 100644
+--- a/src/server/coa/AscensionCompat.cpp
++++ b/src/server/coa/AscensionCompat.cpp
+@@ -6935,6 +6935,8 @@ private:
+   }
+ 
+   static std::vector<CreatureModelPatchRow> BuildCreatureModelPatchRows() {
++    constexpr uint32 VENOMANCER_BEETLE_MODEL = 20612;
++    constexpr uint32 HIDE_WEAPONS = 0x10;
+     constexpr uint32 CORRUPTED_GRINNING_REAVER_MODEL = 100161;
+     constexpr uint32 GRINNING_REAVER_SOUND = 2112;
+     std::vector<CreatureModelPatchRow> rows;
+@@ -6954,7 +6956,7 @@ private:
+         continue;
+ 
+       std::array<std::pair<uint32, uint32>, 6> const serverFields = {{
+-          {1, entry->Flags},
++          {1, modelId == VENOMANCER_BEETLE_MODEL ? entry->Flags | HIDE_WEAPONS : entry->Flags},
+           {4, std::bit_cast<uint32>(entry->Scale)},
+           {13, modelId == CORRUPTED_GRINNING_REAVER_MODEL
+                    ? GRINNING_REAVER_SOUND : record.GetUInt32(13)},
+diff --git a/src/server/coa/conf/coa.conf.dist b/src/server/coa/conf/coa.conf.dist
+index 2ceba6bb0338a85fdbbbfbc9f69270e263802e54..8726a26e9cd273d1461e707b3bc5a8db5756c231 100644
+--- a/src/server/coa/conf/coa.conf.dist
++++ b/src/server/coa/conf/coa.conf.dist
+@@ -1659,5 +1659,6 @@ CoA.SpecLoot.FitnessBand = 0.6
+ CoA.GroundTargetCast.Enable = 0
+ 
+ CoA.WeatherPilot.Enable = 0
++CoA.WeatherPilot.Expansion = 0
+ 
+ CoA.EscortJog.Enable = 0
+diff --git a/src/server/game/Chat/Channels/Channel.h b/src/server/game/Chat/Channels/Channel.h
+index f67c1b7ee62d006c6fe5f603198ff0aada7fc52c..e128438123481c7cc7e0bf9fc6ed2910cf7e573b 100644
+--- a/src/server/game/Chat/Channels/Channel.h
++++ b/src/server/game/Chat/Channels/Channel.h
+@@ -186,6 +186,12 @@ public:
+     void SetPassword(std::string const& npassword) { _password = npassword; }
+     [[nodiscard]] uint32 GetNumPlayers() const { return playersStore.size(); }
+     [[nodiscard]] bool HasMember(ObjectGuid who) const { return IsOn(who); }
++    [[nodiscard]] bool CanSpeak(ObjectGuid guid) const
++    {
++        auto const itr = playersStore.find(guid);
++        return itr != playersStore.end() && !itr->second.IsMuted();
++    }
++
+     [[nodiscard]] uint8 GetFlags() const { return _flags; }
+     [[nodiscard]] bool HasFlag(uint8 flag) const { return _flags & flag; }
+ 
+diff --git a/src/server/game/Maps/Map.cpp b/src/server/game/Maps/Map.cpp
+index 58eefca264c534550a0ee48a19c0dd42738e89c6..955007eb19300dce2a918ef51f54f47cc42925c5 100644
+--- a/src/server/game/Maps/Map.cpp
++++ b/src/server/game/Maps/Map.cpp
+@@ -3413,6 +3413,19 @@ void Map::SetZoneMusic(uint32 zoneId, uint32 musicId)
+     SendZoneMessage(zoneId, WorldPackets::Misc::PlayMusic(musicId).Write());
+ }
+ 
++WeatherState Map::GetZoneWeatherState(uint32 zoneId) const
++{
++    auto const it = _zoneDynamicInfo.find(zoneId);
++    if (it == _zoneDynamicInfo.end())
++        return WEATHER_STATE_FINE;
++
++    ZoneDynamicInfo const& info = it->second;
++    if (info.WeatherId != WEATHER_STATE_FINE || !info.DefaultWeather)
++        return info.WeatherId;
++
++    return info.DefaultWeather->GetWeatherState();
++}
++
+ Weather* Map::GetOrGenerateZoneDefaultWeather(uint32 zoneId)
+ {
+     WeatherData const* weatherData = WeatherMgr::GetWeatherData(zoneId);
+diff --git a/src/server/game/Maps/Map.h b/src/server/game/Maps/Map.h
+index 8826057489f07aa1986b3953795c6f6bf2ae1ba2..d19a84d700c44201b192f353bd45f008b41f427e 100644
+--- a/src/server/game/Maps/Map.h
++++ b/src/server/game/Maps/Map.h
+@@ -552,6 +552,7 @@ public:
+ 
+     void PlayDirectSoundToMap(uint32 soundId, uint32 zoneId = 0);
+     void SetZoneMusic(uint32 zoneId, uint32 musicId);
++    [[nodiscard]] WeatherState GetZoneWeatherState(uint32 zoneId) const;
+     Weather* GetOrGenerateZoneDefaultWeather(uint32 zoneId);
+     void SetZoneWeather(uint32 zoneId, WeatherState weatherId, float weatherGrade);
+     void SetZoneOverrideLight(uint32 zoneId, uint32 lightId, Milliseconds fadeInTime);
+diff --git a/src/server/game/Weather/Weather.cpp b/src/server/game/Weather/Weather.cpp
+index 3f27d8dd5220999fa44353bccc233521a6910955..7b807ce07ae3de383565a7c476f633f346659571 100644
+--- a/src/server/game/Weather/Weather.cpp
++++ b/src/server/game/Weather/Weather.cpp
+@@ -40,7 +40,8 @@ Weather::Weather(Map* map, uint32 zone, WeatherData const* weatherChances)
+         if (auto profile = CoA::WeatherPilot::SelectProfile(
+             sWorld->getBoolConfig(CONFIG_WEATHER) && sConfigMgr->GetOption<bool>("CoA.WeatherPilot.Enable", false),
+             map->Instanceable(),
+-            map->GetId(), zone, weatherChances->ScriptId))
++            map->GetId(), zone, weatherChances->ScriptId,
++            sConfigMgr->GetOption<bool>("CoA.WeatherPilot.Expansion", false)))
+         {
+             m_pilot.emplace(*profile, urand);
+             m_timer.SetInterval(10 * IN_MILLISECONDS);
+diff --git a/src/server/game/Weather/Weather.h b/src/server/game/Weather/Weather.h
+index 26426570cc322a2b1dcdf4368a2dada8e905dc45..13a90b9ab176b1beb059f3d5e49359e44807ac4e 100644
+--- a/src/server/game/Weather/Weather.h
++++ b/src/server/game/Weather/Weather.h
+@@ -77,13 +77,13 @@ public:
+     static void SendFineWeatherUpdateToPlayer(Player* player);
+     void SetWeather(WeatherType type, float grade);
+     void DisablePilot();
++    [[nodiscard]] WeatherState GetWeatherState() const;
+ 
+     /// For which zone is this weather?
+     [[nodiscard]] uint32 GetZone() const { return m_zone; };
+     [[nodiscard]] uint32 GetScriptId() const { return m_weatherChances->ScriptId; }
+ 
+ private:
+-    [[nodiscard]] WeatherState GetWeatherState() const;
+     Map* m_map;
+     uint32 m_zone;
+     WeatherType m_type;
+diff --git a/src/server/game/Weather/WeatherPilot.h b/src/server/game/Weather/WeatherPilot.h
+index f108b11bc11dc70f1af95840c8f5c6869cdeb581..cefb2c3d8b0bc1328f7b8d1c163f420ac1edee7d 100644
+--- a/src/server/game/Weather/WeatherPilot.h
++++ b/src/server/game/Weather/WeatherPilot.h
+@@ -21,22 +21,51 @@ namespace CoA::WeatherPilot
+         std::uint32_t PeakMaxMinutes;
+         std::uint32_t PeakMinPercent;
+         std::uint32_t PeakMaxPercent;
++        bool Expansion = false;
+     };
+ 
+-    inline constexpr std::array<Profile, 3> Profiles = {{
+-        {0, 33, Kind::Rain, 20, 35, 2, 4, 74, 86},
+-        {1, 618, Kind::Snow, 25, 40, 2, 4, 72, 80},
+-        {1, 440, Kind::Sand, 35, 55, 1, 3, 70, 76},
++    inline constexpr Profile Stranglethorn{0, 33, Kind::Rain, 20, 35, 2, 4, 74, 86};
++    inline constexpr Profile Winterspring{1, 618, Kind::Snow, 25, 40, 2, 4, 72, 80};
++    inline constexpr Profile Tanaris{1, 440, Kind::Sand, 35, 55, 1, 3, 70, 76};
++
++    constexpr Profile Regional(Profile profile, std::uint32_t map, std::uint32_t zone, bool starter = false)
++    {
++        profile.Map = map;
++        profile.Zone = zone;
++        profile.Expansion = true;
++        if (starter)
++        {
++            profile.ClearMinMinutes = Tanaris.ClearMinMinutes;
++            profile.ClearMaxMinutes = Tanaris.ClearMaxMinutes;
++        }
++
++        return profile;
++    }
++
++    inline constexpr std::array<Profile, 15> Profiles = {{
++        Stranglethorn, Winterspring, Tanaris,
++        Regional(Stranglethorn, 0, 12, true),
++        Regional(Stranglethorn, 0, 10),
++        Regional(Stranglethorn, 0, 11),
++        Regional(Stranglethorn, 1, 15),
++        Regional(Stranglethorn, 1, 148),
++        Regional(Stranglethorn, 1, 357),
++        Regional(Stranglethorn, 1, 490),
++        Regional(Stranglethorn, 530, 3521),
++        Regional(Winterspring, 0, 1, true),
++        Regional(Winterspring, 0, 36),
++        Regional(Tanaris, 0, 3),
++        Regional(Tanaris, 1, 1377),
+     }};
+ 
+     inline Profile const* SelectProfile(bool enabled, bool instance, std::uint32_t map,
+-        std::uint32_t zone, std::uint32_t scriptId)
++        std::uint32_t zone, std::uint32_t scriptId, bool expansion)
+     {
+         if (!enabled || instance || scriptId)
+             return nullptr;
+ 
+         for (auto const& profile : Profiles)
+-            if (profile.Map == map && profile.Zone == zone)
++            if (profile.Map == map && profile.Zone == zone && (!profile.Expansion || expansion))
+                 return &profile;
+ 
+         return nullptr;
